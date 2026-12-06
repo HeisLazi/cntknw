@@ -1,6 +1,6 @@
 # CNTKNW AI Project State
 
-Updated: 2026-08-06
+Updated: 2026-12-06
 Repository: `HeisLazi/cntknw`
 Authoritative checkout: `<repo-root>`
 Branch: `main`
@@ -48,6 +48,15 @@ deepseek-v4-flash-free -> ollama-cloud deepseek-v4-flash:0731. Free Zen
 models are NON-SENSITIVE ONLY; sensitive/work contexts route to Go, Ollama
 Cloud, or Codex. At the time of that routing-only commit, no product source
 code had changed and Phase 3 had not started.
+
+## Public release
+
+The public deployment is the CNTKNW cathedral splash. The scene is a silent
+loop with an ivory Astloch wordmark that fades in after one second. Visitors
+can pause the scene, and reduced-motion settings use the still poster.
+Vercel packages `splash/` with `splash/build.mjs`, skips dependency installation,
+and serves the splash at direct paths. The full workspace remains available through the regular local
+development and build commands.
 
 ## Current phase
 

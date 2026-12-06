@@ -1,0 +1,118 @@
+@font-face {
+  font-family: Astloch;
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("/splash-media/astloch-bold.woff2") format("woff2");
+}
+
+:root {
+  --ivory: #fff1d7;
+  --night: #211512;
+  --shade: rgb(21 12 9 / .79);
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--ivory);
+}
+
+.splash {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  overflow: hidden;
+}
+
+.scene,
+.splash::after {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.scene {
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+.scene-video {
+  opacity: 0;
+}
+
+.scene-video[data-started] {
+  opacity: 1;
+}
+
+.splash::after {
+  content: "";
+  background: linear-gradient(180deg, var(--shade), transparent 48%),
+              linear-gradient(0deg, rgb(33 21 18 / .68), transparent 22%);
+}
+
+#wordmark {
+  position: absolute;
+  z-index: 1;
+  inset: clamp(3rem, 13dvh, 10rem) .65rem auto;
+  margin: 0;
+  text-align: center;
+  font: 700 clamp(3.6rem, 14vw, 10rem)/1 Astloch, Georgia, serif;
+  letter-spacing: -.072em;
+  text-shadow: 0 .03em .14em rgb(18 9 8 / .8);
+  animation: emerge 4.8s cubic-bezier(.45, 0, .55, 1) 1s both;
+}
+
+@keyframes emerge {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.playback {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: max(1rem, env(safe-area-inset-left));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: .25rem;
+  color: inherit;
+  background: rgb(33 21 18 / .76);
+  font: 1rem system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.playback:hover {
+  border-color: currentColor;
+}
+
+.playback:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .scene {
+    object-position: center 51%;
+  }
+
+  #wordmark {
+    inset-block-start: clamp(3rem, 18dvh, 10rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #wordmark {
+    animation: none;
+  }
+
+  .scene-video,
+  .playback {
+    display: none;
+  }
+}
