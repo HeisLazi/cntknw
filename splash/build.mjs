@@ -105,3 +105,8 @@ for(const name of ['Navigate.html','Study.html','Reader.html','Gallery.html','br
 for(const [name,data] of Object.entries(JSON.parse(read('typefaces.json'))))writeFileSync(new URL('assets/'+name,dir),Buffer.from(data,'base64'))
 copyFileSync(new URL('entrance.html',root),new URL('index.html',dir))
 writeFileSync(new URL('Study-Next.html',dir),'<!doctype html><title>CNTKNW</title><script>location.replace("Navigate.html"+(location.hash==="#med"?"?book=2680":"")+(location.hash==="#study"?"#study":"#library"))</script>')
+for (const page of ['Gallery.html','Reader.html','Study.html']) {
+ const early = '<script>if(parent!==window&&parent.bind)parent.bind(window)</script>'
+ writeFileSync(new URL(page,dir),read(page).replace('</title>','</title>'+early))
+}
+writeFileSync(new URL('Navigate.html',dir),read('Navigate.html').replace('function bind(w){','function bind(w){if(w.document.boundSpaces)return;w.document.boundSpaces=true;'))
