@@ -19,24 +19,34 @@ index=media(index)
 .replace('id=poster src','id=poster fetchpriority=high src')
 .replace('id=nave-video','preload=auto id=nave-video')
 .replace('map(src=>{let i=new Image;i.src=src;return i})',`map((src,k)=>{let i=new Image;i.fetchPriority='low';i.decoding='async';i.dataset.file=src;return i})
-const warm=()=>{refs.slice(0,22).forEach(i=>i.src=i.dataset.file);Promise.allSettled(refs.slice(0,22).map(i=>i.decode())).then(()=>refs.slice(22).forEach(i=>i.src=i.dataset.file))}
+let firstArt
+const warm=()=>{
+ firstArt=fetch('PACKED_ART').then(r=>r.json()).then(sources=>sources.forEach((src,k)=>refs[k].src=src)).catch(()=>refs.slice(0,22).forEach(i=>i.src=i.dataset.file)).then(()=>Promise.allSettled(refs.slice(0,22).map(i=>i.decode())))
+ firstArt.then(()=>{let q=refs.slice(22);async function next(){while(q.length){const i=q.shift();i.src=i.dataset.file;await i.decode().catch(()=>{})}}for(let j=0;j<4;j++)next()})
+}
 const entrance=()=>{warm();prepare();play()}
 let started=false
 function begin(){if(started)return;started=true;entrance()}
 movie.addEventListener('playing',begin,{once:true})
-setTimeout(begin,1200)
-function prefetch(){if(document.querySelector('link[rel=prefetch]'))return
-const l=document.createElement('link');l.rel='prefetch';l.href='Study-Next.html';document.head.append(l)}
+movie.addEventListener('error',begin,{once:true})
+let warming=false;function prefetch(){if(warming)return;warming=true
+const l=document.createElement('script')
+if(HTMLScriptElement.supports?.('speculationrules')){
+ l.type='speculationrules';l.textContent=JSON.stringify({prerender:[{source:'list',urls:['Study-Next.html'],eagerness:'immediate'}]})
+}else fetch('Study-Next.html').then(r=>r.arrayBuffer()).catch(()=>{})
+document.head.append(l)}
 `)
 .replace('prepare();play()\n</script>',"play();if(low.matches||location.hash==='#passage')begin()\n</script>")
 .replace('busy=true;nav.hidden=true;go.disabled=true',`begin();prefetch();busy=true;nav.hidden=true;go.disabled=true
 go.style.cursor='progress'`)
-.replace('await Promise.allSettled(refs.map(i=>i.decode()))',`await Promise.allSettled([...refs.slice(0,22).map(i=>i.decode()),...Array.from(doc.querySelectorAll('video'),v=>v.readyState>=2?null:new Promise(r=>{v.addEventListener('loadeddata',r,{once:true});setTimeout(r,4500)}))]);go.style.cursor=''`)
+.replace('await Promise.allSettled(refs.map(i=>i.decode()))',`await Promise.allSettled([firstArt,...Array.from(doc.querySelectorAll('video'),v=>v.readyState>=2?null:new Promise(r=>{v.addEventListener('loadeddata',r,{once:true});setTimeout(r,4500)}))]);go.style.cursor=''`)
 .replace(/i\.src!==("assets[^"]+")/g,'!i.src.endsWith($1)')
 .replace('const works=refs.filter','let works=refs.filter')
 .replace('const rows=Array.from',`if(works.length<7)works=Array(7).fill(q('#poster'))
  const rows=Array.from`)
 .replace('if(location.hash===\'#passage\')ready.then', "if(location.hash==='#passage')prefetch();if(location.hash==='#passage')ready.then")
+const pack=JSON.parse(read('index.html').match(/const refs=(\[.*?\])\.map/)[1]).slice(0,22)
+index=index.replace('PACKED_ART',asset(JSON.stringify(pack),'json')).replaceAll('!i.src.endsWith','!i.dataset.file.endsWith').replace('let a=i.cloneNode();',"let a=i.cloneNode();if(!a.src)a.src=i.dataset.file;")
 let library=read('Study-Next.html')
 const timing=library.match(/const cueTable=(.*)/)[1]
 const cuePaths={}
