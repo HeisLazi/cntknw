@@ -8,5 +8,25 @@
       "destination": "/index.html"
     }
   ],
-  "installCommand": ""
+  "installCommand": "",
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/Study-Next.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=120, must-revalidate"
+        }
+      ]
+    }
+  ]
 }
