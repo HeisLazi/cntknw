@@ -30,11 +30,7 @@ function begin(){if(started)return;started=true;entrance()}
 movie.addEventListener('playing',begin,{once:true})
 movie.addEventListener('error',begin,{once:true})
 let warming=false;function prefetch(){if(warming)return;warming=true
-const l=document.createElement('script')
-if(HTMLScriptElement.supports?.('speculationrules')){
- l.type='speculationrules';l.textContent=JSON.stringify({prerender:[{source:'list',urls:['Study-Next.html'],eagerness:'immediate'}]})
-}else fetch('Study-Next.html').then(r=>r.arrayBuffer()).catch(()=>{})
-document.head.append(l)}
+fetch('Study-Next.html',{priority:'high',credentials:'include'}).then(r=>r.arrayBuffer()).catch(()=>{})}
 `)
 .replace('prepare();play()\n</script>',"play();if(low.matches||location.hash==='#passage')begin()\n</script>")
 .replace('busy=true;nav.hidden=true;go.disabled=true',`begin();prefetch();busy=true;nav.hidden=true;go.disabled=true
@@ -75,8 +71,9 @@ const images=`))
 .replace("q('#download').onclick=()=>{","q('#download').onclick=async e=>{if(!await loadText(id,e.currentTarget))return;")
 
 const covers=JSON.parse(library.match(/const images=(\[.*?\])/)[1])
-index=index.replace("document.head.append(l)}", "document.head.append(l);for(const url of "+JSON.stringify(covers.slice(0,12))+"){const img=new Image();img.fetchPriority='low';img.src=url}}")
+index=index.replace("fetch('Study-Next.html',{priority:'high',credentials:'include'}).then(r=>r.arrayBuffer()).catch(()=>{})}", "fetch('Study-Next.html',{priority:'high',credentials:'include'}).then(r=>r.arrayBuffer()).catch(()=>{});for(const url of "+JSON.stringify(covers.slice(0,12))+"){const img=new Image();img.fetchPriority='low';img.src=url}}")
 
 for(let [name,html] of [['index.html',index],['Study-Next.html',library]]){writeFileSync(new URL(name,dir),html);console.log(name,Buffer.byteLength(html))}
+
 
 
