@@ -101,3 +101,7 @@ for(let [name,html] of [['index.html',index],['Study-Next.html',library]]){write
 
 
 
+for(const name of ['Navigate.html','Study.html','Reader.html','Gallery.html','bridge.js','font-licenses.txt'])copyFileSync(new URL(name,root),new URL(name,dir))
+for(const [name,data] of Object.entries(JSON.parse(read('typefaces.json'))))writeFileSync(new URL('assets/'+name,dir),Buffer.from(data,'base64'))
+copyFileSync(new URL('entrance.html',root),new URL('index.html',dir))
+writeFileSync(new URL('Study-Next.html',dir),'<!doctype html><title>CNTKNW</title><script>location.replace("Navigate.html"+(location.hash==="#med"?"?book=2680":"")+(location.hash==="#study"?"#study":"#library"))</script>')
