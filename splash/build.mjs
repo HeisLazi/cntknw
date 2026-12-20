@@ -12,6 +12,8 @@ const read=name=>readFileSync(new URL(name,root),'utf8')
 for(let f of ['preface.mp3','dorian1.mp3','meditations.mp3'])copyFileSync(new URL(f,root),new URL(f,dir))
 let index=read('index.html').replace(/const page='([^']+)'/,(_,encoded)=>{
  const hub=media(Buffer.from(encoded,'base64').toString()).replace('<video muted loop playsinline','<video muted loop playsinline preload="auto"')
+ .replace("if(busy||open)return;if(index){parent.location.href='Study-Next.html'+(index===2?'#study':'');return}", "if(open)return;if(index===1){parent.openLibrary();return}if(busy)return;if(index===2){parent.location.href='Study-Next.html#study';return}")
+ .replace("q('h1').innerHTML=", "q('h1').onclick=()=>preview();q('h1').innerHTML=")
  return 'const page='+JSON.stringify(hub).replaceAll('<','\\u003c')
 })
 index=media(index)
@@ -73,6 +75,28 @@ const images=`))
 const covers=JSON.parse(library.match(/const images=(\[.*?\])/)[1])
 index=index.replace("fetch('Study-Next.html',{priority:'high',credentials:'include'}).then(r=>r.arrayBuffer()).catch(()=>{})}", "fetch('Study-Next.html',{priority:'high',credentials:'include'}).then(r=>r.arrayBuffer()).catch(()=>{});for(const url of "+JSON.stringify(covers.slice(0,12))+"){const img=new Image();img.fetchPriority='low';img.src=url}}")
 
+index+=`<style>
+#libraryFade{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#181510;color:#f3ebd9;font:italic clamp(54px,8vw,125px) Georgia;opacity:0;visibility:hidden;transition:opacity .38s ease,visibility 0s .38s}
+#libraryFade.active{opacity:1;visibility:visible;transition-delay:0s;cursor:progress}
+#libraryFade span{position:relative;opacity:0;filter:blur(8px);transition:opacity .32s,filter .4s}
+#libraryFade.active span{opacity:1;filter:none}
+#libraryFade span:after{content:'';position:absolute;left:30%;right:30%;bottom:-14px;height:1px;background:currentColor;animation:breathe 1.3s ease-in-out infinite alternate}
+@keyframes breathe{from{transform:scaleX(.2);opacity:.4}}
+@media(prefers-reduced-motion:reduce){#libraryFade,#libraryFade span{transition:none}#libraryFade span:after{animation:none}}
+</style><div id="libraryFade" role="status" aria-hidden="true"><span>Library</span></div>
+<script>
+const veilLibrary=document.getElementById('libraryFade')
+function resetLibrary(){veilLibrary.classList.remove('active');veilLibrary.setAttribute('aria-hidden','true')}
+function openLibrary(){
+ if(veilLibrary.classList.contains('active'))return
+ veilLibrary.setAttribute('aria-hidden','false');veilLibrary.classList.add('active')
+ try{sessionStorage.setItem('fromPassage',String(Date.now()))}catch{}
+ setTimeout(()=>location.assign('Study-Next.html'),low.matches?0:390)
+}
+addEventListener('pageshow',resetLibrary)
+</script>`
+ 
+library=library.replace(/(<\/title>)/i,()=>library.match(/<\/title>/i)[0]+`<style>@media(prefers-reduced-motion:no-preference){html.fromPassage:after{content:'';position:fixed;inset:0;background:#181510;z-index:99999;pointer-events:none;animation:revealDesk .42s ease-out forwards}@keyframes revealDesk{to{opacity:0;visibility:hidden}}}</style><script>try{if(Date.now()-Number(sessionStorage.fromPassage)<60000)document.documentElement.classList.add('fromPassage');sessionStorage.removeItem('fromPassage')}catch{}</script>`)
 for(let [name,html] of [['index.html',index],['Study-Next.html',library]]){writeFileSync(new URL(name,dir),html);console.log(name,Buffer.byteLength(html))}
 
 
