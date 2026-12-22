@@ -18,7 +18,7 @@ for(const f of resources){
  mkdirSync(dirname(dist+f),{recursive:true})
  if(f==='court-hi.bin'){
   const parts=["court-0.gzpart","court-1.gzpart","court-2.gzpart","court-3.gzpart","court-4.gzpart","court-5.gzpart","court-6.gzpart"]
-  write(dist+f,gunzipSync(Buffer.concat(parts.map(p=>readFileSync(gallery+p)))))
+  write(f,gunzipSync(Buffer.concat(parts.map(p=>readFileSync(gallery+p)))))
  }else copyFileSync(gallery+f,dist+f)
 }
 for(const f of ['catalogue.js','rain-walk.js'])copyFileSync(root+f,dist+f)
