@@ -52,7 +52,7 @@ let mode,current=2,opened=false,choice=-1,x=innerWidth/2,y=innerHeight/2,cx,cy,h
 function go(i,url){
  closeNav()
  if(i!==current&&frames[current]){let d=frames[current].contentDocument;d.querySelectorAll('audio,video').forEach(m=>m.pause())}
- current=i;history.replaceState(null,"","Navigate.html#"+names[i].toLowerCase())
+ document.title=names[i]+" · CNTKNW";current=i;history.replaceState(null,"","Navigate.html#"+names[i].toLowerCase())
  if(!frames[i]){
  let f=document.createElement('iframe');frames[i]=f;f.title=names[i];f.src=url||files[i];f.onload=()=>{let u=new URL(f.contentWindow.location.href),dest=files.findIndex(file=>u.pathname.endsWith('/'+file));if(dest>=0&&dest!==i){go(dest,u.href);f.contentWindow.history.back();return}bind(f.contentWindow);if(current===i)f.contentWindow.focus()};$('frames').append(f)}
  frames.forEach((f,j)=>{f.classList.toggle('live',i===j);f.inert=i!==j})
