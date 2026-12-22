@@ -1,0 +1,17 @@
+body{margin:0;background:#191714}main{margin:0 3vw 3vw}header,nav{display:flex;align-items:center;gap:20px;padding:21px 3vw;position:sticky;top:0;z-index:2;background:#191714f7;justify-content:start;margin:0}strong{font:italic 32px Georgia}header span{margin-right:auto;color:#baac98;font-size:15px}select,button{font:15px Georgia;color:inherit;cursor:pointer}select{background:#27241f;border:1px solid #ffffff33;border-radius:30px;padding:10px;max-width:30vw}#enter,.mark,#pin,#back,#next{background:#f4ead7;color:#211c16;border-radius:30px;padding:11px 18px}main article{position:relative;break-inside:avoid}main button{margin:0 0 15px}.mark{position:absolute;right:10px;top:10px;width:34px;height:34px;padding:0;font-size:22px;opacity:0;box-shadow:0 1px 8px #0003}article:hover .mark,.mark:focus,.mark[aria-pressed=true]{opacity:1}.mark[aria-pressed=true]{background:#873d24;color:white}#room{position:fixed;inset:0;z-index:4;background:#28221c;outline:none}canvas{display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}nav,aside{position:absolute;left:50%;transform:translateX(-50%);border-radius:40px;background:#201d19e8;white-space:nowrap;font:15px Georgia}nav{top:20px;padding:6px 18px 6px 6px}aside{bottom:22px;padding:12px 20px;pointer-events:none}#label{max-width:42vw;text-overflow:ellipsis;overflow:hidden}dialog{color:inherit;background:#201d19;border:0}input{font:inherit;padding:10px}#view{max-width:92vw}#view img{max-width:85vw}button:disabled{opacity:.55}@media(max-width:760px){header{gap:7px;flex-wrap:wrap}header span{display:none}strong{font-size:22px}.mark{opacity:1}aside{white-space:normal;width:75vw}footer{gap:4px}nav{gap:5px}#enter{padding:9px}}
+@font-face{font-family:HallMark;src:url(hall.woff2)}
+#room canvas{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='7' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E") 10 10,crosshair}
+#room:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 48%,#180e052e),linear-gradient(#180e054a,transparent 16%)}
+#room nav{width:94%;justify-content:space-between;background:none;padding:0;text-shadow:0 1px 5px #23180c;color:#fff8e8}
+#room nav button{background:none;color:inherit;text-shadow:inherit;padding:6px}
+#room #label{font-size:0;position:absolute;left:50%;transform:translateX(-50%)}
+#room #label:before{content:'cntknw';font:34px HallMark,Georgia}
+#room aside{animation:roomHint 1s 6s both;font-size:13px}
+@keyframes roomHint{to{opacity:0}}
+@media(max-width:480px){#room #label{display:none}}
+#room .aim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid white;width:10px;height:10px;border-radius:50%;pointer-events:none;box-shadow:0 0 4px #0008}
+#room aside{max-width:90vw;white-space:normal;text-align:center}
+#room .forest-choice{position:absolute;bottom:20px;right:3vw;display:flex;gap:2px;border:1px solid #fff3;border-radius:25px;background:#171611bf;padding:4px}
+#room .forest-choice button{font:14px Georgia;padding:7px 13px;border-radius:22px;color:#fff4e2}
+#room .forest-choice [aria-pressed=true]{background:#eee6d4;color:#261e17}
+@media(max-width:1100px){#room aside{bottom:74px}}
