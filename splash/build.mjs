@@ -112,3 +112,4 @@ for (const page of ['Gallery.html','Reader.html','Study.html']) {
 writeFileSync(new URL('Navigate.html',dir),read('Navigate.html').replace('function bind(w){','function bind(w){if(w.document.boundSpaces)return;w.document.boundSpaces=true;'))
 
 await import('./release.mjs')
+await import('./offline-build.mjs')

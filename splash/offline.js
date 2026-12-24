@@ -1,0 +1,26 @@
+(()=>{
+if(!('serviceWorker' in navigator))return
+navigator.serviceWorker.register('./sw.js').catch(()=>{})
+})()
+;(()=>{
+const pages={
+ Study:['Study','A Nodus is a board for one idea. Forma shows all your boards together.','Create a Nodus, then drag quotes, notes or artwork details from your archive onto it.','Choose Connect and click two cards to link them. Repeat to remove the link.'],
+ Reader:['Library','Select a passage to highlight it, annotate it or add it to a Nodus in Study.','Select one word and choose Define to save it with its sentence. Open Dictionary to find your saved words.','Choose Save offline in Dictionary while connected to keep the built-in books and dictionary on this device.'],
+ Gallery:['Gallery','Use the plus on an artwork to save it to a board. Open Boards to arrange your collection.','Open an artwork and choose Study to mark a detail, write a note or draw on the canvas.','Save details to a Nodus to connect them with your reading.']
+}
+const page=location.pathname.split('/').pop().split('.')[0],tips=pages[page]
+if(!tips)return
+const container=document.querySelector(({Study:'header .links',Reader:'body>header',Gallery:'.gTop'})[page])
+if(!container)return
+const b=document.createElement('button')
+b.type='button';b.textContent='?';b.setAttribute('aria-label','Help');b.title='Help'
+b.style.cssText='display:inline-grid;place-items:center;flex:none;justify-self:end;width:29px;height:29px;padding:0;border:1px solid currentColor;border-radius:50%;font:italic 17px Georgia;opacity:.78;color:inherit;background:transparent;cursor:pointer'
+container.append(b)
+const d=document.createElement('dialog')
+d.id='spaceTips'
+d.style.cssText='box-sizing:border-box;inset:0;margin:auto;width:min(460px,90vw);height:fit-content;max-height:85vh;padding:30px;background:#f5eedf;color:#33281f;border:0;border-radius:9px;box-shadow:0 18px 80px #0006;font:17px/1.5 Georgia;text-align:left;overflow:auto'
+d.innerHTML='<form method="dialog"><button aria-label="Close help" style="float:right;color:inherit;font:24px Georgia;padding:0 8px;background:none;border:none;cursor:pointer">×</button></form><h2 style="margin:0 0 20px;font:italic 34px Georgia">'+tips[0]+'</h2>'+tips.slice(1).map(t=>'<p style="margin:14px 0">'+t+'</p>').join('')+'<p style="margin:22px 0 0;border-top:1px solid #76583840;padding-top:15px;font-size:14px">Your work is saved in this browser on this device.</p>'
+document.body.append(d)
+b.onclick=()=>d.showModal()
+d.onkeydown=e=>e.stopPropagation()
+})()

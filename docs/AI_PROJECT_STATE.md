@@ -293,3 +293,7 @@ unrelated user file; never stage, modify, rename, or delete it.
 ## Next-session procedure
 
 Load the global `cntknw-orchestrator` skill, read `AGENTS.md` and this file, fetch/verify Git, inspect canonical status/review docs, preserve untracked files, and ask for or infer only an explicitly approved milestone. Do not automatically begin the roadmap’s next item.
+
+## Public splash release
+Library and Gallery collections, Study and annotations, offline dictionary, and custom book covers with separate searchable title and author fonts. Kept the copy desk local and excluded the walkable gallery from the public build. Current curation is original artworks 01 through 89 and no selected books.
+Verified node splash/build.mjs, referenced assets, and independent cover font persistence in the browser. Scope is the static release branch only.

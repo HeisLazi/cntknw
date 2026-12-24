@@ -1,0 +1,19 @@
+#lex{inset:0;margin:auto;width:min(600px,94vw);max-height:86dvh;height:fit-content;padding:0;background:#f6efdf;color:#30251c;border:1px solid #baab95;border-radius:10px;box-shadow:0 24px 100px #0005;font:17px/1.42 Georgia;overflow:auto;text-align:left}
+#lex::backdrop{background:#19131066;backdrop-filter:blur(4px)}
+#lex>div{padding:25px 32px}#lex .lxrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#lex :is(button,input,textarea){font:inherit;color:inherit;border:1px solid #bbaa9455;background:transparent;border-radius:22px;padding:7px 14px}
+#lex button{cursor:pointer;font-size:15px}#lex button:hover,#lex button.active{background:#432d20;color:#fff4da}
+#lex h2{font:italic 40px/1.12 Georgia;margin:22px 0 4px;overflow-wrap:anywhere}
+#lex p{margin:9px 0 14px}#lex small,#lex summary{font:12px/1.45 Georgia;letter-spacing:1px;color:#885033;text-transform:uppercase}
+#lex summary{cursor:pointer}#lex blockquote{border-left:2px solid #995737;padding:0 16px;margin:18px 0;font:italic 19px/1.42 Georgia;overflow-wrap:anywhere}
+#lex mark{background:#edd59c}#lex textarea,#lex input{width:100%;border-radius:6px;margin:8px 0 14px;background:#fff9ee}
+#lex .line{padding:15px 0;border-top:1px solid #ab927944;margin-top:14px}
+#lex .entry{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #ab927944;border-radius:0;padding:12px 4px;font-size:20px}
+#lex .entry small{display:block;text-transform:none;letter-spacing:0;font-size:14px;color:inherit;opacity:.72}
+#lex a{color:inherit;text-decoration:underline}#lex details{margin:12px 0}#lex footer{position:static;display:block;background:none;height:auto;padding:15px 0 0;color:#75593e;font:14px Georgia;border-top:1px solid #bbaa9455;margin-top:18px}
+#lex footer button{margin:7px 0}#lex [hidden]{display:none!important}#lex .fine{font:14px/1.35 Georgia;color:#6b543c}
+#folio #clip{max-width:calc(100vw - 16px);flex-wrap:wrap}#folio #clip button[hidden]{display:none}#folio #wordBook{font:16px Georgia}
+@media(max-width:950px){#folio #rt{display:none}#folio .rbar{gap:8px;flex-wrap:wrap}body>header nav:has(#dictionaryNav){position:static;transform:none}body>header:has(#dictionaryNav){flex-wrap:wrap}}
+
+body>header nav:has(#dictionaryNav){position:static;transform:none;white-space:nowrap}#lex .line{display:block;height:auto;background:none}#lex .lxrow:first-child{position:sticky;top:0;background:#f6efdf;padding-block:5px;z-index:1}
+#lex input::placeholder,#lex textarea::placeholder{color:#77634f;opacity:1}body>header nav:has(#dictionaryNav){align-items:center}
