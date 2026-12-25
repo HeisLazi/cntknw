@@ -2,7 +2,7 @@
 
 ## [CNTKNW v1](https://cntknw.com)
 
-The live release on **release/public-splash** connects Library, Gallery and Study. Explore 1,370 book records, 59 distinct public artworks and two curated lists. Save passages, study artwork details, design book covers and connect notes on a canvas. The local Copy Desk stays out of the public build.
+The live release on **release/public-splash** connects Library, Gallery and Study. Explore 1,371 book records, 59 distinct public artworks and two curated lists. Save passages, study artwork details, design book covers and connect notes on a canvas. The local Copy Desk stays out of the public build.
 
 [Public release handoff](docs/PUBLIC_HANDOFF.md) · [Build and verification](splash/README.md)
 

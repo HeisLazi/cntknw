@@ -1,5 +1,5 @@
-const shell='cnt-shell-type-4',pack='cnt-reading-3'
-const core=['covers.js','covers.css','cover-art.json','pronunciation-license.txt','Reader.html','Study.html','Navigate.html','Gallery.html','Study-Next.html','bridge.js','imports.js','shelves.css','collection.css','catalogue.js','lexicon.js','lexicon.css','offline.js','reading.json','favicon.svg']
+const shell='cnt-shell-type-5',pack='cnt-reading-3'
+const core=['book-import.js','device-reader.js','pdf/pdf.js','pdf/worker.js','covers.js','covers.css','cover-art.json','pronunciation-license.txt','Reader.html','Study.html','Navigate.html','Gallery.html','Study-Next.html','bridge.js','imports.js','shelves.css','collection.css','catalogue.js','lexicon.js','lexicon.css','offline.js','reading.json','favicon.svg']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(shell)
  await c.addAll(core.map(k=>new Request(new URL(k,self.location),{cache:'reload'})))

@@ -21,6 +21,11 @@ const guides=['The left column shows the current text. Write your version on the
 let tab=0,page=0
 const area=$('area'),kind=$('kind'),find=$('find'),list=$('list')
 const idFor=r=>[r.section,r.kind,r.s].join('|')
+if(!localStorage.getItem(key+'ninePicks')){
+ for(const id of [1001,36034,408,216,1656])picks.add(id)
+ localStorage.setItem(key+'books',JSON.stringify([...picks]))
+ localStorage.setItem(key+'ninePicks','1')
+}
 const output=(all=false)=>({artIds:[...art],wording:rows.filter(r=>all||idFor(r) in edits).map(r=>({page:r.section,where:r.kind,original:r.s,replacement:edits[idFor(r)]??''})),covers:Object.fromEntries(Object.entries(load('covers',{})).filter(([id])=>picks.has(+id))),books:books.filter(b=>picks.has(b[0])),originalArtExcluded:gallery.filter(x=>x[0]<100000&&!art.has(x[0])).map(x=>x[2]),publicArtIncluded:gallery.filter(x=>x[0]>=100000&&art.has(x[0])).map(x=>x[2])})
 function persist(changed){
  try{for(const [n,obj] of Object.entries({edits,books:[...picks],art:[...art]}))if(n===changed)localStorage.setItem(key+n,JSON.stringify(obj))

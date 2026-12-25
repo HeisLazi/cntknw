@@ -15,7 +15,7 @@ Install parse5 7 and acorn 8 in a separate tools directory and point NODE_PATH a
 ## File map
 
 - entrance.html, Navigate.html and bridge.js handle entry, navigation and cross-space links.
-- Reader.html, covers.js and covers.css implement the reader and jacket editor. Gallery.html and catalogue.js handle boards. Study.html hosts Forma and Nodus.
+- Reader.html, device-reader.js, book-import.js, covers.js and covers.css implement the reader and jacket editor. Gallery.html and catalogue.js handle boards. Study.html hosts Forma and Nodus.
 - selection.json supplies public IDs and edition metadata. selections.mjs applies these during the build. Its replacement anchors must match the generated pages. Update verify.mjs intentionally when changing expected selections.
 - editions contains complete Gutenberg files including licence notices. Preserve their notices and confirm redistribution rights for any additions. Keep text sizes in LF bytes.
 - offline-build.mjs creates reading.json. sw.js and lexicon.js must agree on cache names. Bump the shell version after changing cached assets.

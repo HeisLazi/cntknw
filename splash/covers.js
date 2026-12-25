@@ -36,6 +36,7 @@ function chooseFace(current,sample,done){
 
 const local=new Set([174,5200,55317,11,84,1342,36,43,1497,1952,1998,20203,3,5,6,8,9,27,29,37,41,42,45,47])
 const personal='cntknw.covers.personal',editor='cntknw.editor.covers',load=(key,f={})=>JSON.parse(localStorage.getItem(key)||'null')??f
+const publishedJackets={}
 const memo=new Map()
 function original(id){
  let n=+id===2680?55317:+id
@@ -43,7 +44,7 @@ function original(id){
 }
 function choice(id,edit){
  if(!edit&&load(personal)[id])return load(personal)[id]
- if(load('cntknw.editor.books',[]).includes(+id))return load(editor)[id]
+ if(load('cntknw.editor.books',[]).includes(+id))return (load(editor)[id]??publishedJackets[id])
 }
 async function resolve(value){
  if(value.file){
@@ -229,7 +230,7 @@ async function choose(id,title,edit,done,by){
  lettering.onchange=()=>{selected.lettering=lettering.checked;jacket(img,selected);syncControls();save.disabled=false}
  q('.jCenter').onclick=()=>{selected.zoom=1;zoom.value=1;move(.5,.5)}
 
- const list=load(editor)[id]
+ const list=(load(editor)[id]??publishedJackets[id])
  q('.jDefault').hidden=edit||!list||!load('cntknw.editor.books',[]).includes(+id)
  const uploads=load('cntknw.art.files.1',[]).map(f=>({file:f.key,name:f.name}))
  const gallery=artData??=await fetch('cover-art.json').then(r=>r.json()).catch(()=>[])

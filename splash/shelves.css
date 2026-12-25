@@ -128,3 +128,11 @@ body #folio.artMode[open]{grid-template-rows:58px minmax(0,1fr)}
 #folio #detailJump[hidden]+#sendBoardDetail{display:none!important}
 #folio #sendBoardDetail,#folio .sendDetail{color:var(--rust);white-space:nowrap;font:14px Georgia}
 #folio .artLinked .sendDetail{font-weight:bold}
+body .libFly:has(select){color-scheme:light;background:#efe6d6;color:#271f19;padding:6px 12px;border:1px solid #b5a38b}
+body .libFly :is(select,#topic),body .libFly select option{color:#271f19!important;background-color:#efe6d6!important;opacity:1;-webkit-text-fill-color:currentColor}
+body .libFly select+select{border-top:1px solid #38291d30;border-radius:0}
+body .libFly select:focus-visible{outline:2px solid #985f32}
+#folio #deviceSpeech:not([hidden]){display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:auto}
+#folio #deviceSpeech select{max-width:min(210px,29vw);font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:3px}
+#folio #deviceSpeech option{color:#281f19;background:#f7edda}
+#folio #deviceSpeech button:disabled{opacity:.5}
