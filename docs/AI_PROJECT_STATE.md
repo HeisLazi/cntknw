@@ -2,7 +2,7 @@
 
 ## Active public release
 
-Use release/public-splash for production. The catalogue has 1,370 records, 15 additional bundled texts, four chosen books and 45 chosen artworks. The next design review covers three local jacket studies.
+Use release/public-splash for production. The catalogue has 1,370 records, 15 additional bundled texts, four chosen books and 44 chosen artworks. The next design review covers three local jacket studies.
 
 [Public release handoff](../docs/PUBLIC_HANDOFF.md) · [Build and verification](../splash/README.md)
 

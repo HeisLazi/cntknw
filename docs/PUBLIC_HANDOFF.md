@@ -6,7 +6,7 @@ Use the release/public-splash branch of HeisLazi/cntknw for [cntknw.com](https:/
 
 - Enter through the animated splash and Passage. Use the miniature Passage or hold Q or the middle mouse button to switch spaces.
 - [Library](https://cntknw.com/Reader.html) has 1,370 catalogue records. The offline bundle contains 12 original texts and 15 additions. Many other records open Gutenberg. Streaming narration and remote covers require connectivity. The dictionary saves selected words with sentence context. The reader supports page spreads, split Study, annotations and narration where available.
-- [Gallery](https://cntknw.com/Gallery.html#boards) has 18 museum works and 42 selected original works. Three museum works also appear among the 45 picks. The 3D room is archived and excluded from the active build.
+- [Gallery](https://cntknw.com/Gallery.html#boards) has 18 museum works and 41 selected original works. Three museum works also appear among the 44 picks. The 3D room is archived and excluded from the active build.
 - [Study](https://cntknw.com/Study.html) connects quotes and artwork regions on Nodus boards within Forma. The journal and canvas support formatting, drawing, image edits and connections. Browser data is local to the origin. A deployment does not transfer local notes, uploads or cover overrides.
 - The four selected books are Metamorphosis, Meditations, The Republic and Thus Spake Zarathustra. Sacred texts has six entries, Philosophy ten and Africa & the diaspora three. These collections overlap. Inferno has 34 cantos. The Bible and Qur’an have section navigation.
 
