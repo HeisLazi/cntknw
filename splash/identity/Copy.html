@@ -17,7 +17,7 @@ const paths=['','index.html','Navigate.html#gallery','Gallery.html','Reader.html
 const key='cntknw.editor.',load=(n,def)=>JSON.parse(localStorage.getItem(key+n)||'null')??def
 const edits=load('edits',{}),picks=new Set(load('books',[])),art=new Set(load('art',[]))
 const titles=['In your words','Lazi’s List · Books','Lazi’s List · Art','Your edits']
-const guides=['The left column shows the current text. Write your version on the right or mark a line for removal. Dynamic entries include fragments and possible labels from interaction states. Blank fields keep the current text.','Click a cover to add or remove a book. Choosing custom artwork also adds the book to Lazi’s List.','Tick the works you want on Lazi’s List. Public art stays in the Gallery either way.','Only edited lines appear here. Copy for chat includes your wording and both lists. Nothing is published automatically.']
+const guides=['The left column shows the current text. Write your version on the right or mark a line for removal. Dynamic entries include fragments and possible labels from interaction states. Blank fields keep the current text.','Click Change cover to pick from Gallery, Public art, or Upload an image for Lazi’s List (switch Selected to All to add any book). Click a cover to add or remove a book. Export edits or Copy for chat when ready to publish.','Tick the works you want on Lazi’s List. Public art stays in the Gallery either way.','Only edited lines appear here. Copy for chat includes your wording and both lists. Nothing is published automatically.']
 let tab=0,page=0
 const area=$('area'),kind=$('kind'),find=$('find'),list=$('list')
 const idFor=r=>[r.section,r.kind,r.s].join('|')
@@ -37,6 +37,7 @@ function setTab(i){
  Array.from($('tabs').querySelectorAll('button')).forEach((b,j)=>b.classList.toggle('on',i===j))
  area.replaceChildren(...['All pages',...areas].map(x=>new Option(x,x)))
  kind.replaceChildren(...(i===1||i===2?['All','Selected','Available',...(i===2?['Original art','The Met']:[])]:['All wording','Search & sharing','Controls','Dynamic','Unedited']).map(x=>new Option(x,x)))
+ if(i===1)kind.value='Selected'
  area.hidden=i===1||i===2;find.placeholder=['Find wording…','Title or author…','Title, artist or number…','Search edits…'][i];render()
 }
 const fresh=el('button','Start fresh'),undoArt=el('button','Undo clear')

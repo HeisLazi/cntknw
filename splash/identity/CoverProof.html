@@ -11,7 +11,7 @@ small{top:7%;font:3.4cqw Georgia;letter-spacing:.2em}h2{font-size:14cqw;top:13%;
 footer{border-top:1px solid #efe2c434;border-bottom:none;color:#c3b69e}
 @media(max-width:620px){section{grid-template-columns:1fr;gap:38px;margin:0 9vw}header,footer{font-size:9px}}
 </style>
-<main><header><span>cntknw　 /　Library</span><a style="color:inherit" href="#shelves">On the shelves ↓</a></header><h1>Three editions</h1><section>
+<main><header><span>cntknw　 /　Library</span><span style="display:flex;gap:22px"><a style="color:inherit" href="Copy.html#books">Lazi’s List covers →</a><a style="color:inherit" href="#shelves">On the shelves ↓</a></span></header><h1>Three editions</h1><section>
 <article style="--paper:#812516;--ink:#ffe1b5"><small>POETRY　 /　 I</small><h2>Inferno</h2><p>Dante Alighieri</p></article>
 <article style="--paper:#183d35;--ink:#f8e5b3"><small>PHILOSOPHY　 /　 II</small><h2>Tao Te Ching</h2><p>Laozi</p></article>
 <article style="--paper:#e3d3ae;--ink:#302421"><small>ESSAYS　 /　 III</small><h2>The Souls of<br>Black Folk</h2><p>W. E. B. Du Bois</p></article>
@@ -30,26 +30,7 @@ document.querySelectorAll('article').forEach((a,k)=>{
 })
 
 const frame=document.querySelector('iframe')
-function decorate(){
- const doc=frame.contentDocument
- if(!doc)return
- const shelf=doc.querySelector('#shelfPage')
- if(!shelf?.firstElementChild||doc.querySelector('#proofShelf'))return
- const block=doc.createElement('div');block.id='proofShelf';block.className='shelfBlock'
- block.innerHTML='<div class="shelfHead"><button disabled>Cover studies</button><small>3</small></div><div class="shelfRun"></div>'
- const run=block.lastElementChild
- for(const a of document.querySelectorAll('section article')){
- const item=doc.createElement('div');item.className='shelfItem'
- const book=doc.createElement('div');book.className='vol'
- const jacket=doc.createElement('div');jacket.className='cover';jacket.style.padding='0'
- const root=jacket.attachShadow({mode:'open'})
- root.innerHTML='<style>'+document.querySelector('style').textContent+' article{width:100%;height:100%;margin:0;box-shadow:none;text-align:left;font-family:Georgia;letter-spacing:normal;text-transform:none}</style>'+a.outerHTML
- book.append(jacket);item.append(book);run.append(item)
- }
- const list=[...shelf.children].find(x=>x.innerText.includes('Lazi’s List'))
- shelf.prepend(block)
- if(list)block.after(list);if(location.hash==='#shelves')document.querySelector('iframe').scrollIntoView()
-}
-frame.addEventListener('load',decorate)
-if(frame.contentDocument?.readyState==='complete')decorate()
+function scrollShelves(){if(location.hash==='#shelves')frame.scrollIntoView()}
+frame.addEventListener('load',scrollShelves)
+if(frame.contentDocument?.readyState==='complete')scrollShelves()
 </script></html>
