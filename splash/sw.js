@@ -1,4 +1,4 @@
-const shell='cnt-shell-type-2',pack='cnt-reading-3'
+const shell='cnt-shell-type-3',pack='cnt-reading-3'
 const core=['covers.js','covers.css','cover-art.json','pronunciation-license.txt','Reader.html','Study.html','Navigate.html','Gallery.html','Study-Next.html','bridge.js','imports.js','shelves.css','collection.css','catalogue.js','lexicon.js','lexicon.css','offline.js','reading.json','favicon.svg']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(shell)
@@ -17,7 +17,7 @@ self.addEventListener('fetch',e=>{
  try{const x=await fetch(r);if(x.ok){await c.put(k,x.clone());return x}}catch{}
  return await c.match(k)||Response.error()})());return
  }
- if(/^covers\/\d+\.jpg$|^lex\/[a-z]\.bin$|^assets\/.*\.(txt|json|jpeg|webp|woff2|png|jpg)$/.test(k)){
+ if(/^editions\/\d+\.txt$|^covers\/\d+\.jpg$|^lex\/[a-z]\.bin$|^assets\/.*\.(txt|json|jpeg|webp|woff2|png|jpg)$/.test(k)){
  e.respondWith((async()=>{const c=await caches.open(pack),old=await c.match(k);if(old)return old
  const x=await fetch(r);if(x.ok)await c.put(k,x.clone()).catch(()=>{});return x})())
  }

@@ -297,3 +297,6 @@ Load the global `cntknw-orchestrator` skill, read `AGENTS.md` and this file, fet
 ## Public splash release
 Library and Gallery collections, Study and annotations, offline dictionary, and custom book covers with separate searchable title and author fonts. Kept the copy desk local and excluded the walkable gallery from the public build. Current curation is original artworks 01 through 89 and no selected books.
 Verified node splash/build.mjs, referenced assets, and independent cover font persistence in the browser. Scope is the static release branch only.
+
+## Curated collections
+splash/selection.json now defines 45 artworks, four selected books and 16 additional Project Gutenberg texts. Preserve existing IDs. New themed shelves are separate from personal selections. Verified release build, both saved counts and all 34 Inferno cantos in the local browser.

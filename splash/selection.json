@@ -1,0 +1,201 @@
+{
+  "books": [
+    5200,
+    2680,
+    1497,
+    1998
+  ],
+  "art": [
+    1,
+    2,
+    5,
+    8,
+    9,
+    10,
+    13,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    29,
+    30,
+    32,
+    33,
+    34,
+    35,
+    37,
+    38,
+    39,
+    40,
+    41,
+    44,
+    46,
+    48,
+    49,
+    50,
+    52,
+    53,
+    55,
+    63,
+    68,
+    69,
+    71,
+    536105,
+    537329,
+    537853
+  ],
+  "editions": [
+    [
+      10,
+      "The Bible",
+      "King James Version",
+      "Religion",
+      1611,
+      "England",
+      4355979
+    ],
+    [
+      2800,
+      "The Qur’an",
+      "J. M. Rodwell (trans.)",
+      "Religion",
+      null,
+      "Arabia",
+      1118285
+    ],
+    [
+      2388,
+      "Bhagavad Gita",
+      "Edwin Arnold (trans.)",
+      "Religion",
+      null,
+      "India",
+      143812
+    ],
+    [
+      2017,
+      "Dhammapada",
+      "F. Max Müller (trans.)",
+      "Religion",
+      null,
+      "India",
+      86543
+    ],
+    [
+      216,
+      "Tao Te Ching",
+      "Laozi",
+      "Philosophy",
+      null,
+      "China",
+      78705
+    ],
+    [
+      3330,
+      "The Analects",
+      "Confucius",
+      "Philosophy",
+      null,
+      "China",
+      188119
+    ],
+    [
+      45109,
+      "The Enchiridion",
+      "Epictetus",
+      "Philosophy",
+      null,
+      "Greece",
+      90023
+    ],
+    [
+      1656,
+      "Apology",
+      "Plato",
+      "Philosophy",
+      null,
+      "Greece",
+      105673
+    ],
+    [
+      59,
+      "Discourse on the Method",
+      "René Descartes",
+      "Philosophy",
+      1637,
+      "France",
+      148208
+    ],
+    [
+      10615,
+      "An Essay Concerning Humane Understanding · Vol. 1",
+      "John Locke",
+      "Philosophy",
+      1689,
+      "England",
+      855068
+    ],
+    [
+      14988,
+      "Tusculan Disputations",
+      "Cicero",
+      "Philosophy",
+      null,
+      "Rome",
+      1050714
+    ],
+    [
+      1452,
+      "Native Life in South Africa",
+      "Sol Plaatje",
+      "History",
+      1916,
+      "South Africa",
+      813036
+    ],
+    [
+      15399,
+      "The Interesting Narrative of the Life of Olaudah Equiano",
+      "Olaudah Equiano",
+      "Memoir",
+      1789,
+      "Nigeria",
+      471223
+    ],
+    [
+      408,
+      "The Souls of Black Folk",
+      "W. E. B. Du Bois",
+      "Essays",
+      1903,
+      "United States",
+      421644
+    ],
+    [
+      23,
+      "Narrative of the Life of Frederick Douglass",
+      "Frederick Douglass",
+      "Memoir",
+      1845,
+      "United States",
+      244961
+    ],
+    [
+      1001,
+      "Inferno",
+      "Dante Alighieri",
+      "Poetry",
+      null,
+      "Italy",
+      242190
+    ]
+  ]
+}
