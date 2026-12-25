@@ -68,7 +68,7 @@ function render(){
  const frame=el('div'),img=el('img');frame.className='pickFace';frame.dataset.author=by;img.loading='lazy';img.alt=''
  frame.append(el('span',name),img);btn.append(frame);bookJackets.paint(img,id,true)
  }
- 
+
  btn.append(el('span',(set.has(id)?'✓ ':'＋ ')+(tab===1?(set.has(id)?'On list':'Add'):by)))}
  btn.onclick=()=>{if(set.has(id))set.delete(id);else set.add(id);persist(tab===1?'books':'art');label();if(['Selected','Available'].includes(k))render()};label()
  if(tab===1){info.append(el('div',name),el('small',by))

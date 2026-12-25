@@ -61,4 +61,3 @@ section='Help';js(read('offline.js'),'offline.js');section='Library & reader'; f
 for(const b of require('./selection.json').editions)if(!books.some(x=>x[0]===b[0]))books.push(b.slice(0,3))
 console.log(books.length,gallery.length,rows.length)
 fs.writeFileSync('dist/words.json',JSON.stringify({rows,books,gallery}))
-

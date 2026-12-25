@@ -21,3 +21,19 @@ for(const [version,initial,expected] of [[true,[2,1366,1367,1371],[2,1366,1370]]
  for(const key of ['fav','recent'])assert.deepEqual([...store[key]],expected)
 }
 console.log('Release selections, files and both index migrations passed')
+
+const handlers={},source='https://cntknw.com/'
+const retired=source+'editions/1452.txt',kept=source+'editions/216.txt'
+const oldCache=new Map([[retired,'retired'],[kept,'Tao']])
+const newCache=new Map([[retired,'retired']])
+const caches={open:async name=>{
+ const map=name==='cnt-reading-2'?oldCache:newCache
+ return {keys:()=>[...map.keys()],match:key=>map.get(String(key)),put:(key,v)=>map.set(String(key),v),delete:key=>map.delete(String(key))}
+}}
+vm.runInNewContext(get('dist/sw.js'),{URL,caches,self:{location:source,clients:{claim(){}},addEventListener:(type,fn)=>handlers[type]=fn}})
+await handlers.activate({waitUntil:p=>p})
+assert(!oldCache.has(retired)&&!newCache.has(retired))
+assert.equal(newCache.get(kept),'Tao')
+assert(get('dist/lexicon.js').includes("caches.open('cnt-reading-3')"))
+for(const page of ['Copy.html','Edit.html','CoverProof.html','words.json'])assert(!fs.existsSync(new URL('dist/'+page,import.meta.url)))
+console.log('Offline migration simulation and public build exclusions passed')

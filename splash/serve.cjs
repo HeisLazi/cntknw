@@ -7,6 +7,3 @@ http.createServer((req,res)=>{
  res.setHeader('Content-Type',mime);res.setHeader('Cache-Control','no-cache')
  fs.createReadStream(file).on('error',()=>res.destroy()).pipe(res)
 }).listen(8804,'127.0.0.1')
-
-
-
