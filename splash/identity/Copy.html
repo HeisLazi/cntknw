@@ -58,7 +58,7 @@ function render(){
  for(const r of arr.slice(page*size,(page+1)*size)){
  const box=el('article'),info=el('div'),btn=el('button')
  if(mode){
- const [id,name,by]=r,set=tab===1?picks:art
+ const [id,name,by,genre]=r,set=tab===1?picks:art
  if(tab===2){
  const card=el('label'),check=el('input'),img=el('img')
  card.className='artCheck';check.type='checkbox';check.checked=art.has(id)
@@ -70,7 +70,7 @@ function render(){
  const label=()=>{btn.classList.toggle('on',set.has(id));btn.setAttribute('aria-pressed',set.has(id));btn.replaceChildren()
  if(tab===1){
  btn.classList.add('pickBook');btn.setAttribute('aria-label',(set.has(id)?'Remove ':'Add ')+name)
- const frame=el('div'),img=el('img');frame.className='pickFace';frame.dataset.author=by;img.loading='lazy';img.alt=''
+ const frame=el('div'),img=el('img');frame.className='pickFace';frame.dataset.author=by;if(genre)frame.dataset.genre=genre;img.loading='lazy';img.alt=''
  frame.append(el('span',name),img);btn.append(frame);bookJackets.paint(img,id,true)
  }
 
@@ -78,7 +78,7 @@ function render(){
  btn.onclick=()=>{if(set.has(id))set.delete(id);else set.add(id);persist(tab===1?'books':'art');label();if(['Selected','Available'].includes(k))render()};label()
  if(tab===1){info.append(el('div',name),el('small',by))
  const change=el('button','Change cover')
- change.onclick=()=>bookJackets.choose(id,name,true,v=>{if(v){picks.add(id);persist('books')}label()},by)
+ change.onclick=()=>bookJackets.choose(id,name,true,v=>{if(v){picks.add(id);persist('books')}label()},by,genre)
  box.append(btn,info,change);list.append(box)}else list.append(btn)
  continue
  }

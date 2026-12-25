@@ -38,9 +38,185 @@ const local=new Set([174,5200,55317,11,84,1342,36,43,1497,1952,1998,20203,3,5,6,
 const personal='cntknw.covers.personal',editor='cntknw.editor.covers',load=(key,f={})=>JSON.parse(localStorage.getItem(key)||'null')??f
 const publishedJackets={}
 const memo=new Map()
+const editionPalettes=[
+ ['#812516','#ffe1b5'],
+ ['#183d35','#f8e5b3'],
+ ['#e3d3ae','#302421'],
+ ['#202b3a','#f0e2c2'],
+ ['#3c2920','#f3dec0'],
+ ['#c69e5f','#261d17'],
+ ['#3e5248','#f6e7c4'],
+ ['#4f2230','#f6dcc4']
+]
+const editionMotifs=['rings','waves','ellipses']
+const pinnedEditions={
+ 1001:{paper:'#812516',ink:'#ffe1b5',label:'POETRY\u3000 /\u3000 I',motif:'rings',pinned:true},
+ 216:{paper:'#183d35',ink:'#f8e5b3',label:'PHILOSOPHY\u3000 /\u3000 II',motif:'waves',pinned:true},
+ 408:{paper:'#e3d3ae',ink:'#302421',label:'ESSAYS\u3000 /\u3000 III',motif:'ellipses',pinned:true}
+}
+const svgNS='http://www.w3.org/2000/svg'
+let measureCanvas
+function measureCtx(){
+ if(!measureCanvas)measureCanvas=document.createElement('canvas').getContext('2d')
+ return measureCanvas
+}
+function editionHash(n,salt){
+ let h=(n+Math.imul(salt,0x9e3779b1))>>>0
+ h=Math.imul(h^(h>>>16),0x7feb352d)
+ h=Math.imul(h^(h>>>15),0x846ca68b)
+ return (h^(h>>>16))>>>0
+}
+function editionSpec(id,genre){
+ const n=+id
+ if(!(n>0))return null
+ if(pinnedEditions[n])return pinnedEditions[n]
+ const p=editionPalettes[editionHash(n,8)%editionPalettes.length]
+ const motif=editionMotifs[editionHash(n,105)%editionMotifs.length]
+ const v=editionHash(n,211)
+ return {paper:p[0],ink:p[1],label:String(genre||'').trim().toUpperCase(),motif,variant:v,pinned:false}
+}
+function buildMotif(spec,shiftY){
+ const svg=document.createElementNS(svgNS,'svg')
+ svg.setAttribute('viewBox','0 0 200 300')
+ svg.setAttribute('fill','none')
+ svg.setAttribute('stroke','currentColor')
+ svg.setAttribute('stroke-width','.72')
+ svg.setAttribute('aria-hidden','true')
+ svg.setAttribute('class','eArt')
+ const host=shiftY?document.createElementNS(svgNS,'g'):svg
+ if(shiftY){host.setAttribute('transform','translate(0 '+shiftY+')');svg.append(host)}
+ const v=spec.variant||0
+ const count=spec.pinned?42:38+(v%7)
+ const add=(tag,attrs)=>{
+  const el=document.createElementNS(svgNS,tag)
+  for(const [k,val] of Object.entries(attrs))el.setAttribute(k,String(val))
+  host.append(el)
+ }
+ if(spec.motif==='rings'){
+  const cx=spec.pinned?105:94+(v%21)
+  const cy0=spec.pinned?114:114+((v>>>5)%9)
+  const span=spec.pinned?114:100+((v>>>9)%15)
+  const rx0=spec.pinned?106:96+((v>>>13)%13)
+  const ry0=spec.pinned?33:27+((v>>>17)%7)
+  const rxMin=spec.pinned?9:8+((v>>>20)%7)
+  const ryMin=spec.pinned?4:3+((v>>>23)%3)
+  for(let i=0;i<count;i++){
+   const t=i/count
+   add('ellipse',{cx:cx.toFixed(1),cy:(cy0+span*t).toFixed(2),rx:(rx0-(rx0-rxMin)*t).toFixed(2),ry:(ry0-(ry0-ryMin)*t).toFixed(2)})
+  }
+ }else if(spec.motif==='waves'){
+  const flip=!spec.pinned&&((v&1)===1)
+  const y0=spec.pinned?102:100+((v>>>2)%11)
+  const step=spec.pinned?3:2.8+((v>>>6)%5)*0.12
+  const c1a=spec.pinned?40:54+((v>>>10)%28)
+  const c2a=spec.pinned?270:242+((v>>>14)%26)
+  const x1=spec.pinned?60:48+((v>>>18)%24)
+  const x2=spec.pinned?110:112+((v>>>22)%28)
+  const yEnd=spec.pinned?100:y0-2
+  for(let i=0;i<count;i++){
+   const sy=y0+i*step
+   const ey=yEnd+i*step
+   const cy1=flip?c2a-i*3:c1a+i*5
+   const cy2=flip?c1a+i*5:c2a-i*3
+   add('path',{d:'M-10 '+sy.toFixed(1)+' C'+x1+' '+cy1.toFixed(1)+' '+x2+' '+cy2.toFixed(1)+' 215 '+ey.toFixed(1)})
+  }
+ }else{
+  const cx0=spec.pinned?68:62+((v>>>2)%14)
+  const dx=spec.pinned?72:58+((v>>>6)%21)
+  const cy=spec.pinned?174:172+((v>>>10)%5)
+  const rx=spec.pinned?52:48+((v>>>13)%7)
+  const ry=spec.pinned?66:60+((v>>>17)%7)
+  const rotSpan=spec.pinned?70:60+((v>>>21)%29)
+  const pivot=spec.pinned?105:98+((v>>>25)%15)
+  for(let i=0;i<count;i++){
+   const t=i/count
+   add('ellipse',{cx:(cx0+dx*t).toFixed(2),cy,rx,ry,transform:'rotate('+(t*rotSpan-rotSpan/2).toFixed(2)+' '+pivot+' '+cy+')'})
+  }
+ }
+ return svg
+}
+function measureLines(ctx,text,size,maxW){
+ const words=String(text||'').trim().split(/\s+/).filter(Boolean)
+ if(!words.length)return {lines:1,ok:true}
+ let line='',lines=1
+ for(const w of words){
+  if(ctx.measureText(w).width>maxW)return {lines:99,ok:false}
+  const next=line?line+' '+w:w
+  if(line&&ctx.measureText(next).width>maxW){lines++;line=w}
+  else line=next
+ }
+ return {lines,ok:true}
+}
+function fitText(text,max,min,step,maxW,maxH,lineH,italic,tracking){
+ const ctx=measureCtx()
+ let size=max
+ while(size>min){
+  ctx.font=(italic?'italic ':'')+size+'px Georgia,serif'
+  if('letterSpacing' in ctx)ctx.letterSpacing=tracking||''
+  const res=measureLines(ctx,text,size,maxW)
+  if(res.ok&&res.lines*size*lineH<=maxH)break
+  size-=step
+ }
+ return Math.max(min,size)
+}
+function clearEdition(f){
+ f.classList.remove('editionJacket')
+ delete f.dataset.edition
+ f.style.removeProperty('--paper')
+ f.style.removeProperty('--ink')
+ f.querySelector('.ePrint')?.remove()
+}
+function renderEdition(img,id){
+ const f=img.parentElement
+ const spec=editionSpec(id,f.dataset.genre)
+ if(!spec)return false
+ jacket(img,null)
+ f.classList.remove('jacketReady')
+ img.removeAttribute('src')
+ if(f.classList.contains('editionJacket')&&f.dataset.edition===String(id)&&f.querySelector('.ePrint'))return true
+ clearEdition(f)
+ f.classList.add('editionJacket')
+ f.dataset.edition=String(id)
+ f.style.setProperty('--paper',spec.paper)
+ f.style.setProperty('--ink',spec.ink)
+ const titleText=f.querySelector('span')?.textContent||''
+ const authorText=f.dataset.author||f.querySelector('i')?.textContent||''
+ let titleSize=14,authorSize=6.6,shiftY=0
+ if(!spec.pinned){
+  const maxW=83
+  if(spec.motif==='rings'){
+   titleSize=fitText(titleText,14,6.5,.5,maxW,20,.95,false,'-0.055em')
+   if(titleSize<9){
+    const roomy=fitText(titleText,14,6.5,.5,maxW,27,.95,false,'-0.055em')
+    if(roomy>titleSize){titleSize=roomy;shiftY=16}
+   }
+  }else if(spec.motif==='waves'){
+   titleSize=fitText(titleText,14,6.5,.5,maxW,24.5,.95,false,'-0.055em')
+  }else{
+   titleSize=fitText(titleText,14,6.5,.5,maxW,31,.95,false,'-0.055em')
+  }
+  authorSize=fitText(authorText,6.6,4.2,.2,maxW,15,1.08,true,'')
+ }
+ const print=document.createElement('div')
+ print.className='ePrint';print.setAttribute('aria-hidden','true')
+ if(spec.label){
+  const label=document.createElement('div')
+  label.className='eLabel';label.textContent=spec.label
+  print.append(label)
+ }
+ const title=document.createElement('div')
+ title.className='eTitle';title.textContent=titleText
+ if(titleSize!==14)title.style.fontSize=titleSize+'cqw'
+ const author=document.createElement('div')
+ author.className='eAuthor';author.textContent=authorText
+ if(authorSize!==6.6)author.style.fontSize=authorSize+'cqw'
+ print.append(title,author,buildMotif(spec,shiftY))
+ f.append(print)
+ return true
+}
 function original(id){
  let n=+id===2680?55317:+id
- return n<=0?'':local.has(n)?'covers/'+n+'.jpg':'https://www.gutenberg.org/cache/epub/'+n+'/pg'+n+'.cover.medium.jpg'
+ return n>0&&local.has(n)?'covers/'+n+'.jpg':''
 }
 function choice(id,edit){
  if(!edit&&load(personal)[id])return load(personal)[id]
@@ -56,6 +232,7 @@ async function resolve(value){
 
 function jacket(img,value){
  const f=img.parentElement
+ if(value)clearEdition(f)
  f.classList.toggle('artJacket',!!value)
  f.querySelector('.jPrint')?.remove()
  if(!value)return
@@ -67,11 +244,12 @@ function jacket(img,value){
  author.textContent=f.dataset.author||f.querySelector('i')?.textContent||''
  print.append(heading,author);f.append(print)
  const fit=(el,max,limit)=>{
- const c=document.createElement('canvas').getContext('2d')
+ const c=measureCtx()
  const text=el.textContent
  let size=max
  while(size>3){
  c.font=(limit<50?'italic ':'')+size+'px Georgia'
+ if('letterSpacing' in c)c.letterSpacing=''
  let line='',lines=1
  for(const w of text.split(/\s+/)){
  if(c.measureText(line+w).width>81){lines++;line=''}
@@ -105,32 +283,64 @@ function position(img,v){
  img.style.setProperty('--jPoint',point);img.style.setProperty('--jZoom',v.zoom||1)
 }
 function paint(img,id,edit=false){
- const value=choice(id,edit),frame=img.parentElement
+ const n=+id,value=choice(id,edit),frame=img.parentElement
  const token=img.stamp=Symbol()
  img.referrerPolicy='no-referrer'
- frame.classList.remove('jacketReady');jacket(img,null)
- function set(url,custom){
- if(token!==img.stamp||!url)return
+ function showLocal(url,custom){
+ if(token!==img.stamp)return
+ if(!url){
+ jacket(img,null);frame.classList.remove('jacketReady');img.removeAttribute('src')
+ if(n>0)renderEdition(img,n);else clearEdition(frame)
+ img.afterLoad?.(false);return
+ }
+ clearEdition(frame);jacket(img,null);frame.classList.remove('jacketReady')
  img.onload=()=>{if(token===img.stamp&&img.naturalWidth){frame.classList.add('jacketReady');jacket(img,custom?value:null);img.afterLoad?.(custom)}}
- img.onerror=()=>{if(custom)set(original(id),false);else{img.removeAttribute('src');frame.classList.remove('jacketReady')}}
+ img.onerror=()=>{
+ if(token!==img.stamp)return
+ if(custom)showLocal(original(id),false)
+ else{
+ img.removeAttribute('src');frame.classList.remove('jacketReady')
+ if(n>0)renderEdition(img,n);else clearEdition(frame)
+ img.afterLoad?.(false)
+ }
+ }
  img.src=url
  }
- if(value&&value!=='original')resolve(value).then(url=>url?set(url,true):set(original(id),false)).catch(()=>set(original(id),false))
- else set(original(id),false)
+ if(value&&value!=='original'){
+ jacket(img,null);frame.classList.remove('jacketReady')
+ resolve(value).then(url=>showLocal(url||original(id),!!url)).catch(()=>showLocal(original(id),false))
+ }else showLocal(original(id),false)
 }
+const lazyQueue=new WeakSet()
+const lazyObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+ for(const entry of entries){
+ if(!entry.isIntersecting)continue
+ const img=entry.target
+ lazyObserver.unobserve(img)
+ if(!img.stamp&&img.isConnected)paint(img,+img.dataset.jacket)
+ }
+},{rootMargin:'400px 600px'}):null
 function refresh(){
- for(let img of document.querySelectorAll('img[data-jacket]'))paint(img,+img.dataset.jacket)
+ for(let img of document.querySelectorAll('img[data-jacket]'))if(img.stamp||!lazyObserver)paint(img,+img.dataset.jacket)
 }
 function bind(root){
- for(let img of root.querySelectorAll('img[data-jacket]'))if(!img.stamp)paint(img,+img.dataset.jacket)
+ if(!root?.querySelectorAll)return
+ const imgs=[...root.querySelectorAll('img[data-jacket]')].filter(img=>!img.stamp&&!lazyQueue.has(img))
+ const allowEager=!document.body?.classList.contains('onShelves')||!!root.closest?.('#shelfPage')
+ let budget=allowEager?Math.min(imgs.length,24):0
+ for(let img of imgs){
+ const eager=!lazyObserver||img.loading==='eager'||img.closest?.('#coverPicker,.dragBook')||budget-->0
+ if(eager)paint(img,+img.dataset.jacket)
+ else{lazyQueue.add(img);lazyObserver.observe(img)}
+ }
 }
 const watch=new MutationObserver(list=>{
- for(let m of list)for(let el of m.addedNodes)if(el.nodeType===1&&el.matches('.vol,.shelfBlock,.shelfRun,#shelfPage,#grid,.dragBook,.cover'))bind(el)
+ for(let m of list)for(let el of m.addedNodes)if(el.nodeType===1&&el.matches('.vol,.shelfItem,.shelfBlock,.shelfRun,#shelfPage,#grid,.dragBook,.cover'))bind(el)
 })
 watch.observe(document.documentElement,{subtree:true,childList:true})
 window.addEventListener('storage',e=>{if([personal,editor,'cntknw.editor.books'].includes(e.key))refresh()})
 let artData
-async function choose(id,title,edit,done,by){
+async function choose(id,title,edit,done,by,genre){
  const key=edit?editor:personal,d=document.createElement('dialog')
  d.id='coverPicker';d.setAttribute('aria-label','Change cover')
  d.innerHTML='<div class="jHead"><div><small></small><h2></h2></div><button aria-label="Close cover picker">×</button></div><div class="jMain"><div class="jSide"><div class="jPreview"><span></span><img alt=""></div><div class="jAdjust" hidden><div class="jLine"><label for="jZoom">Zoom</label><button class="jCenter">Reset crop</button></div><input id="jZoom" type="range" min="1" max="4" step=".01"><label><input type="checkbox" class="jType"> Title &amp; author</label></div><button class="jSave">Use cover</button><button class="jReset">Edition cover</button><button class="jDefault">Use list cover</button><div class="jStatus" role="status"></div></div><div class="jBody"><div class="typePanel" hidden><div class="typeHint">Drag the title and author on the cover to move them.</div></div><div class="jTools"><select aria-label="Artwork source"><option>Gallery</option><option>My uploads</option><option>Public art</option></select><input placeholder="Find artwork" aria-label="Find artwork"><button>Upload</button></div><div class="jGrid"></div></div></div>'
@@ -145,7 +355,7 @@ async function choose(id,title,edit,done,by){
  const img=q('.jPreview img'),status=q('.jStatus'),save=q('.jSave')
 
  const frame=q('.jPreview'),zoom=q('#jZoom'),lettering=q('.jType'),adjust=q('.jAdjust')
- frame.dataset.author=by||'';img.draggable=false
+ frame.dataset.author=by||'';if(genre)frame.dataset.genre=genre;img.draggable=false
 
  const panel=q('.typePanel')
  function updateType(part){

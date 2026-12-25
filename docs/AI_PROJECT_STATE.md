@@ -4,7 +4,7 @@
 
 ## Active public release
 
-Use release/public-splash for production. The catalogue has 1,371 records, 16 additional bundled texts, nine chosen books and 44 chosen artworks. PDF reflow, local device speech and four curated jackets are included. The owner approved the three local jacket studies. Implementation and deployment are pending.
+Use release/public-splash for production. The catalogue has 1,371 records, 16 additional bundled texts, nine chosen books and 44 chosen artworks. PDF reflow, local device speech, four curated jackets and the local edition cover renderer (replacing Gutenberg fallback URLs with the three approved compositions and deterministic ID-based variants, shell cache `cnt-shell-type-6`) are included. Mobile layout review and voice quality are deferred follow-ups.
 
 [Public release handoff](../docs/PUBLIC_HANDOFF.md) · [Build and verification](../splash/README.md)
 

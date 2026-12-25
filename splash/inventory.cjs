@@ -31,8 +31,8 @@ function js(s,ref){
  if(n.type==='VariableDeclarator'){
   const key=n.id.name
   if(key==='page'&&n.init?.value?.startsWith?.('<!doctype')){const prev=section;section='Passage';html(n.init.value,'Passage');section=prev;return}
-  if(key==='books'&&n.init?.type==='ArrayExpression'){for(const b of n.init.elements)books.push(b.elements.slice(0,3).map(x=>x.value));return}
-  if(n.id.type==='ObjectPattern'&&n.id.properties.some(x=>x.key?.name==='records')){for(const r of JSON.parse(s.slice(n.init.start,n.init.end)).records)if(!books.some(b=>b[0]===r[0]))books.push(r.slice(0,3));return}
+  if(key==='books'&&n.init?.type==='ArrayExpression'){for(const b of n.init.elements)books.push(b.elements.slice(0,4).map(x=>x.value));return}
+  if(n.id.type==='ObjectPattern'&&n.id.properties.some(x=>x.key?.name==='records')){for(const r of JSON.parse(s.slice(n.init.start,n.init.end)).records)if(!books.some(b=>b[0]===r[0]))books.push(r.slice(0,4));return}
   if(key==='urls'&&section==='Gallery')n.init.elements.forEach((x,i)=>gallery.push([i,x.value,'#'+String(i+1).padStart(2,'0')]))
   if(['tracks','titles','narration','pub','originalPath','cueTable','pics','files','images','urls'].includes(key))return
  }
@@ -58,6 +58,6 @@ for(const [f,name] of Object.entries({'index.html':'Entrance','Navigate.html':'N
 for(const x of JSON.parse(read('public-art/list.json')))gallery.push([100000+x.id,x.src,x.title+' · '+x.artist])
 section='Help';js(read('offline.js'),'offline.js');section='Library & reader'; for(const t of ['saved word','saved words','US · CMUdict','MB total'])add('Dynamic',t,'lexicon.js');section='Study';add('Dynamic','Nodi','Study.html');
 
-for(const b of require('./selection.json').editions)if(!books.some(x=>x[0]===b[0]))books.push(b.slice(0,3))
+for(const b of require('./selection.json').editions)if(!books.some(x=>x[0]===b[0]))books.push(b.slice(0,4))
 console.log(books.length,gallery.length,rows.length)
 fs.writeFileSync('dist/words.json',JSON.stringify({rows,books,gallery}))

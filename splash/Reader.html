@@ -525,7 +525,7 @@ function match(i,ignoreTopic=false){return availableBook(i)&& (desk||onShelf(i))
 function draw(){
 let ids=books.map((b,i)=>i).filter(i=>match(i));if(!desk&&order.value)ids.sort(compare);else if(!desk&&lib.active)sortShelf(ids,lib.active);if(desk&&!stars&&!input.value&&!filter.selectedIndex)ids=store.recent?.length?store.recent.filter(availableBook):[0,1,2,3];if(!ids.includes(id))id=ids[0]
 q('#heading').textContent=desk?'On the desk':'The archive';q('#count').textContent=ids.length+' / '+books.length+' volumes'
-grid.innerHTML=ids.map(i=>'<button class="vol '+(i===id?'chosen':'')+'" data-id="'+i+'"><div class=cover><img loading="lazy" alt="" referrerpolicy="no-referrer" data-jacket="'+books[i][0]+'"><span style="font-size:'+(i>=12?(books[i][1].length>26?11:14):[1,10].includes(i)?13:16)+'cqw">'+books[i][1]+'</span><i>'+books[i][2]+'</i></div><strong>'+books[i][1]+'</strong><em>'+books[i][2]+(!desk&&meta[i][4]?' · '+meta[i][4]:'')+'</em></button>').join('')||'<p>No matches here yet. <button onclick="view(false)">Show all books</button></p>'
+grid.innerHTML=ids.map(i=>'<button class="vol '+(i===id?'chosen':'')+'" data-id="'+i+'"><div class=cover data-genre="'+books[i][3]+'"><img loading="lazy" alt="" referrerpolicy="no-referrer" data-jacket="'+books[i][0]+'"><span style="font-size:'+(i>=12?(books[i][1].length>26?11:14):[1,10].includes(i)?13:16)+'cqw">'+books[i][1]+'</span><i>'+books[i][2]+'</i></div><strong>'+books[i][1]+'</strong><em>'+books[i][2]+(!desk&&meta[i][4]?' · '+meta[i][4]:'')+'</em></button>').join('')||'<p>No matches here yet. <button onclick="view(false)">Show all books</button></p>'
 q('#paint').querySelectorAll('img').forEach((im,i)=>im.classList.toggle('live',i===(id??0)))
 if(id==null){q('.info').textContent='Select a book to see its details.';return}
 const [n,t,a,...tags]=books[id],pos=store.pos[n]||0
@@ -3468,7 +3468,7 @@ draw=()=>{
  if(id==null&&!desk&&lib.active>0){const msg=document.createElement('p');msg.textContent=lib.active===1&&!laziBooks.size?'No books selected yet.':lib.active===2?'Add a PDF or TXT book to start your collection.':'No matching books. Open All books and use Manage shelves on a book to save it here.';grid.replaceChildren(msg)}
  if(id==null||!q('.info .controls'))return
  const btn=document.createElement('button')
- const coverAction=document.createElement('button');coverAction.textContent='Change cover';coverAction.onclick=()=>bookJackets.choose(books[id][0],books[id][1],false,null,books[id][2])
+ const coverAction=document.createElement('button');coverAction.textContent='Change cover';coverAction.onclick=()=>bookJackets.choose(books[id][0],books[id][1],false,null,books[id][2],books[id][3])
  q('.info .controls').append(coverAction)
  btn.textContent='Manage shelves';btn.onclick=()=>chooseShelf(books[id]);q('.info .controls').append(btn)
  if(texts[id]&&!narration[books[id][0]]){
