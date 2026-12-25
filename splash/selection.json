@@ -203,9 +203,26 @@
     ]
   ],
   "covers": {
+    "216": {
+      "src": "assets/b51be089c6e11bfa21e7.jpeg"
+    },
+    "408": {
+      "src": "assets/c326cf2dbeaa2f85f4a3.jpeg"
+    },
+    "1001": {
+      "src": "assets/9924efe5eb9a2316d21c.jpeg"
+    },
     "1497": {
       "src": "public-art/437329.jpg",
-      "x": 0.4539856956425993
+      "x": 0.479121695627889,
+      "y": 0.5,
+      "zoom": 1.14
+    },
+    "1656": {
+      "src": "assets/1f9ec39ee376c3394674.jpeg",
+      "x": 0.5709585554545423,
+      "y": 0,
+      "zoom": 1.11
     },
     "1998": {
       "src": "assets/d8a11152d44d3b6c90f6.jpeg"
@@ -215,6 +232,9 @@
     },
     "5200": {
       "src": "assets/4185438655d208e3f0a3.jpeg"
+    },
+    "36034": {
+      "src": "assets/03e2665da513fb737a80.jpeg"
     }
   }
 }

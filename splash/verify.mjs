@@ -48,7 +48,7 @@ console.log('Offline migration simulation and public build exclusions passed')
 const coversSrc=get('dist/covers.js'),coversCss=get('dist/covers.css'),swSrc=get('dist/sw.js')
 assert(!coversSrc.includes('gutenberg.org/cache/epub'),'Gutenberg cover fallback URL must be removed')
 assert(coversCss.includes('.editionJacket')&&coversCss.includes('.ePrint'))
-assert(swSrc.includes("shell='cnt-shell-type-6'")&&swSrc.includes("pack='cnt-reading-3'"))
+assert(swSrc.includes("shell='cnt-shell-type-7'")&&swSrc.includes("pack='cnt-reading-3'"))
 assert(html.includes('data-genre='))
 function makeEl(tag,ns='http://www.w3.org/1999/xhtml'){
  const classes=new Set(),attrs=new Map(),styles=new Map(),children=[]
@@ -120,7 +120,17 @@ const makeCard=(id,title,author,genre)=>{
  return {frame,img}
 }
 const flush=()=>new Promise(r=>setTimeout(r,0))
-// Pinned approved compositions match CoverProof.html
+// All 9 published custom jackets render by default
+assert.equal(Object.keys(jackets).length,9)
+for(const [id,cover] of Object.entries(jackets)){
+ const card=makeCard(Number(id),'Title','Author','Literature')
+ mockWin.bookJackets.paint(card.img,Number(id),false)
+ await flush()
+ assert(card.frame.classList.contains('artJacket'),id+' should use custom jacket')
+ assert.equal(card.img.getAttribute('src'),cover.src)
+}
+// Pinned approved compositions match CoverProof.html as edition covers (behind Edition cover reset)
+ls.setItem('cntknw.covers.personal',JSON.stringify({1001:'original',216:'original',408:'original'}))
 for(const [id,title,author,genre,paper,ink,label,tag] of [
  [1001,'Inferno','Dante Alighieri','Poetry','#812516','#ffe1b5','POETRY\u3000 /\u3000 I','ELLIPSE'],
  [216,'Tao Te Ching','Laozi','Philosophy','#183d35','#f8e5b3','PHILOSOPHY\u3000 /\u3000 II','PATH'],
@@ -139,16 +149,17 @@ for(const [id,title,author,genre,paper,ink,label,tag] of [
  assert(svg.children.every(c=>c.tagName===tag))
  assert(!img.getAttribute('src'))
 }
+ls.removeItem('cntknw.covers.personal')
 // Determinism across render order & long title/author fitting
-const cA=makeCard(36034,'White Nights','Fyodor Dostoevsky','Fiction')
-const cB=makeCard(1656,'Apology','Plato','Philosophy')
-const cA2=makeCard(36034,'White Nights','Fyodor Dostoevsky','Fiction')
-mockWin.bookJackets.paint(cA.img,36034,false)
-mockWin.bookJackets.paint(cB.img,1656,false)
-mockWin.bookJackets.paint(cA2.img,36034,false)
+const cA=makeCard(10,'The Bible','King James Version','Religion')
+const cB=makeCard(45109,'The Enchiridion','Epictetus','Philosophy')
+const cA2=makeCard(10,'The Bible','King James Version','Religion')
+mockWin.bookJackets.paint(cA.img,10,false)
+mockWin.bookJackets.paint(cB.img,45109,false)
+mockWin.bookJackets.paint(cA2.img,10,false)
 assert.equal(cA.frame.style.getPropertyValue('--paper'),cA2.frame.style.getPropertyValue('--paper'))
 assert.equal(cA.frame.querySelector('.eArt').children.length,cA2.frame.querySelector('.eArt').children.length)
-assert.equal(cA.frame.querySelector('.eLabel').textContent,'FICTION')
+assert.equal(cA.frame.querySelector('.eLabel').textContent,'RELIGION')
 assert.equal(cB.frame.querySelector('.eLabel').textContent,'PHILOSOPHY')
 const longCard=makeCard(15399,'The Interesting Narrative of the Life of Olaudah Equiano','Baron Thomas Babington Macaulay Macaulay','Memoir')
 mockWin.bookJackets.paint(longCard.img,15399,false)
@@ -158,15 +169,7 @@ assert(parseFloat(longCard.frame.querySelector('.eAuthor').style.fontSize)<6.6)
 const imp=makeCard(-12345,'My Notes.pdf','On this device','Imported')
 mockWin.bookJackets.paint(imp.img,-12345,false)
 assert(!imp.frame.classList.contains('editionJacket')&&!imp.frame.classList.contains('artJacket')&&!imp.img.getAttribute('src'))
-// Existing 4 custom jackets preserved and personal override / original reset respected
-for(const [id,cover] of Object.entries(jackets)){
- const card=makeCard(Number(id),'Title','Author','Literature')
- mockWin.bookJackets.paint(card.img,Number(id),false)
- await flush()
- assert(card.frame.classList.contains('artJacket'),id+' should use custom jacket')
- assert.equal(card.img.getAttribute('src'),cover.src)
-}
-// Reset to 'original' uses local jpg for 5200 and local edition design for 1001
+// Reset to 'original' uses local jpg for 5200, personal override wins over published jacket, edit=true reads published jacket
 ls.setItem('cntknw.covers.personal',JSON.stringify({5200:'original',1001:'original',216:{src:'public-art/436105.jpg'}}))
 const r5200=makeCard(5200,'Metamorphosis','Franz Kafka','Fiction')
 mockWin.bookJackets.paint(r5200.img,5200,false);await flush()
@@ -180,5 +183,5 @@ mockWin.bookJackets.paint(p216.img,216,false);await flush()
 assert(p216.frame.classList.contains('artJacket')&&p216.img.getAttribute('src')==='public-art/436105.jpg')
 const edit216=makeCard(216,'Tao Te Ching','Laozi','Philosophy')
 mockWin.bookJackets.paint(edit216.img,216,true);await flush()
-assert(edit216.frame.classList.contains('editionJacket')&&edit216.frame.style.getPropertyValue('--paper')==='#183d35')
+assert(edit216.frame.classList.contains('artJacket')&&edit216.img.getAttribute('src')===jackets['216'].src)
 console.log('Local cover renderer, pinned studies, overrides, resets and cache bump passed')
