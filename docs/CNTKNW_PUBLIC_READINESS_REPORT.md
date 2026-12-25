@@ -1,5 +1,9 @@
 # CNTKNW Public Readiness Report (Phase 3)
 
+Public website work follows the release/public-splash branch. [Public release handoff](../docs/PUBLIC_HANDOFF.md) · [Build and verification](../splash/README.md)
+
+## Original application and historical scope
+
 **Date:** 2026-08-10  
 **Branch:** `portfolio/public-readiness`  
 **Current HEAD:** this report is committed on branch `portfolio/public-readiness`; Git is authoritative for the exact HEAD SHA (see §7)  

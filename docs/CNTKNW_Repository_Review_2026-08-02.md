@@ -1,5 +1,9 @@
 # CNTKNW Repository Review - 2026-08-02
 
+Public website work follows the release/public-splash branch. [Public release handoff](../docs/PUBLIC_HANDOFF.md) · [Build and verification](../splash/README.md)
+
+## Original application and historical scope
+
 This living audit document tracks the findings and resolutions from the adversarial review of the CNTKNW repository prior to the continuation of Phase 2.
 
 **Baseline Details:**

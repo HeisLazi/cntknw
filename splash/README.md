@@ -1,0 +1,24 @@
+# CNTKNW release build
+
+Run from this directory with Node 22 or 24. No package installation is required for production.
+
+    node build.mjs
+    node verify.mjs
+    node serve.cjs
+
+Open http://127.0.0.1:8804/ with that port free. The production command from the repository root is node splash/build.mjs. Vercel serves only splash/dist. Do not edit generated output or commit it.
+
+## Local editorial tools
+
+Install parse5 7 and acorn 8 in a separate tools directory and point NODE_PATH at its node_modules, or use a checkout with those dependencies available. Run node desk.mjs then node serve.cjs. The local build adds /Copy.html#books, /Copy.html#art, /Edit.html, /Identity.html and /CoverProof.html. Running the production build again removes those generated pages. Keep the same host and port to retain browser drafts. Avoid running two servers on the same port.
+
+## File map
+
+- entrance.html, Navigate.html and bridge.js handle entry, navigation and cross-space links.
+- Reader.html, covers.js and covers.css implement the reader and jacket editor. Gallery.html and catalogue.js handle boards. Study.html hosts Forma and Nodus.
+- selection.json supplies public IDs and edition metadata. selections.mjs applies these during the build. Its replacement anchors must match the generated pages. Update verify.mjs intentionally when changing expected selections.
+- editions contains complete Gutenberg files including licence notices. Preserve their notices and confirm redistribution rights for any additions. Keep text sizes in LF bytes.
+- offline-build.mjs creates reading.json. sw.js and lexicon.js must agree on cache names. Bump the shell version after changing cached assets.
+- release.mjs handles metadata and sharing. desk.mjs and inventory.cjs generate the local review tools separately.
+
+See the [handoff](../docs/PUBLIC_HANDOFF.md) for current totals, limitations, deployment and next work.

@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><title>CNTKNW · Edit in place</title><link rel=icon href=favicon.svg>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191815;color:#fff5df;font:14px Georgia}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#bar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:7px;border:1px solid #ffebc33d;background:#201d19f5;box-shadow:0 6px 34px #0005;border-radius:26px;width:max-content;max-width:96vw;flex-wrap:wrap;justify-content:center}
+#bar.up{top:16px;bottom:auto}button,select,a{font:inherit;color:inherit;background:transparent;border:0;border-radius:20px;cursor:pointer;padding:9px 12px;text-decoration:none}select{background:#363029;max-width:150px}option{background:#28231e}button:hover,a:hover{background:#ffffff17}button[aria-pressed=true]{background:#f7e6c7;color:#211910}button:disabled{opacity:.4;cursor:default}
+#bar img{width:28px;margin-left:5px}#hint{position:absolute;bottom:calc(100% + 9px);background:#211e19ed;border-radius:12px;color:#f8edda;font:13px/1.45 Arial;padding:8px 14px;max-width:90vw;box-shadow:0 3px 12px #0002;text-align:center;pointer-events:none}#hint:empty{display:none}#bar.up #hint{bottom:auto;top:calc(100% + 9px)}#status{font:12px Arial;color:#d3c6af;margin:0 6px}#pair{display:flex;border-right:1px solid #ffffff26;padding-right:5px}#hide{font:16px Arial}#bar.mini>*:not(#hide){display:none}#bar.mini{left:auto;right:16px;transform:none}
+@media(max-width:720px){#bar{font-size:13px;gap:2px;bottom:6px}button,a,select{padding:7px}#status,#bar img{display:none}}
+</style>
+<iframe id=site title="CNTKNW preview" allow="autoplay; fullscreen"></iframe>
+<div id=bar><img alt="" src=favicon.svg><select aria-label="Page" id=pages></select>
+<div id=pair><button id=edit aria-pressed=true>✎ Edit</button><button id=curate aria-pressed=false>Curate</button><button id=browse aria-pressed=false>Browse</button></div>
+<button id=undo disabled>Undo</button><button id=reset disabled>Original</button><span id=status></span><a href=Copy.html id=desk>Copy desk ↗</a>
+<button id=move title="Move toolbar" aria-label="Move toolbar">↕</button><button id=hide title="Hide toolbar" aria-label="Collapse toolbar">−</button>
+<div id=hint role=status></div></div>
+<script type=module src=inline.js></script></html>
+

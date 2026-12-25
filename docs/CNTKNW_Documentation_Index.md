@@ -1,5 +1,9 @@
 # CNTKNW Documentation Index
 
+Public website work follows the release/public-splash branch. [Public release handoff](../docs/PUBLIC_HANDOFF.md) · [Build and verification](../splash/README.md)
+
+## Original application and historical scope
+
 **Updated:** 6 August 2026
 **Status:** Supplemental, unversioned. Maintained continuously.
 

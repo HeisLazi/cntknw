@@ -11,6 +11,7 @@ function patch(file,updates){
  }
  fs.writeFileSync(url,text)
 }
+fs.rmSync(new URL('editions/1452.txt',out),{force:true})
 fs.mkdirSync(new URL('editions/',out),{recursive:true})
 for(const [id] of picks.editions)fs.copyFileSync(new URL('editions/'+id+'.txt',root),new URL('editions/'+id+'.txt',out))
 patch('catalogue.js',[["getItem('cntknw.editor.art')||'null'","getItem('cntknw.editor.art')||'"+json(picks.art)+"'"]])
@@ -26,12 +27,17 @@ patch('Reader.html',[
  const i=books.findIndex(b=>b[0]===n)
  files[i]='editions/'+n+'.txt';texts[i]=true;sizes[i]=size
  }
- const themed=new Map([[-2,new Set([10,2800,2388,2017,216,3330])],[-3,new Set([2680,1497,1998,216,3330,45109,1656,59,10615,14988])],[-4,new Set([1452,15399,408,23])]])
+ const themed=new Map([[-2,new Set([10,2800,2388,2017,216,3330])],[-3,new Set([2680,1497,1998,216,3330,45109,1656,59,10615,14988])],[-4,new Set([15399,408,23])]])
  const newShelves=[[-2,'Sacred texts'],[-3,'Philosophy'],[-4,'Africa & the diaspora']]`],
  ['function save(){try{localStorage.setItem(\'open-lib-v1\'',`if(!store.editionsV1){
  const old=sourceCount-additions.length
  for(const k of ['fav','recent'])if(store[k])store[k]=store[k].map(i=>i>=old?i+additions.length:i)
- store.editionsV1=true;save()
+ store.editionsV1=true;store.editionsV2=true;save()
+ }else if(!store.editionsV2){
+ // Previous catalogue position of the retired edition, before Equiano.
+ const removed=books.findIndex(b=>b[0]===15399)
+ for(const k of ['fav','recent'])if(store[k])store[k]=store[k].filter(i=>i!==removed).map(i=>i>removed?i-1:i)
+ store.editionsV2=true;save()
  }
  function save(){try{localStorage.setItem('open-lib-v1'`],
  ['return lib.active===0||','return themed.get(lib.active)?.has(books[i][0])||lib.active===0||'],

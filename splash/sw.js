@@ -1,11 +1,23 @@
-const shell='cnt-shell-type-3',pack='cnt-reading-3'
+const shell='cnt-shell-type-4',pack='cnt-reading-3'
 const core=['covers.js','covers.css','cover-art.json','pronunciation-license.txt','Reader.html','Study.html','Navigate.html','Gallery.html','Study-Next.html','bridge.js','imports.js','shelves.css','collection.css','catalogue.js','lexicon.js','lexicon.css','offline.js','reading.json','favicon.svg']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(shell)
  await c.addAll(core.map(k=>new Request(new URL(k,self.location),{cache:'reload'})))
  await self.skipWaiting()
 })()))
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ const previous=await caches.open('cnt-reading-2'),current=await caches.open(pack)
+ const removed=new URL('editions/1452.txt',self.location)
+ await Promise.all([previous.delete(removed),current.delete(removed)])
+ for(const request of await previous.keys()){
+ if(!await current.match(request)){
+ const saved=await previous.match(request)
+ if(saved)await current.put(request,saved)
+ }
+ await previous.delete(request)
+ }
+ await self.clients.claim()
+})()))
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url),k=u.pathname.slice(new URL('./',self.location).pathname.length)
  if(u.origin!==location.origin||r.method!=='GET'||r.headers.has('range'))return

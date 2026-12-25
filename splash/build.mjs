@@ -1,6 +1,8 @@
-import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
+import {rmSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const root=new URL('./',import.meta.url),dir=new URL('dist/',root)
+// Keep local editorial pages out of subsequent public builds.
+for(const name of ['Copy.html','Edit.html','Identity.html','CoverProof.html','words.json','inline.js','Passage-preview.html','mark1.svg','mark2.svg','mark3.svg'])rmSync(new URL(name,dir),{force:true})
 mkdirSync(new URL('assets/',dir),{recursive:true})
 function asset(data,ext){
  const name='assets/'+createHash('sha256').update(data).digest('hex').slice(0,20)+'.'+ext

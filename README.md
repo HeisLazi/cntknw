@@ -1,5 +1,13 @@
 # CNTKNW — Personal Knowledge Museum & Study Studio
 
+## [CNTKNW v1](https://cntknw.com)
+
+The live release on **release/public-splash** connects Library, Gallery and Study. Explore 1,370 book records, 60 distinct public artworks and two curated lists. Save passages, study artwork details, design book covers and connect notes on a canvas. The local Copy Desk stays out of the public build.
+
+[Public release handoff](docs/PUBLIC_HANDOFF.md) · [Build and verification](splash/README.md)
+
+## Original application and historical scope
+
 CNTKNW is a local-first, offline reading and annotation environment. It treats PDFs and artworks as objects in a personal knowledge museum: you read, you write in a continuous journal bound to exact page locations, you annotate, you draw, and you study on a Zen workspace that projects your work without duplicating it.
 
 > **Status: active development.** CNTKNW has a tested working vertical slice, but the broader product and roadmap are unfinished. This repository documents ongoing engineering work; it is not presented as a finished release.

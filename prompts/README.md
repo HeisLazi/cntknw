@@ -1,5 +1,9 @@
 # CNTKNW Prompts Archive
 
+Public website work follows the release/public-splash branch. [Public release handoff](../docs/PUBLIC_HANDOFF.md) · [Build and verification](../splash/README.md)
+
+## Archive context
+
 Prompts, briefs and audit instructions issued to AI agents working on CNTKNW, kept so a later agent — or a later human — can reconstruct **why** the repository looks the way it does.
 
 ## Why this exists

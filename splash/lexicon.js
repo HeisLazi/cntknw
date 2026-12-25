@@ -15,7 +15,7 @@ async function downloaded(){
  const reg=await navigator.serviceWorker.getRegistration()
  if(!reg?.active)await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))])
  manifest??=await (await fetch('reading.json')).json()
- const c=await caches.open('cnt-reading-2'),keys=new Set((await c.keys()).map(r=>new URL(r.url).pathname))
+ const c=await caches.open('cnt-reading-3'),keys=new Set((await c.keys()).map(r=>new URL(r.url).pathname))
  return manifest.files.filter(f=>!keys.has(new URL(f,location.href).pathname))
 }
 async function offline(start){
@@ -25,7 +25,7 @@ async function offline(start){
  let missing=await downloaded()
  if(start&&!loading){
  loading=true;let total=missing.length,count=0
- const cache=await caches.open('cnt-reading-2')
+ const cache=await caches.open('cnt-reading-3')
  const worker=async()=>{while(missing.length){let f=missing.shift(),res=await fetch(f);if(!res.ok)throw Error()
  await cache.put(f,res);progress='Saving '+(++count)+' / '+total;if(el('download'))el('download').textContent=progress}}
  await Promise.all([worker(),worker(),worker()]);loading=false;missing=await downloaded()

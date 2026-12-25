@@ -1,0 +1,36 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CNTKNW · First impressions</title>
+<style>
+@font-face{font-family:hall;src:url(hall.woff2)}*{box-sizing:border-box}body{background:#181815;color:#f5efdb;max-width:1120px;margin:auto;padding:5vh 4vw;font:15px Arial}header,section,nav{display:flex;gap:16px;align-items:center}header{justify-content:space-between}h1{font:44px hall;margin:0}small,label{display:block;font:11px monospace;letter-spacing:1.4px;text-transform:uppercase;color:#bdbbac}nav{margin:30px 0}button{flex:1;border:1px solid #48473f;background:#24231f;color:inherit;border-radius:13px;cursor:pointer;padding:15px;text-align:left;display:flex;align-items:center;gap:12px;font:16px Georgia}button img{width:68px}button[aria-pressed=true]{border-color:#efd995;background:#343026}section{align-items:start;gap:32px}article{flex:1;min-width:0}.mock{background:#222327;color:#bdc1c6;padding:22px;border-radius:15px;margin:12px 0 24px;font:14px/1.5 Arial}.row{display:flex;align-items:center;gap:10px}b{font-weight:400;color:#99c3ff;font-size:21px;display:block;margin:8px 0 2px}.card{overflow:hidden;border-radius:14px;background:#2f302e;margin:12px 0}.card img{width:100%;aspect-ratio:1.91;object-fit:cover;display:block}.card div{padding:16px;line-height:1.5;color:#c2c2be}strong{display:block;color:white;font-size:17px;margin:4px 0}.tab{margin:14px 0;padding:10px 16px;background:#393a3e;border-radius:12px;width:255px;font:13px Arial}.tab span{margin-left:auto}a{color:#ebdaae}label{line-height:1.6}p{line-height:1.5}button small{margin-bottom:6px}@media(max-width:820px){nav{gap:6px}button{flex-direction:column;font-size:13px;padding:8px}button img{width:44px}section{display:block}}
+</style>
+<header><h1>cntknw</h1><small>Identity studies　/　01</small></header>
+<nav></nav><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px"><label>Preview</label><select style="font:16px Georgia;color:inherit;background:#24231f;border:1px solid #49463e;padding:8px" id="page"><option value="Entrance">Entrance</option><option value="Gallery">Gallery</option><option value="Library & reader">Library</option><option value="Study">Study</option><option value="Navigation">Navigation</option></select><a href="Copy.html">Edit wording ↗</a></div><section><article><label>Browser tab · 16 px</label><div class="row tab"><img class=icon width=16> <span id="browserTitle" style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span> <span>×</span></div>
+<label>Google · observed exact result</label><div class=mock><div class=row><span style="background:white;border-radius:50%;padding:5px;color:#333">◎</span>cntknw.com</div><b>CNTKNW</b>CNTKNW cntknw ▷</div>
+<label>Search preview · your draft</label><div class=mock><div class=row><img class=icon width=28>cntknw.com</div><b id=title></b><span class=desc></span></div></article>
+<article><label>Shared link · simulated from your Open Graph fields</label><div class=card><img src=splash-share.jpg><div><small>cntknw.com</small><strong></strong><span class=desc></span></div></div><p id=idea></p><a href="https://cntknw.com">Visit the live site ↗</a></article></section>
+<script>
+const names=['Current','Illuminated C','The Passage','Open folio'],ideas=['The site currently supplies a lowercase Georgia c. Google showed a generic globe.','A blackletter C with a diamond cut. My pick for tying the icon to the lettering on the fresco.','An arch framing a single point of light. It echoes the entrance to the collection.','A folded book with a central spine. It puts the Library first.']
+function choose(i){document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));document.querySelectorAll('.icon').forEach(el=>el.src=icons[i]);idea.textContent=ideas[i];document.querySelector('link').href=icons[i]}
+const icons=['current.svg','mark1.svg','mark2.svg','mark3.svg']
+document.head.insertAdjacentHTML('beforeend','<link rel=icon href=current.svg>')
+names.forEach((n,i)=>{let b=document.createElement('button');b.innerHTML='<img src='+icons[i]+'><div><small>'+['Live','A','B','C'][i]+'</small>'+n+'</div>';b.onclick=()=>choose(i);document.querySelector('nav').append(b)})
+choose(1)
+
+fetch('words.json').then(r=>r.json()).then(({rows})=>{
+ const menu=document.getElementById('page')
+ function showDraft(){
+ const edits=JSON.parse(localStorage.getItem('cntknw.editor.edits')||'{}')
+ function value(kind){
+ const row=rows.find(r=>r.section===menu.value&&r.kind===kind)
+ if(!row)return ''
+ const key=[row.section,row.kind,row.s].join('|')
+ return key in edits?(edits[key]??''):row.s
+ }
+ const put=(sel,text)=>document.querySelector(sel).textContent=text
+ put('#browserTitle',value('Tab title'));put('#title',value('Tab title'))
+ put('.mock .desc',value('description'));put('.card strong',value('og:title'))
+ put('.card .desc',value('og:description'));put('.card small',value('og:site_name'))
+ document.querySelector('.card img').alt=value('og:image:alt')
+ }
+ menu.onchange=showDraft;window.addEventListener('storage',showDraft);window.addEventListener('focus',showDraft);showDraft()
+})
+</script>

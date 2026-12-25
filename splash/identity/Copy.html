@@ -1,0 +1,114 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="robots" content="noindex"><meta name=viewport content="width=device-width,initial-scale=1"><link rel=icon href=favicon.svg><title>CNTKNW · Copy desk</title><link rel="stylesheet" href="covers.css"><script src="imports.js"></script><script src="covers.js"></script>
+<style>
+@font-face{font-family:Hall;src:url(hall.woff2)}*{box-sizing:border-box}body{margin:0;color:#29251e;background:#f6f3eb;font:15px Georgia}header,nav,aside,footer,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#1e1b17;color:#fff2d9;padding:17px 5vw}header img{width:32px}header b{font:30px Hall}header span{opacity:.65}button,a,input,select,textarea{font:inherit;color:inherit}button,a,select{border:1px solid #998e7860;background:none;border-radius:25px;padding:9px 16px;text-decoration:none;cursor:pointer}button:hover,a:hover{border-color:#b47e45}button.on,header button:last-child{color:white;background:#843b24}header button:last-child{background:#f7eaca;color:#29251e}main{margin:0 auto;width:min(1150px,90vw)}h1{font-weight:400;font-size:clamp(27px,4vw,50px);margin:34px 0 8px;letter-spacing:-.04em}p{line-height:1.55;margin:4px 0 22px;color:#675c50}nav{margin-top:22px}aside{background:#f6f3eb;position:sticky;top:0;padding:17px 0;border-bottom:1px solid #cec5b5;z-index:1}input{border:1px solid #d1c7b9;background:#fffcf6;padding:10px 15px;border-radius:22px;min-width:110px;flex:1}label,small,header span,#count,footer{font:12px Arial;letter-spacing:.02em}small{color:#806b57}article{display:grid;grid-template-columns:1fr 1.25fr auto;gap:22px;align-items:center;border-bottom:1px solid #ded6c7;padding:17px 0}article div{overflow-wrap:anywhere;line-height:1.45}small{display:block;margin-bottom:7px}textarea{padding:12px;width:100%;resize:vertical;border-radius:8px;background:#fffcf6;border:1px solid #d9d0c0;line-height:1.4}textarea:focus{outline:2px solid #843b24}article.changed textarea{background:#fcf0d9}article button{font:13px Arial;padding:9px}#list.art{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px;padding:20px 0}.art button{padding:7px;border-radius:5px;text-align:left;overflow:hidden;font-size:14px}.art img{display:block;width:100%;height:175px;object-fit:contain;background:#27231e;margin-bottom:8px}.art button.on{background:#463826}.art button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.books article{grid-template-columns:1fr auto}.push{margin-left:auto}footer{padding:22px 0 45px}#status{color:#f7dcb9;font:13px Arial}#io{width:min(92vw,680px);background:#f6f3eb;border:0;border-radius:15px}#io::backdrop{background:#19151099}#io textarea{height:48vh}#tabs button{font:15px Georgia}#guide{max-width:760px}
+@media(max-width:710px){article{grid-template-columns:1fr;gap:9px}header span{display:none}button,a,select{padding:8px 10px}nav,aside,header{gap:6px}aside{position:static}}
+</style>
+<header><img src=favicon.svg><b>cntknw</b><span> /　Copy desk</span><div class=push id=status></div><button id=copy>Copy for chat</button><button id=save>Export edits ↓</button></header>
+<main><nav id=tabs><button>Site wording</button><button>Books</button><button>Art</button><button>Review changes</button><a class=push href=Edit.html id=direct>Edit on site ↗</a><a href=Identity.html target=_blank>Search & sharing ↗</a></nav>
+<h1 id=headline></h1><p id=guide></p>
+<aside><select id=area aria-label="Section"></select><select id=kind aria-label="Type"></select><input type=search placeholder="Find wording…" aria-label=Search id=find><span id=count></span><a id=preview target=_blank>Open page ↗</a></aside>
+<div id=list></div><footer><button id=prev>← Previous</button><span id=pg></span><button id=next>Next →</button><button class=push id=full>Export full worksheet ↓</button></footer></main>
+<dialog id=io><p>Copy this into the chat.</p><textarea readonly></textarea><button onclick="this.parentElement.close()">Close</button></dialog>
+<script type=module>
+const $=id=>document.getElementById(id), {rows,books,gallery}=await fetch('words.json').then(r=>r.json())
+const el=(tag,label)=>{let n=document.createElement(tag);if(label!=null)n.textContent=label;return n}
+const areas=['Entrance','Passage','Navigation','Gallery','Library & reader','Dictionary','Study','Study links','Imports','Help']
+const paths=['','index.html','Navigate.html#gallery','Gallery.html','Reader.html#archive','Reader.html#archive','Study.html','Study.html','Gallery.html','Study.html']
+const key='cntknw.editor.',load=(n,def)=>JSON.parse(localStorage.getItem(key+n)||'null')??def
+const edits=load('edits',{}),picks=new Set(load('books',[])),art=new Set(load('art',[]))
+const titles=['In your words','Lazi’s List · Books','Lazi’s List · Art','Your edits']
+const guides=['The left column shows the current text. Write your version on the right or mark a line for removal. Dynamic entries include fragments and possible labels from interaction states. Blank fields keep the current text.','Click a cover to add or remove a book. Choosing custom artwork also adds the book to Lazi’s List.','Tick the works you want on Lazi’s List. Public art stays in the Gallery either way.','Only edited lines appear here. Copy for chat includes your wording and both lists. Nothing is published automatically.']
+let tab=0,page=0
+const area=$('area'),kind=$('kind'),find=$('find'),list=$('list')
+const idFor=r=>[r.section,r.kind,r.s].join('|')
+const output=(all=false)=>({artIds:[...art],wording:rows.filter(r=>all||idFor(r) in edits).map(r=>({page:r.section,where:r.kind,original:r.s,replacement:edits[idFor(r)]??''})),covers:Object.fromEntries(Object.entries(load('covers',{})).filter(([id])=>picks.has(+id))),books:books.filter(b=>picks.has(b[0])),originalArtExcluded:gallery.filter(x=>x[0]<100000&&!art.has(x[0])).map(x=>x[2]),publicArtIncluded:gallery.filter(x=>x[0]>=100000&&art.has(x[0])).map(x=>x[2])})
+function persist(changed){
+ try{for(const [n,obj] of Object.entries({edits,books:[...picks],art:[...art]}))if(n===changed)localStorage.setItem(key+n,JSON.stringify(obj))
+ $('status').textContent=Object.keys(edits).length+' edits · '+picks.size+(picks.size===1?' book · ':' books · ')+art.size+' works · Saved here'}catch{$('status').textContent='Storage full · Export now'}
+}
+function setTab(i){
+ tab=i;page=0;find.value=''
+ $('headline').textContent=titles[i];$('guide').textContent=guides[i]
+ Array.from($('tabs').querySelectorAll('button')).forEach((b,j)=>b.classList.toggle('on',i===j))
+ area.replaceChildren(...['All pages',...areas].map(x=>new Option(x,x)))
+ kind.replaceChildren(...(i===1||i===2?['All','Selected','Available',...(i===2?['Original art','The Met']:[])]:['All wording','Search & sharing','Controls','Dynamic','Unedited']).map(x=>new Option(x,x)))
+ area.hidden=i===1||i===2;find.placeholder=['Find wording…','Title or author…','Title, artist or number…','Search edits…'][i];render()
+}
+const fresh=el('button','Start fresh'),undoArt=el('button','Undo clear')
+$('count').before(fresh,undoArt)
+fresh.onclick=()=>{localStorage.setItem(key+'artBackup',JSON.stringify([...art]));art.clear();persist('art');kind.selectedIndex=0;find.value='';render()}
+undoArt.onclick=()=>{const backup=load('artBackup',[]);for(const id of backup)art.add(id);localStorage.removeItem(key+'artBackup');persist('art');render()}
+function render(){
+ fresh.hidden=tab!==2;undoArt.hidden=tab!==2||!localStorage.getItem(key+'artBackup');fresh.disabled=!art.size
+ document.getElementById('direct').href='Edit.html#'+encodeURIComponent(tab===1?'Library & reader':tab===2?'Gallery':(area.value==='Dictionary'?'Library & reader':areas[area.selectedIndex-1])||'Gallery');const term=find.value.toLowerCase(),k=kind.value,mode=tab===1||tab===2
+ const arr=mode?(tab===1?books:gallery).filter(x=>{
+ const yes=(tab===1?picks:art).has(x[0])
+ return x.join(' ').toLowerCase().includes(term)&&(k==='Selected'?yes:k==='Available'?!yes:k==='Original art'?x[0]<100000:k==='The Met'?x[0]>=100000:true)
+ }):rows.filter(r=>(tab!==3||idFor(r) in edits)&&(!area.selectedIndex||r.section===area.value||area.value==='Dictionary'&&r.ref.startsWith('lexicon.js'))&&(r.s+' '+(edits[idFor(r)]||'')).toLowerCase().includes(term)&&(k==='All wording'||k==='Dynamic'&&r.kind===k||k==='Search & sharing'&&/^(og:|description|Tab)/.test(r.kind)||k==='Controls'&&/Button|Link|Label|title|placeholder|Hint|aria|Option/.test(r.kind)||k==='Unedited'&&!(idFor(r) in edits)))
+ const size=tab===2?gallery.length:24
+ page=Math.min(page,Math.max(0,Math.ceil(arr.length/size)-1))
+ $('count').textContent=arr.length+' results';$('preview').href=tab===1?'Reader.html#archive':tab===2?'Gallery.html':paths[area.selectedIndex-1]||'index.html'
+ $('prev').disabled=!page;$('next').disabled=(page+1)*size>=arr.length;$('pg').textContent=(page+1)+' / '+Math.max(1,Math.ceil(arr.length/size))
+ list.replaceChildren();list.className=tab===2?'art':tab===1?'books':''
+ for(const r of arr.slice(page*size,(page+1)*size)){
+ const box=el('article'),info=el('div'),btn=el('button')
+ if(mode){
+ const [id,name,by]=r,set=tab===1?picks:art
+ if(tab===2){
+ const card=el('label'),check=el('input'),img=el('img')
+ card.className='artCheck';check.type='checkbox';check.checked=art.has(id)
+ check.setAttribute('aria-label',by);img.loading='lazy';img.alt='';img.src=name
+ card.append(img,check,el('span',by));card.title=by;list.append(card)
+ check.onchange=()=>{if(check.checked)art.add(id);else art.delete(id);persist('art');fresh.disabled=!art.size;if(['Selected','Available'].includes(k))render()}
+ continue
+ }
+ const label=()=>{btn.classList.toggle('on',set.has(id));btn.setAttribute('aria-pressed',set.has(id));btn.replaceChildren()
+ if(tab===1){
+ btn.classList.add('pickBook');btn.setAttribute('aria-label',(set.has(id)?'Remove ':'Add ')+name)
+ const frame=el('div'),img=el('img');frame.className='pickFace';frame.dataset.author=by;img.loading='lazy';img.alt=''
+ frame.append(el('span',name),img);btn.append(frame);bookJackets.paint(img,id,true)
+ }
+ 
+ btn.append(el('span',(set.has(id)?'✓ ':'＋ ')+(tab===1?(set.has(id)?'On list':'Add'):by)))}
+ btn.onclick=()=>{if(set.has(id))set.delete(id);else set.add(id);persist(tab===1?'books':'art');label();if(['Selected','Available'].includes(k))render()};label()
+ if(tab===1){info.append(el('div',name),el('small',by))
+ const change=el('button','Change cover')
+ change.onclick=()=>bookJackets.choose(id,name,true,v=>{if(v){picks.add(id);persist('books')}label()},by)
+ box.append(btn,info,change);list.append(box)}else list.append(btn)
+ continue
+ }
+ const id=idFor(r),field=el('textarea')
+ info.append(el('small',r.section+'　/　'+({'description':'Search description','Tab title':'Tab & search title','og:title':'Shared link title','og:description':'Shared link description','og:site_name':'Shared site name','og:image:alt':'Shared image description'}[r.kind]||r.kind)),el('div',r.s))
+ info.title=r.ref;field.placeholder='Your wording…';field.setAttribute('aria-label','Replacement for '+r.s);field.rows=Math.min(7,Math.max(2,Math.ceil(r.s.length/52)))
+ function update(){const changed=id in edits;box.classList.toggle('changed',changed);btn.textContent=changed?'Reset':'Remove';field.disabled=edits[id]===null;field.placeholder=field.disabled?'Marked for removal':'Your wording…'}
+ field.value=edits[id]??'';field.oninput=()=>{if(field.value.trim())edits[id]=field.value;else delete edits[id];update();persist('edits')}
+ btn.onclick=()=>{if(id in edits)delete edits[id];else edits[id]=null;field.value='';update();persist('edits');if(tab===3)render()};update()
+ box.append(info,field,btn);list.append(box)
+ }
+ if(!arr.length)list.append(el('p',tab===3?'No matching edits yet.':'No matches.'))
+}
+$('tabs').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>setTab(i))
+area.onchange=kind.onchange=find.oninput=()=>{page=0;render()}
+for(const i of [-1,1])$(i<0?'prev':'next').onclick=()=>{page+=i;render();window.scrollTo(0,0)}
+$('copy').onclick=async()=>{let s=JSON.stringify(output(),null,2);try{await navigator.clipboard.writeText(s);$('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy for chat',2000)}catch{const f=$('io').querySelector('textarea');f.value=s;$('io').showModal();f.select()}}
+async function download(full){
+ const data=output(full)
+ try{
+ for(const cover of Object.values(data.covers)){
+ if(!cover.file)continue
+ const file=await collectionFiles.access(cover.file)
+ if(!file)throw Error()
+ cover.image=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})
+ }
+ }catch{alert('One of your cover files is missing. Choose a replacement before exporting.');return}
+ let a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=full?'CNTKNW-worksheet.json':'CNTKNW-edits.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+$('save').onclick=()=>download(false);$('full').onclick=()=>download(true)
+window.addEventListener('storage',e=>{
+ if(!e.key?.startsWith(key)||e.key===key+'artBackup')return;if(e.key===key+'covers'){if(tab===1)render();return}
+ const data=JSON.parse(e.newValue||'null')
+ if(e.key===key+'edits'){for(const k of Object.keys(edits))delete edits[k];Object.assign(edits,data||{})}
+ else{const set=e.key===key+'books'?picks:art;set.clear();for(const id of data||[])set.add(id)}
+ persist();if(document.activeElement.tagName!=='TEXTAREA')render()
+})
+persist();setTab(location.hash==='#books'?1:location.hash==='#art'?2:0)
+</script></html>

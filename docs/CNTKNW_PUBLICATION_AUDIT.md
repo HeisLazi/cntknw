@@ -1,5 +1,9 @@
 # CNTKNW Publication Audit (Phase 2)
 
+Public website work follows the release/public-splash branch. [Public release handoff](../docs/PUBLIC_HANDOFF.md) · [Build and verification](../splash/README.md)
+
+## Original application and historical scope
+
 **Date:** 2026-08-10
 **Audited HEAD:** `5734da541460e74330ca60980189c809368147af` (branch `portfolio/public-readiness`)
 **Target repository:** `HeisLazi/cntknw` (proposed public GitHub repository)

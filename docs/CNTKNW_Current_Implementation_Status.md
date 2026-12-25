@@ -1,5 +1,9 @@
 # CNTKNW Current Implementation Status
 
+Public website work follows the release/public-splash branch. [Public release handoff](../docs/PUBLIC_HANDOFF.md) · [Build and verification](../splash/README.md)
+
+## Original application and historical scope
+
 **Updated:** 06 August 2026 (WORKSPACE UX-1 — Zen/Gruvbox study desk + infinite whiteboard + Pomodoro — closed; Phase 3C closed; Phase 3 complete)
 **Repository:** `HeisLazi/cntknw`
 **Git baseline:** Phase 3C (Editable Freehand Pen/Drawing Authoring + Drawing Journal Blocks) is committed and verified on `main`. Per
