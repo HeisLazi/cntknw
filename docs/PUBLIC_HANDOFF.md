@@ -1,5 +1,7 @@
 # CNTKNW public release handoff
 
+[AGY handoff — approved covers, release and mobile follow-up](AGY_HANDOFF.md)
+
 Use the release/public-splash branch of HeisLazi/cntknw for [cntknw.com](https://cntknw.com). Fetch before editing. Compare HEAD with origin/release/public-splash. The main branch and feat/phase-4-connections are separate development lines. The latter has uncommitted entrance, navigation, test and documentation changes. Preserve them and the unrelated documentation ZIP. Do not deploy those files as part of this release.
 
 ## What visitors get
@@ -24,9 +26,9 @@ The collector uses browser-local changes first. A fresh browser shows the publis
 
 Follow [build and test instructions](../splash/README.md). Check all three shelf counts and both lists in a clean browser, search for the removed title, open Inferno and verify Contents. Test offline downloads in a disposable browser profile before claiming a complete offline regression pass. A Git push creates a preview. Verify the exact SHA, create a Vercel production deployment from that preview, then verify the public domain. Roll back through Vercel to a known deployment if needed. An older build can reintroduce removed material.
 
-## Next design decision
+## Approved cover direction
 
-Review the three original cover prototypes at /CoverProof.html#shelves on the local desk. Inferno uses descending rings, Tao Te Ching uses crossing waves and The Souls of Black Folk uses overlapping ellipses. Compare them at shelf and detail sizes before adoption. Preserve personal cover priority, independent title and author typography and the edition reset. No draft is a public default yet. Keep commercial books out of the public bundle without redistribution rights. The editor wants to supply public copy personally.
+The owner approved all three prototypes. See the originals at /CoverProof.html#shelves on the local desk. Inferno uses descending rings, Tao Te Ching uses crossing waves and The Souls of Black Folk uses overlapping ellipses. Compare them at shelf and detail sizes before adoption. Preserve personal cover priority, independent title and author typography and the edition reset. No draft is a public default yet. Keep commercial books out of the public bundle without redistribution rights. The editor wants to supply public copy personally.
 
 ## Documentation scope
 

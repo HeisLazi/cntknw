@@ -1,8 +1,10 @@
 # CNTKNW AI Project State
 
+[AGY handoff — approved covers, release and mobile follow-up](AGY_HANDOFF.md)
+
 ## Active public release
 
-Use release/public-splash for production. The catalogue has 1,371 records, 16 additional bundled texts, nine chosen books and 44 chosen artworks. PDF reflow, local device speech and four curated jackets are included. The next design review covers three local jacket studies.
+Use release/public-splash for production. The catalogue has 1,371 records, 16 additional bundled texts, nine chosen books and 44 chosen artworks. PDF reflow, local device speech and four curated jackets are included. The owner approved the three local jacket studies. Implementation and deployment are pending.
 
 [Public release handoff](../docs/PUBLIC_HANDOFF.md) · [Build and verification](../splash/README.md)
 

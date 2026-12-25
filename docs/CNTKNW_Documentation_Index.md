@@ -1,5 +1,7 @@
 # CNTKNW Documentation Index
 
+[AGY handoff — approved covers, release and mobile follow-up](AGY_HANDOFF.md)
+
 Public website work follows the release/public-splash branch. [Public release handoff](../docs/PUBLIC_HANDOFF.md) · [Build and verification](../splash/README.md)
 
 ## Original application and historical scope
