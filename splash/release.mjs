@@ -23,7 +23,7 @@ write('current.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"
 for(const [f,[title,desc]] of Object.entries(pages)){
  let html=read(f).replace(/<!doctype html>/i,'<!doctype html><html lang="en"><head>').replace(/<title>.*?<\/title>/,'<title>'+title+'</title>')
  const tags=[
- '<meta name="viewport" content="width=device-width,initial-scale=1">',
+ '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
  '<meta name="theme-color" content="#201e19"><link rel="icon" href="/favicon.svg">',
  '<meta name="description" content="'+desc+'">',
  publicFiles.includes(f)?'<link rel="canonical" href="'+url(f)+'">':'<meta name="robots" content="noindex">',

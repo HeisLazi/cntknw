@@ -17,3 +17,11 @@
 
 body>header nav:has(#dictionaryNav){position:static;transform:none;white-space:nowrap}#lex .line{display:block;height:auto;background:none}#lex .lxrow:first-child{position:sticky;top:0;background:#f6efdf;padding-block:5px;z-index:1}
 #lex input::placeholder,#lex textarea::placeholder{color:#77634f;opacity:1}body>header nav:has(#dictionaryNav){align-items:center}
+@media(max-width:600px){
+ #lex{width:min(600px,96vw);max-height:92dvh}
+ #lex>div{padding:18px}
+ #lex input,#lex textarea{font-size:16px;min-height:42px;box-sizing:border-box}
+ #lex button,#lex footer button{min-height:42px;padding:8px 14px}
+ #lex h2{font-size:32px}
+ #lex small,#lex summary{font-size:12px}
+}

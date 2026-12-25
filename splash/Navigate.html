@@ -39,13 +39,22 @@ svg{width:25px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:rou
 #orbit button.active:after{content:'';background:#c77c4c;width:5px;height:5px;border-radius:100%}
 #hub{position:absolute;inset:32%;border-radius:50%;border:1px solid #dabb8888;display:grid;place-items:center;background:#211b15;font:italic 16px Georgia;color:#d5ad77}
 #hub svg{width:32px}
+#mobileTabs{display:none}
+@media(max-width:760px),(hover:none) and (pointer:coarse){
+ iframe{bottom:auto;height:calc(100% - 58px - env(safe-area-inset-bottom))}
+ #rail,#shade{display:none!important}
+ #mobileTabs{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 10px max(6px,env(safe-area-inset-bottom));background:rgba(25,22,17,.96);backdrop-filter:blur(16px);border-top:1px solid #ecd8b636}
+ #mobileTabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:46px;border-radius:12px;font:italic 12px/1 Georgia;color:#cfc2aa;padding:4px}
+ #mobileTabs button svg{width:21px;height:21px}
+ #mobileTabs button.active{background:#f2e5cb1f;color:#ffefd2}
+}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<div id=frames></div><div id=shade></div><div id=rail hidden></div>
+<div id=frames></div><div id=shade></div><div id=rail hidden></div><nav id=mobileTabs aria-label="Spaces"></nav>
 <div id=surface hidden><div id=orbit><svg viewBox="0 0 326 326"></svg><div id=hub>Cancel</div></div></div>
 <script>
-const $=s=>document.getElementById(s),rail=$('rail'),surface=$('surface'),ring=$('orbit')
+const $=s=>document.getElementById(s),rail=$('rail'),surface=$('surface'),ring=$('orbit'),mobileTabs=$('mobileTabs')
 const names=['Gallery','Library','Study'],files=['Gallery.html','Reader.html','Study.html'],clips=["assets/c85310792007ce71fc53.mp4","assets/e9b4abe3e219d87cb5d5.mp4","assets/8499d3a702686424b4da.mp4"]
 const icons=['<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="15" cy="9" r="1.5"/><path d="m3 17 6-6 5 5 3-3 4 4"/>','<path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/>','<path d="m4 16-1 5 5-1L21 7l-5-5zM13 5l5 5M4 16l4 4m4 0h9"/>'].map(s=>'<svg viewBox="0 0 24 24">'+s+'</svg>')
 let mode,current=2,opened=false,choice=-1,x=innerWidth/2,y=innerHeight/2,cx,cy,held=false,armed=false,mid=false,frames=[]
@@ -57,6 +66,7 @@ function go(i,url){
  let f=document.createElement('iframe');frames[i]=f;f.title=names[i];f.src=url||files[i];f.onload=()=>{let u=new URL(f.contentWindow.location.href),dest=files.findIndex(file=>u.pathname.endsWith('/'+file));if(dest>=0&&dest!==i){go(dest,u.href);f.contentWindow.history.back();return}bind(f.contentWindow);if(current===i)f.contentWindow.focus()};$('frames').append(f)}
  frames.forEach((f,j)=>{f.classList.toggle('live',i===j);f.inert=i!==j})
  if(url&&frames[i].contentWindow.location.href===url)frames[i].contentWindow.location.reload();else if(url&&frames[i].getAttribute('src')!==url)frames[i].src=url;frames[i].contentWindow.focus()
+ ;[...mobileTabs.children].forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-current',i===j?'page':'false')})
  document.title=names[i]+' · cntknw'
 }
 function closeNav(){
@@ -116,6 +126,9 @@ window.routeSpace=url=>{
  go(i,u.href)
 }
 bind(window);setMode()
+mobileTabs.innerHTML=names.map((n,i)=>'<button type="button" aria-label="'+n+'">'+icons[i]+'<span>'+n+'</span></button>').join('')
+;[...mobileTabs.children].forEach((b,i)=>{b.onclick=()=>go(i)})
+window.addEventListener('hashchange',()=>{const i=({gallery:0,library:1,study:2})[location.hash.slice(1)];if(i!=null&&i!==current)go(i)})
 const startId=({gallery:0,library:1,study:2})[location.hash.slice(1)]??2
 go(startId,location.search?files[startId]+location.search:null)
 </script>

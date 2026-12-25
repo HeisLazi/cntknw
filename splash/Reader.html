@@ -1189,7 +1189,7 @@ prefs.lastElementChild.className='actions'
 R('prefDone').onclick=closePop
 R('styleOpen').title='Reading settings'
 R('typeRange').oninput=e=>bookSize(+e.target.value-(store.font||20))
-R('styleOpen').addEventListener('click',()=>{R('typeRange').value=store.font||20;let b=R('styleOpen').getBoundingClientRect();prefs.style.right=Math.max(12,innerWidth-b.right-18)+'px';prefs.style.top=(b.bottom+10)+'px'})
+R('styleOpen').addEventListener('click',()=>{R('typeRange').value=store.font||20;let b=R('styleOpen').getBoundingClientRect();if(innerWidth<=560){prefs.style.left='12px';prefs.style.right='12px'}else{prefs.style.left='';prefs.style.right=Math.max(12,innerWidth-b.right-18)+'px'}prefs.style.top=(b.bottom+10)+'px'})
 
 const readingFace=document.createElement('button')
  readingFace.id='readingFace'
