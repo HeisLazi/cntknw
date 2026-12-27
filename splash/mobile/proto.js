@@ -32,7 +32,7 @@ const state = Object.assign({
   place: ''
 }, JSON.parse(localStorage.getItem(LS_KEY) || '{}'));
 if(state.space==='study')state.space='library';
-if(params.get('space')==='gallery')state.space='gallery';
+if(['gallery','library'].includes(params.get('space')))state.space=params.get('space');
 if (params.get('trigger')) state.trigger = params.get('trigger') === 'menu' ? 'menu' : 'portal';
 
 const persist = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {} };
@@ -564,7 +564,7 @@ $('pClose').onclick = closePassage;
 $('pBackdrop').onclick = closePassage;
 $('passageOverlay').querySelectorAll('.pCard').forEach(c => {
   c.onclick = () => {
-    if(c.dataset.space==='study'){closePassage();location.assign('/Study.html');return}
+    if(c.dataset.space==='study'){closePassage();location.assign(matchMedia('(max-width:760px),(hover:none) and (pointer:coarse)').matches?'/Study.html':'/Navigate.html#study');return}
     state.space = c.dataset.space;
     persist();
     syncHeader();

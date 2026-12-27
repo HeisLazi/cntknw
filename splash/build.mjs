@@ -115,6 +115,14 @@ writeFileSync(new URL('Navigate.html',dir),read('Navigate.html').replace('functi
 
 await import('./release.mjs')
 await import('./offline-build.mjs')
+// Bundle Study with the existing offline document so boards also open without a network.
+const studyPage=new URL('Study.html',dir)
+const mobileStyle=read('mobile/study.css')
+const galleryCount=JSON.parse(read('Gallery.html').match(/const urls=(\[[^\]]+\])/)[1]).length
+const mobileLogic=read('mobile/study.js').replace('__GALLERY_COUNT__',String(galleryCount))
+const mobileMarkup=read('mobile/study.html')
+writeFileSync(studyPage,readFileSync(studyPage,'utf8')+
+ '<template id="studyTemplate"><style>'+mobileStyle+'</style>'+mobileMarkup+'</template><script>\n'+mobileLogic+'\n</script>')
 
 // Keep the experimental phone layouts on a separate route.
 const {execFileSync}=await import('node:child_process')

@@ -1,0 +1,274 @@
+;(()=>{
+const phone=matchMedia('(max-width:760px),(hover:none) and (pointer:coarse)')
+const host=document.createElement('div')
+host.id='pocketStudy'
+const root=host.attachShadow({mode:'open'})
+root.append(document.getElementById('studyTemplate').content.cloneNode(true))
+const get=q=>root.querySelector(q),studio=get('.studio'),field=get('#field'),plane=get('#plane'),dialog=get('dialog')
+const pref='cntknw.study.layout'
+let map=localStorage.getItem(pref)==='map',reading=false,mode,x=0,y=0,z=1,drag,base,topZ=5,linking=false,from=null
+const points=new Map(),views=new Map()
+let current='',ids=[],cards=new Map(),positions,activeWidth
+const savedScope=()=>overview?'overview':String(s.folder)
+const group=()=>overview?s.folders.map((_,i)=>i):members().filter(i=>items[i])
+const getImage=o=>o?.image||pics[o?.p]
+const temporary=new Map()
+const files=JSON.parse(localStorage.getItem('cntknw.art.files.1')||'[]')
+function fileId(o){
+ if(o?.gallery==null||!o.image?.startsWith('blob:'))return
+ return files[o.gallery-__GALLERY_COUNT__]?.key
+}
+const visual=o=>o&&(o.artId||(!badge(o)&&getImage(o)))
+function picture(o){
+ if(o.artId)return cropTag(o)
+ const file=fileId(o)
+ if(file)return '<img draggable="false" alt="'+esc(o.n)+'" data-file="'+esc(file)+'">'
+ const src=getImage(o)
+ return '<img draggable="false" alt="'+esc(o.n)+'" src="'+esc(src)+'">'
+}
+function loadCrops(container){
+ for(const img of container.querySelectorAll('img[data-file]')){
+ const k=img.dataset.file
+ if(!temporary.has(k))temporary.set(k,collectionFiles.access(k).then(blob=>URL.createObjectURL(blob)).catch(()=>null))
+ temporary.get(k).then(url=>{if(url)img.src=url;else img.alt='Artwork unavailable'})
+ }
+ for(const img of container.querySelectorAll('img[data-crop]')){
+ const k=img.dataset.crop
+ if(crops.has(k))img.src=crops.get(k)
+ else paintArtThumb(img).then(()=>{if(img.src)crops.set(k,img.src)})
+ }
+}
+function card(el,i){
+ if(overview){
+ const f=s.folders[i],list=f.ids.map(j=>items[j]).filter(o=>o&&!o.retired)
+ const img=list.find(visual)
+ el.className=img?'art':'note'
+ el.innerHTML=(img?picture(img):'<small class="kind">Nodus</small>')+'<h2>'+esc(f.n)+'</h2><p class="stub">'+list.length+(list.length===1?' item':' items')+'</p>'
+ return
+ }
+ const o=items[i],art=visual(o),quote=o.t==='Quote'
+ el.className=art?'art':quote?'quote':'note'
+ const text=reading&&o.rich?'<div class="prose">'+cleanNote(o.rich)+'</div>':'<p class="'+(reading?'':'excerpt')+'">'+esc(o.d||'')+'</p>'
+ const name='<h2>'+esc(o.n)+'</h2>',source='<cite>'+esc(o.src||o.t)+'</cite>'
+ el.innerHTML=art?picture(o)+name+source+(reading&&o.d!==o.n?text:''):quote?text+source:'<small class="kind">'+esc(o.t)+'</small>'+name+text
+}
+function transform(){plane.style.transform=reading?'none':'translate('+x+'px,'+y+'px) scale('+z+')'}
+function resetView(){x=y=0;z=1;field.scrollTop=0;transform()}
+function remember(){if(current)views.set(current,{x,y,z,scroll:field.scrollTop})}
+function connect(){
+ get('#threads')?.remove()
+ if(reading)return
+ const paths=[],seen=new Set()
+ function line(a,b){
+ const one=cards.get(a),two=cards.get(b),pair=[a,b].sort().join(':')
+ if(!one||!two||seen.has(pair))return
+ seen.add(pair)
+ const l=one.offsetLeft+one.offsetWidth/2,t=one.offsetTop+one.offsetHeight/2
+ const r=two.offsetLeft+two.offsetWidth/2,u=two.offsetTop+two.offsetHeight/2,m=(l+r)/2
+ paths.push('<path d="M'+l+' '+t+' C'+m+' '+t+' '+m+' '+u+' '+r+' '+u+'"/>')
+ }
+ for(const pair of s.connections?.[savedScope()]||[])line(...pair)
+ if(!overview)for(const i of ids)for(const j of items[i].refs||[])line(i,j)
+ if(paths.length)plane.insertAdjacentHTML('afterbegin','<svg id="threads" aria-hidden="true" width="2000" height="2000" viewBox="-900 -900 2000 2000" fill="none" stroke="'+(map?'#dcae76':'#893e26')+'" stroke-width="2">'+paths.join('')+'</svg>')
+}
+function labels(){
+ get('#boards').textContent=overview?'Study  /  Boards':'Forma  /  '+(folder()?'Nodus '+String(s.folder+1).padStart(2,'0'):'Archive')
+ get('h1').textContent=linking?(from===null?'Choose a card':'Choose another card'):overview?'Forma':folder()?.n||'All work'
+ get('#linkCards').textContent=linking?'Cancel':'Connect'
+ get('#linkCards').hidden=reading||ids.length<2
+ get('#linkCards').setAttribute('aria-pressed',String(linking))
+ get('#map').setAttribute('aria-pressed',String(map))
+ get('#map').hidden=reading
+ get('#reset').hidden=reading||!ids.length
+ get('#archive small').textContent=all().length
+ for(const b of root.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String((b.dataset.mode==='B')===reading))
+}
+function layout(){
+ if(!phone.matches||!host.isConnected)return
+ remember()
+ mode=reading?'B':map?'A':'C'
+ studio.className='studio '+mode
+ current=savedScope()+mode
+ const prior=views.get(current)
+ points.clear();drag=null;linking=false;from=null;cards.clear()
+ ids=group();labels()
+ if(reading)field.prepend(get('#heading'));else get('main').prepend(get('#heading'))
+ plane.replaceChildren();resetView()
+ const W=activeWidth=field.clientWidth,w=Math.min(215,(W-44)/2),mid=W/2,table=mode==='C'
+ positions=s.pos['phone:'+current]||{}
+ const bottom=[100,145]
+ if(!ids.length){
+ plane.innerHTML='<div class="empty"><p>'+(overview?'A Nodus is a board for notes, quotes and art.':'Collect your notes, quotes and art here.')+'</p><button>'+(overview?'Create your first Nodus':'Add an item')+'</button></div>'
+ get('.empty button').onclick=()=>overview?manage(true):add()
+ if(all().length){const b=document.createElement('button');b.textContent='Browse archive';b.onclick=()=>archive(false);get('.empty').append(b)}
+ }
+ const order=[...ids]
+ if(!reading&&table){const hero=order.findIndex(i=>overview?s.folders[i].ids.some(k=>visual(items[k])):visual(items[i]));if(hero>0)order.unshift(order.splice(hero,1)[0])}
+ order.forEach((i,n)=>{
+ const el=document.createElement('article');card(el,i);el.dataset.i=i;el.tabIndex=0;el.setAttribute('role','button')
+ el.onkeydown=e=>{if(e.key==='Enter')activate(i)}
+ plane.append(el);cards.set(i,el)
+ if(reading){el.onclick=()=>activate(i);return}
+ const wide=table&&n===0&&(el.className==='art'||order.length===1)
+ const width=wide?Math.min(290,W*.71):w-(table?9:0)
+ const col=n%2
+ const left=wide?mid-width/2-10:col?mid+(table?15:11):mid-w-(table?7:11)
+ const p=positions[i]||{x:left,y:bottom[col]}
+ Object.assign(el.style,{left:p.x+'px',top:p.y+'px',width:width+'px',transform:table?'rotate('+[-5,5,-4,4,-6,3][n%6]+'deg)':'',zIndex:p.layer||1})
+ topZ=Math.max(topZ,p.layer||1)
+ if(table&&el.querySelector('img'))el.querySelector('img').style.height=width*.66+'px'
+ bottom[col]=Math.max(bottom[col],p.y+el.offsetHeight+40)
+ if(wide)bottom[1]=bottom[0]-16
+ })
+ loadCrops(plane);connect()
+ if(prior){({x,y,z}=prior);transform();field.scrollTop=prior.scroll}
+}
+function activate(i){
+ if(linking){
+ if(from===null){from=i;cards.get(i).classList.add('selected');labels();return}
+ if(from!==i){
+ const pairs=(s.connections??={})[savedScope()]??=[]
+ const idx=pairs.findIndex(p=>p.includes(i)&&p.includes(from))
+ if(idx<0)pairs.push([from,i].sort((a,b)=>a-b));else pairs.splice(idx,1)
+ save();connect()
+ }
+ endLinks();return
+ }
+ if(overview)goBoard(i);else details(i)
+}
+function endLinks(){cards.get(from)?.classList.remove('selected');from=null;linking=false;labels()}
+get('#linkCards').onclick=()=>{if(linking)endLinks();else{linking=true;labels()}}
+get('#reset').onclick=resetView
+get('#map').onclick=()=>{map=!map;localStorage.setItem(pref,map?'map':'table');layout()}
+for(const b of root.querySelectorAll('nav button'))b.onclick=()=>{reading=b.dataset.mode==='B';layout()}
+function point(e){const r=field.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+function pair(){const [[a,b],[c,d]]=points.values();return [(a+c)/2,(b+d)/2,Math.max(1,Math.hypot(a-c,b-d))]}
+function zoomAt(v,a,b,c=a,d=b){v=Math.max(.35,Math.min(4,v));x=c-(a-x)*v/z;y=d-(b-y)*v/z;z=v;transform()}
+field.onwheel=e=>{if(reading)return;e.preventDefault();if(e.ctrlKey)zoomAt(z*Math.exp(-e.deltaY*.005),...point(e));else{x-=e.deltaX;y-=e.deltaY;transform()}}
+field.onpointerdown=e=>{
+ if(reading||e.button||points.size>=2||e.target.closest('button'))return
+ field.setPointerCapture(e.pointerId);const [a,b]=point(e);points.set(e.pointerId,[a,b])
+ if(points.size===2){finishDrag();base=pair();return}
+ const el=e.target.closest('article')
+ drag={a,b,el,l:el?.offsetLeft??x,t:el?.offsetTop??y}
+}
+field.onpointermove=e=>{
+ if(!points.has(e.pointerId))return
+ const [a,b]=point(e);points.set(e.pointerId,[a,b])
+ if(points.size===2){const q=pair();zoomAt(z*q[2]/base[2],base[0],base[1],q[0],q[1]);base=q;return}
+ if(!drag)return
+ const {el,l,t}=drag,dx=a-drag.a,dy=b-drag.b
+ if(!drag.moved&&Math.hypot(dx,dy)<7)return
+ drag.moved=true
+ if(el){Object.assign(el.style,{left:l+dx/z+'px',top:t+dy/z+'px',zIndex:++topZ});connect()}
+ else{x=l+dx;y=t+dy;transform()}
+}
+function finishDrag(){
+ if(drag?.moved&&drag.el){
+ const el=drag.el
+ positions[el.dataset.i]={x:el.offsetLeft,y:el.offsetTop,layer:topZ}
+ s.pos['phone:'+current]=positions;save()
+ }
+ drag=null
+}
+field.onpointerup=field.onpointercancel=e=>{
+ if(!points.delete(e.pointerId))return
+ const tap=e.type==='pointerup'&&drag?.el&&!drag.moved?drag.el:null
+ finishDrag();if(tap)activate(+tap.dataset.i)
+}
+function sheet(title,body){
+ dialog.innerHTML='<button class="close" aria-label="Close">×</button><h2>'+esc(title)+'</h2>'+body
+ dialog.querySelector('.close').onclick=()=>dialog.close()
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+}
+function action(label,fn,target=dialog,cls='action'){
+ const b=document.createElement('button');b.textContent=label;b.className=cls
+ b.onclick=()=>{dialog.close();fn()};target.append(b);return b
+}
+function focusCard(i){
+ const el=cards.get(i);if(!el)return
+ if(reading){el.scrollIntoView({block:'center'});return}
+ z=1.15;x=field.clientWidth/2-z*(el.offsetLeft+el.offsetWidth/2);y=field.clientHeight*.56-z*(el.offsetTop+el.offsetHeight/2)
+ el.style.zIndex=++topZ;transform()
+}
+function details(i){
+ const o=items[i]
+ sheet(o.n,(visual(o)?picture(o):'')+'<cite>'+esc(o.src||o.t)+'</cite><p>'+esc(o.d||'')+'</p>')
+ loadCrops(dialog)
+ if(sourceURL(o))action(o.artId?'Open detail':o.anchor?'Return to passage':'Open source',()=>visit(i))
+ if(!overview&&cards.has(i))action('Find on board',()=>focusCard(i))
+ else if(!overview&&folder())action('Add to this Nodus',()=>{if(!folder().ids.includes(i))folder().ids.unshift(i);reset(i);focusCard(i)})
+ action('Details',()=>{openItem(i);if(o.artId||fileId(o)){D.querySelector('article>div').innerHTML=picture(o);loadCrops(D)}})
+ if(!o.artId)action('Edit',()=>editor(i))
+ action(o.fav?'Remove favourite':'Favourite',()=>{o.fav=!o.fav;save();details(i)})
+}
+function archive(focus){
+ sheet('Archive','<input type="search" placeholder="Search notes, quotes and art" aria-label="Search archive"><div class="tools"><select aria-label="Type"><option value="">All types</option>'+['Note','Quote','Idea','Book','Artwork','Drawing','Annotation'].map(t=>'<option>'+t+'</option>').join('')+'</select><button aria-pressed="false">Favourites</button><button>Newest</button></div><div id="results"></div>')
+ const search=dialog.querySelector('input'),filter=dialog.querySelector('select'),[star,sort]=dialog.querySelectorAll('.tools button')
+ let only=false,recent=true
+ function results(){
+ const list=get('#results');list.replaceChildren()
+ const found=all().filter(i=>{
+ const o=items[i]
+ return (!only||o.fav)&&(!filter.value||filter.value===o.t)&&[o.n,o.d,o.src].join(' ').toLowerCase().includes(search.value.trim().toLowerCase())
+ }).sort((a,b)=>recent?items[b].time-items[a].time:items[a].n.localeCompare(items[b].n))
+ if(!found.length)list.textContent=all().length?'No matches':'Save a quote, note or artwork to see it here.'
+ let start=0
+ function more(){
+ for(const i of found.slice(start,start+30)){
+ const o=items[i],b=action('',()=>details(i),list,'row')
+ b.innerHTML=(visual(o)?picture(o):'<b>'+esc(o.t==='Quote'?'“':o.t.slice(0,1))+'</b>')+'<span>'+esc(o.n)+'<cite>'+esc(o.t+' · '+o.src)+'</cite></span>'
+ loadCrops(b)
+ }
+ start+=30
+ if(start<found.length){const next=document.createElement('button');next.textContent='Show more';next.onclick=()=>{next.remove();more()};list.append(next)}
+ }
+ more()
+ }
+ search.oninput=filter.onchange=results
+ star.onclick=()=>{only=!only;star.setAttribute('aria-pressed',only);results()}
+ sort.onclick=()=>{recent=!recent;sort.textContent=recent?'Newest':'A–Z';results()}
+ if(type==='Annotation')filter.value='Annotation'
+ results();if(focus)search.focus()
+}
+function boards(){
+ sheet('Forma','<div class="options"></div>')
+ const bar=get('.options')
+ action('New Nodus',()=>manage(true),bar,'')
+ if(!overview&&folder())action('Manage items',()=>manage(false),bar,'')
+ action('All boards',()=>{overview=true;history.replaceState(null,'','Study.html?overview');reset()},dialog,'row')
+ action('All work',()=>goBoard(-1),dialog,'row')
+ s.folders.forEach((f,i)=>action(f.n,()=>goBoard(i),dialog,'row'))
+}
+function add(){
+ sheet('Add to '+(overview?'Archive':folder()?.n||'Archive'),'<div class="options"></div>')
+ const bar=get('.options')
+ if(!overview&&folder())action('From archive',()=>archive(false),bar,'')
+ action('New Nodus',()=>manage(true),bar,'')
+ for(const kind of ['Note','Quote','Idea','Artwork','Book','Drawing'])action(kind,()=>{if(overview)s.folder=-1;editor(-1,kind)},dialog,'row')
+}
+get('#boards').onclick=boards
+get('#archive').onclick=()=>archive(false)
+get('#search').onclick=()=>archive(true)
+get('#plus').onclick=add
+get('#pass').onclick=()=>{
+ sheet('Spaces','<div id="spaces"><a target="_top" href="/mobile/index.html?space=gallery">Gallery</a><a target="_top" href="/mobile/index.html?space=library">Library</a><button>Study</button></div>')
+ get('#spaces button').onclick=()=>dialog.close()
+}
+const style=document.createElement('style')
+style.textContent='body.phoneStudy>header,body.phoneStudy>#stage,body.phoneStudy>footer,body.phoneStudy>.addHeading{display:none!important}body.phoneStudy #detail{z-index:100}'
+document.head.append(style)
+function mount(){
+ if(!phone.matches){dialog.close();host.remove();document.body.classList.remove('phoneStudy');return}
+ document.body.classList.add('phoneStudy')
+ if(!host.isConnected)document.body.append(host)
+ layout()
+}
+window.refreshMobileStudy=mount
+phone.addEventListener('change',mount)
+new ResizeObserver(()=>{if(host.isConnected&&activeWidth!==field.clientWidth)layout()}).observe(field)
+mount()
+if(phone.matches&&request!==null&&items[+request]&&!items[+request].retired){focusCard(+request);details(+request)}
+else if(phone.matches&&type==='Annotation')archive(false)
+})()

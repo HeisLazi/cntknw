@@ -523,7 +523,7 @@ if(overview?!s.folders.length:!ids.length){
 $('bar').innerHTML='<button id=minus>−</button><span id=zoom></span><button id=plus>＋</button><button id=fit>Recenter</button>'
 $('hint').textContent='Drag to arrange　 ·　 Scroll to zoom　 ·　 Click to open'
 $('fit').onclick=()=>{if(!desk.clientWidth||!desk.clientHeight)return;dx=dy=0;zoom=1;base=Math.min(desk.clientWidth/1400,desk.clientHeight/ph)*.96;transform()}
-wireDesk(desk,positions);$('fit').click();lines();rows()
+wireDesk(desk,positions);$('fit').click();lines();rows();window.refreshMobileStudy?.()
 function scale(k){let old=zoom;zoom=Math.max(.5,Math.min(4,k*zoom));dx*=zoom/old;dy*=zoom/old;transform()}
 $('plus').onclick=()=>scale(1.2);$('minus').onclick=()=>scale(1/1.2);desk.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))}
 desk.onpointerdown=e=>{if(e.target.closest('.addHeading'))return;let b=e.target.closest('.sheet');drag={b,x:e.clientX,y:e.clientY,u:b?b.offsetLeft:dx,v:b?b.offsetTop:dy};if(b)b.style.zIndex=++z;if(e.target.id!=='empty')desk.setPointerCapture(e.pointerId)}

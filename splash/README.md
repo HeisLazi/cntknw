@@ -28,3 +28,6 @@ See the [handoff](../docs/PUBLIC_HANDOFF.md) for current totals, limitations, de
 The release build also generates /mobile/index.html from splash/mobile. Open /mobile/index.html?trigger=menu&space=gallery#study for artwork Study. The normal entry points remain unchanged. This opt-in preview shares origin storage with the reader. Its catalogue snapshot and prototype navigation are separate. Device testing is still in progress.
 
 Run node board-touch.test.cjs from splash/mobile to test gesture handling. Rebuild after editing the mobile sources. Keep generated pages, QR codes and device-specific servers out of Git.
+
+### Mobile Study
+Open a Nodus in Board to arrange work or use Connect to link two cards. Toggle Map for the spatial view, or choose Read for a list. The views share the same work in this browser. Gallery can save artwork directly to a Nodus. Desktop users enter Study through Navigate.html#study to keep space navigation available.
