@@ -58,6 +58,11 @@ svg{width:25px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:rou
  body:not(.open) #passage{z-index:5;display:grid;place-items:center;position:fixed;left:0;top:50%;transform:translateY(-50%);width:26px;height:64px;background:#241e19e8;border:1px solid #fff4;border-left:0;border-radius:0 8px 8px 0;color:#fff3dd;box-shadow:0 2px 9px #0002}
  #passage svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.5}
 }
+
+#rail.film.choosing button{width:172px;height:clamp(66px,11vh,110px);outline:none}
+#rail.film.choosing button video{filter:brightness(.58)}
+#rail.film.choosing button.picked{height:clamp(100px,17vh,170px);outline:2px solid #f4e6c8;outline-offset:-2px}
+#rail.film.choosing button.picked video{filter:none}
 </style><button id="passage" title="Switch spaces (Q)" aria-label="Switch spaces" aria-controls="rail"><svg viewBox="0 0 16 20"><path d="M2 4v12M7 5l5 5-5 5"/></svg></button>
 <div id=frames></div><div id=shade></div><div id=rail hidden></div><nav id=mobileTabs aria-label="Spaces"></nav>
 <div id=surface hidden><div id=orbit><svg viewBox="0 0 326 326"></svg><div id=hub>Cancel</div></div></div>
@@ -84,14 +89,28 @@ function go(i,url){
  if(i===2&&!url)studyLocation()
  document.title=names[i]+' · cntknw'
 }
+let picked=-1,delta=0,lastWheel=0
+function highlight(i){
+ picked=(i+names.length)%names.length
+ rail.classList.add('choosing')
+ ;[...rail.children].forEach((b,j)=>{
+  b.classList.toggle('picked',j===picked)
+  const video=b.querySelector('video')
+  if(j===picked){b.focus({preventScroll:true});video?.play().catch(()=>{})}
+  else video?.pause()
+ })
+}
 function closeNav(){
+ picked=-1;delta=lastWheel=0
+ rail.classList.remove('choosing')
+ rail.querySelector('.picked')?.classList.remove('picked')
  mode='D';rail.hidden=false;opened=held=mid=false;surface.hidden=true;document.body.classList.remove('open');rail.querySelectorAll('video').forEach(v=>v.pause());choice=-1
 }
 function setMode(){
  closeNav()
  rail.hidden=mode==='E';rail.className=mode==='D'?'film':''
  rail.innerHTML=names.map((n,i)=>'<button aria-label="'+n+'">'+(mode==='D'?'<video muted loop playsinline preload=auto src="'+clips[i]+'"></video>':icons[i])+'<span>'+n+'</span></button>').join('')
- ;[...rail.children].forEach((b,i)=>{b.onclick=()=>go(i);let v=b.querySelector('video');if(v){b.onmouseenter=()=>v.play().catch(()=>{});b.onmouseleave=()=>v.pause()}})
+ ;[...rail.children].forEach((b,i)=>{b.onclick=()=>go(i);let v=b.querySelector('video');if(v){b.onmouseenter=()=>{if(picked<0)v.play().catch(()=>{})};b.onmouseleave=()=>{if(picked!==i)v.pause()}}})
 }
 function show(){
  if(opened)return
@@ -108,6 +127,11 @@ function select(i){choice=i;ring.querySelectorAll('button').forEach((b,k)=>b.cla
 function move(e){
  x=e.clientX;y=e.clientY
 
+ if(mode!=='E'&&picked>=0){
+  const b=e.target.closest?.('#rail button')
+  if(b&&b!==rail.children[picked]&&(e.movementX||e.movementY))highlight([...rail.children].indexOf(b))
+  return
+ }
  if(mode!=='E'){if(!opened&&x<15&&!e.buttons&&e.target.closest?.("#passage")==null)show();else if(opened&&x>rail.offsetWidth+65)closeNav();return}
  if(!opened)return
  let u=x-cx,v=y-cy,d=Math.hypot(u,v)
@@ -120,14 +144,32 @@ function radial(mouse){
 }
 function bind(w){
  w.addEventListener('pointermove',move,true)
+ w.addEventListener('wheel',e=>{
+  if(!opened||mode!=='D'||e.ctrlKey||e.metaKey||!e.deltaY)return
+  e.preventDefault();e.stopImmediatePropagation()
+  const now=performance.now(),dy=e.deltaY*(e.deltaMode?40:1)
+  if(now-lastWheel>160||delta*dy<0)delta=0
+  lastWheel=now;delta+=dy
+  if(Math.abs(delta)<36)return
+  highlight((picked<0?current:picked)+Math.sign(delta));delta=0
+ },{capture:true,passive:false})
  w.addEventListener('keydown',e=>{
+ if(opened&&mode==='D'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.isComposing){
+  const step=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:e.key==='Tab'?(e.shiftKey?-1:1):0
+  if(step||e.key==='Enter'||e.code==='Space'||e.key===' '){
+   e.preventDefault();e.stopImmediatePropagation()
+   const i=picked<0?current:picked
+   if(step)highlight(i+step);else if(!e.repeat)go(i)
+   return
+  }
+ }
  if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();closeNav();return}
  if(e.target.isContentEditable||e.target.closest?.('input,textarea,select,[role=textbox]')||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
  if(e.code==='KeyQ'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)radial(false)}
  },true)
  w.addEventListener('keyup',e=>{if(e.code==='KeyQ'&&held&&!mid){e.preventDefault();e.stopImmediatePropagation();commit()}},true)
  w.addEventListener('pointerdown',e=>{if(e.button===1)e.stopImmediatePropagation()},true)
- w.addEventListener('mousedown',e=>{if(e.button===1){e.preventDefault();e.stopImmediatePropagation();x=e.clientX;y=e.clientY;radial(true)}},true)
+ w.addEventListener('mousedown',e=>{if(e.button===1){e.preventDefault();e.stopImmediatePropagation();if(opened&&mode==='D'){go(picked<0?current:picked);return}x=e.clientX;y=e.clientY;radial(true)}},true)
  w.addEventListener('mouseup',e=>{if(mid&&e.button===1){e.preventDefault();e.stopImmediatePropagation();commit()}},true)
  w.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()},true)
  w.addEventListener('click',e=>{let link=e.target.closest?.('a');if(!link)return;let i=files.findIndex(f=>link.href.endsWith('/'+f));if(i>=0){e.preventDefault();go(i)}},true)
@@ -140,7 +182,7 @@ window.routeSpace=url=>{
  if(i<0||u.origin!==location.origin)return
  go(i,u.href)
 }
-$('passage').onclick=()=>{show();rail.children[current].focus()}
+$('passage').onclick=()=>{show();highlight(current)}
 $('shade').onclick=closeNav
 bind(window);setMode()
 mobileTabs.innerHTML=names.map((n,i)=>'<button type="button" aria-label="'+n+'">'+icons[i]+'<span>'+n+'</span></button>').join('')
