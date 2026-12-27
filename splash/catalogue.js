@@ -164,7 +164,7 @@ function paintBoards(){
  if(!urls[i])continue
  const item=node(strip,'div','','artItem');item.dataset.art=i
  const open=node(item,'button'),img=node(open,'img');img.src=urls[i];img.alt=artLabel(i);img.loading='lazy';img.draggable=false
- open.onclick=()=>{{if(!b.curated){state.active=index;localStorage.setItem(key,JSON.stringify(state))}show(i)}}
+ open.onclick=()=>{{if(!b.curated){state.active=index;localStorage.setItem(key,JSON.stringify(state))}show(i,b.ids)}}
  item.draggable=true
  item.ondragstart=e=>{dragArt={b,i};e.dataTransfer.setData('text/plain',artLabel(i));e.dataTransfer.effectAllowed='copyMove'}
  item.ondragend=clearDrop
@@ -272,6 +272,86 @@ function render(){
  refreshPin()
 }
 select.onchange=()=>{state.active=Number(select.value);browsing=!!state.active&&!current().curated&&!current().ids.length;render()}
-render()
+if(location.pathname.endsWith('/Gallery.html')){
+ const viewer=$('view'),pic=viewer.querySelector('img'),original=window.show
+ const desktop=matchMedia('(min-width:761px)')
+ const ids=new Map(Object.keys(marks).map(i=>[marks[i].parentElement,+i]))
+ const atmosphere=node(viewer,'section','','atmosphere')
+ atmosphere.setAttribute('aria-hidden','true')
+ const glow=node(atmosphere,'canvas')
+ const grain=node(atmosphere,'canvas')
+ grain.width=grain.height=160
+ const ctx=grain.getContext('2d'),noise=ctx.createImageData(160,160)
+ for(let i=0;i<noise.data.length;i+=4){noise.data.fill(Math.random()*255,i,i+3);noise.data[i+3]=255}
+ ctx.putImageData(noise,0,0)
+ atmosphere.style.setProperty('--grain','url('+grain.toDataURL()+')')
+ grain.remove()
+ const tools=node(viewer,'section','','artSettings')
+ const count=node(tools,'output')
+ const blur=node(tools,'button','Blurred background')
+ blur.setAttribute('role','switch')
+ const arrows=[-1,1].map(dir=>{
+  const b=node(viewer,'button','','stepArt')
+  b.setAttribute('aria-label',dir<0?'Previous artwork':'Next artwork')
+  b.innerHTML='<svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="'+(dir<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')+'"/></svg>'
+  b.onclick=()=>step(dir)
+  return b
+ })
+ let list=[],pos=0,total=0,last=0,locked=0
+ const key='cntknw.gallery.blur'
+ function paint(){
+  if(!desktop.matches||!viewer.open||atmosphere.hidden||!pic.complete||!pic.naturalWidth)return
+  glow.width=96;glow.height=Math.max(1,Math.min(256,Math.round(96*pic.naturalHeight/pic.naturalWidth)))
+  glow.getContext('2d').drawImage(pic,0,0,glow.width,glow.height)
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)glow.animate([{opacity:.2},{opacity:1}],{duration:310})
+ }
+ function setBlur(on){
+  atmosphere.hidden=!on
+  blur.setAttribute('aria-checked',String(on))
+  viewer.classList.toggle('lit',on)
+  paint()
+ }
+ blur.onclick=()=>{
+  setBlur(atmosphere.hidden)
+  localStorage.setItem(key,atmosphere.hidden?'off':'on')
+ }
+ pic.addEventListener('load',paint)
+ desktop.addEventListener('change',paint)
+ function display(){
+  const i=list[pos]
+  original(i)
+  pic.alt=artLabel(i);credit.scrollTop=0
+  count.textContent=(pos+1)+' / '+list.length
+  arrows[0].disabled=pos===0;arrows[1].disabled=pos===list.length-1
+  setBlur(localStorage.getItem(key)!=='off')
+  for(const j of [pos-1,pos+1])if(list[j]!=null)new Image().src=urls[list[j]]
+ }
+ window.show=(i,group)=>{
+  list=group?group.filter(k=>urls[k]):Array.from(wall.querySelectorAll('article:not([hidden])'),el=>ids.get(el)).filter(k=>urls[k])
+  if(!list.includes(i))list=[i]
+  pos=list.indexOf(i);last=total=locked=0;display()
+ }
+ function step(dir){
+  if(list[pos+dir]==null)return
+  pos+=dir;display()
+ }
+ viewer.addEventListener('wheel',e=>{
+  if(!desktop.matches||e.defaultPrevented||e.ctrlKey||e.metaKey||!e.deltaY)return
+  if(credit.contains(e.target)&&credit.scrollHeight>credit.clientHeight)return
+  e.preventDefault()
+  const now=performance.now(),dy=e.deltaY*(e.deltaMode?40:1)
+  if(now-last>150||total*dy<0)total=0
+  last=now
+  if(now<locked)return
+  total+=dy
+  if(Math.abs(total)<42)return
+  step(Math.sign(total));total=0;locked=now+230
+ },{passive:false})
+ viewer.addEventListener('keydown',e=>{
+  if(!desktop.matches||e.ctrlKey||e.altKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault();step(e.key==='ArrowLeft'?-1:1)
+ })
+}
 
+render()
 if(deep!==null&&urls[+deep]){show(+deep);if(detailRoute)studyArt.click()}

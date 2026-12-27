@@ -88,7 +88,7 @@ body{margin:0;background:#191714}main{margin:0 3vw 3vw}header,nav{display:flex;a
  body:has(#view[open]){overflow:hidden}
  #view[open]{display:grid;grid-template-rows:minmax(0,1fr) auto auto;padding:3vh 4vw;background:#151310}
  #view img{width:100%;max-width:none;height:100%;min-height:0}
- #view>div{max-width:80ch!important;max-height:11vh;overflow:auto;margin:0 auto;text-align:center;color:#d7cbb8;padding:16px!important}
+ #view>div{max-width:80ch!important;max-height:clamp(86px,11vh,150px);scrollbar-width:thin;scrollbar-color:#ffffff45 transparent;overflow:auto;margin:0 auto;text-align:center;color:#d7cbb8;padding:16px!important}
  #view footer{border-top:1px solid #ffffff24;padding-top:14px;font:16px Georgia;justify-content:flex-end}
  #view footer button:first-child{margin-right:auto}
  #view #pin,#view #keep{background:none;color:inherit;padding:10px}
@@ -97,3 +97,21 @@ body{margin:0;background:#191714}main{margin:0 3vw 3vw}header,nav{display:flex;a
  .artDesk .deskFallback{position:absolute;top:15px;left:30px}
 }
 @media(min-width:761px) and (max-width:990px){body>header{gap:12px}.gRow strong{display:none}.gLogo{margin-right:auto}}
+#view .artSettings,#view .stepArt,#view .atmosphere{display:none}
+@media(min-width:761px){
+ #view[open]{isolation:isolate;padding-top:58px}
+ #view .atmosphere:not([hidden]){display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+ #view .atmosphere canvas{width:120%;height:120%;position:absolute;inset:-10%;object-fit:cover;filter:blur(54px) brightness(.55) saturate(1.1)}
+ #view .atmosphere:before,#view .atmosphere:after{content:'';position:absolute;inset:0;z-index:1}
+ #view .atmosphere:before{background:radial-gradient(ellipse 55% 65% at 50% -8%,#fff1d447,transparent 89%),linear-gradient(#100e0cc2,transparent 20%,#100e0c22 54%,#100e0ce6 88%)}
+ #view .atmosphere:after{background:var(--grain);mix-blend-mode:soft-light;opacity:.13}
+ #view.lit img{filter:drop-shadow(0 12px 9px #0009)}
+ #view .artSettings{display:flex;position:absolute;inset:0 4vw auto;align-items:center;justify-content:space-between;height:56px;font:italic 16px Georgia}
+ #view .artSettings button{display:flex;align-items:center;gap:12px;padding:10px 0}
+ #view .artSettings button:after{content:'';width:32px;height:18px;border-radius:10px;background:radial-gradient(circle at 9px 50%,#fffaeb 6px,transparent 7px),#fff3}
+ #view .artSettings button[aria-checked=true]:after{background:radial-gradient(circle at 23px 50%,#fffaeb 6px,transparent 7px),#ac6846}
+ #view .stepArt{display:grid;place-items:center;position:absolute;top:43%;left:2vw;border-radius:50%;background:#100e0c66;width:42px;height:42px}
+ #view .stepArt:last-child{left:auto;right:2vw}
+ #view .stepArt:hover{background:#100e0cb3}
+ #view .stepArt:disabled{visibility:hidden}
+}
