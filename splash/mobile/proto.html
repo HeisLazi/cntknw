@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CNTKNW · Library Prototype</title>
+<title>CNTKNW</title>
 <link rel="stylesheet" href="/dist/covers.css">
 <link rel="stylesheet" href="proto.css">
 </head>
@@ -13,7 +13,7 @@
 <header id="libHeader">
   <div class="hRow1">
     <button type="button" class="wordmark" id="homeBrand" aria-label="CNTKNW Collections">cntknw</button>
-    <button type="button" class="passageTrigger" id="passageBtn" aria-label="Open Passage navigation" aria-expanded="false" aria-controls="passageOverlay">
+    <button type="button" class="passageTrigger" id="passageBtn" aria-label="Open menu" aria-expanded="false" aria-controls="passageOverlay">
       <span class="menuGlyph" aria-hidden="true"><i></i><i></i></span>
       <span class="portalCrop" aria-hidden="true">
         <video id="portalVideo" muted loop playsinline preload="metadata" poster="/dist/assets/39dff1542e5e82fafb71.jpeg" src="/dist/assets/e9b4abe3e219d87cb5d5.mp4"></video>
@@ -84,23 +84,11 @@
       <button type="button" class="quietLink" id="dictGo">Look up →</button>
     </div>
     <div id="dictOut" class="dictOut">
-      <div class="emptyQuiet">Offline dictionary connects in Phase 2 when ported into the main app.</div>
+      <div class="emptyQuiet">Search for a word.</div>
     </div>
   </section>
 
-  <!-- Other space previews (Gallery / Study inside Passage switch demo) -->
-  <section id="galleryPreview" class="spacePreview galleryMood" hidden>
-    <p class="spKicker">Phase 3 preview · Navigation destination</p>
-    <h2>Gallery</h2>
-    <p>Artwork-led minimal archive with full-screen zoom and boards. Tap the Passage trigger in the corner to step back into Library.</p>
-    <button type="button" class="quietLink" data-jump="library">← Return to Library</button>
-  </section>
-  <section id="studyPreview" class="spacePreview studyMood" hidden>
-    <p class="spKicker">Phase 4 preview · Navigation destination</p>
-    <h2>Study</h2>
-    <p>Warm parchment workspace for Forma, Nodi, journal writing and source connections. Redundant Library &amp; Gallery links stay removed inside the shared shell.</p>
-    <button type="button" class="quietLink" data-jump="library">← Return to Library</button>
-  </section>
+  <section id="galleryPreview" class="spacePreview galleryMood" hidden></section>
 </main>
 
 <!-- Expanded Unified Search Panel -->
@@ -158,7 +146,6 @@
     </button>
   </div>
   <div class="pFoot">
-    <button type="button" class="microBtn" id="toggleTrigger">Artwork portal</button>
     <button type="button" class="microBtn" id="pHelp">Help</button>
   </div>
 </div>
@@ -200,7 +187,7 @@
     <div class="sheetActions">
       <button type="button" id="resetFilters" class="actionRow"><span>Reset filters</span><span>↺</span></button>
       <button type="button" id="newShelfBtn" class="actionRow"><span>Create shelf</span><span>＋</span></button>
-      <button type="button" id="addBookBtn" class="actionRow"><span>Add book (PDF / TXT)</span><span>＋</span></button>
+      <button type="button" id="addBookBtn" class="actionRow"><span>Open full Library</span><span>→</span></button>
       <button type="button" id="sheetHelpBtn" class="actionRow"><span>Help</span><span>?</span></button>
     </div>
     <div class="sheetFoot"><button type="button" class="primaryBtn" id="applyFilters">Done</button></div>

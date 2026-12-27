@@ -31,6 +31,7 @@ const state = Object.assign({
   era: null,
   place: ''
 }, JSON.parse(localStorage.getItem(LS_KEY) || '{}'));
+if(state.space==='study')state.space='library';
 if(params.get('space')==='gallery')state.space='gallery';
 if (params.get('trigger')) state.trigger = params.get('trigger') === 'menu' ? 'menu' : 'portal';
 
@@ -97,7 +98,6 @@ function syncHeader() {
   } else {
     pv.pause();
   }
-  $('toggleTrigger').textContent = state.trigger === 'portal' ? 'Artwork portal' : 'Menu icon';
 
   document.querySelectorAll('.libNav > button[data-sec]').forEach(b => {
     b.classList.toggle('on', b.dataset.sec === state.section);
@@ -119,7 +119,6 @@ function syncHeader() {
     $('galleryPreview').replaceChildren(frame)
   }
   $('galleryPreview').hidden = state.space !== 'gallery';
-  $('studyPreview').hidden = state.space !== 'study';
 
   const f = state.filters;
   const hasFilter = f.fav || f.audio || f.genre || f.tag || f.date || f.sort;
@@ -215,7 +214,6 @@ function renderCollections() {
       allLimit = 40;
       if (sh.key === 'sacred') state.filters.genre = '';
       if (sh.key === 'philosophy') state.filters.genre = 'Philosophy';
-      if (sh.key === 'lazi') { toast('Showing all books (use Manage shelves to curate Lazi’s List)'); }
       syncFiltersUI(); syncHeader(); renderAllBooks(sh.key === 'pg' ? books : items);
       window.scrollTo(0, 0);
     };
@@ -270,7 +268,6 @@ function renderCollections() {
       meta.append(prog, dots);
 
       item.append(card, meta);
-      wireLongPress(item, () => toast(`Long-press reorder mode (450ms) keeps shelf scrolling smooth`));
       run.append(item);
     });
     block.append(run);
@@ -376,22 +373,6 @@ function markRead(b,listen=false){
  document.body.append(frame)
 }
 
-// Long-press safeguard (450ms): scrolling wins immediately on move > 8px
-function wireLongPress(el, onLong) {
-  let timer = null, sx = 0, sy = 0;
-  el.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || e.target.closest('.shelfMoreDots')) return;
-    sx = e.clientX; sy = e.clientY;
-    timer = setTimeout(() => { el.classList.add('dragging'); navigator.vibrate?.(12); onLong(); setTimeout(() => el.classList.remove('dragging'), 400); }, 450);
-  }, { passive: true });
-  const cancel = () => { clearTimeout(timer); timer = null; };
-  el.addEventListener('pointermove', e => {
-    if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) cancel();
-  }, { passive: true });
-  el.addEventListener('pointerup', cancel, { passive: true });
-  el.addEventListener('pointercancel', cancel, { passive: true });
-}
-
 // Sheets & swipe-down dismiss
 function openSheet(id) {
   closeSheets(false);
@@ -455,8 +436,7 @@ function openBookSheet(b) {
       <button type="button" id="bsFav">${isFav ? 'Saved' : 'Save'}<span>${isFav ? 'Remove' : 'Add'}</span></button>
       <button type="button" id="bsListen">${hasAudio ? 'Listen' : 'Read aloud'}<span>${hasAudio ? 'LibriVox' : 'Device'}</span></button>
       <button type="button" id="bsShelves">Manage shelves<span>⋯</span></button>
-      <button type="button" id="bsCover">Change cover<span>Edit</span></button>
-      <button type="button" id="bsDownload">Download TXT<span>↓</span></button>
+      <button type="button" id="bsDownload">Download from Project Gutenberg<span>→</span></button>
       <button type="button" id="bsClose">Close<span>×</span></button>
     </div>
     ${related.length ? `<div class="bdConnected"><h3>Connected works</h3>${related.map(r => `<button type="button" class="connRow" data-rid="${r.id}"><div><strong>${esc(r.title)}</strong><small>${esc(r.author)}</small></div><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></button>`).join('')}</div>` : ''}
@@ -471,8 +451,7 @@ function openBookSheet(b) {
   };
   $('bsListen').onclick = () => markRead(b,true);
   $('bsShelves').onclick = () => openShelfSheet(b);
-  $('bsCover').onclick = () => toast('Cover editor preserved from existing app');
-  $('bsDownload').onclick = () => toast('TXT download preserved from existing app');
+  $('bsDownload').onclick = () => location.assign('https://www.gutenberg.org/ebooks/'+b.id);
   $('bsClose').onclick = () => closeSheets();
   body.querySelectorAll('[data-rid]').forEach(btn => {
     btn.onclick = () => openBookSheet(byId.get(Number(btn.dataset.rid)));
@@ -541,10 +520,15 @@ $('newShelfBtn').onclick = () => {
     toast(`Created “${name.trim()}”`);
   }
 };
-$('addBookBtn').onclick = () => { closeSheets(); toast('Local PDF / TXT import preserved from main Library'); };
+$('addBookBtn').onclick = () => { closeSheets(); location.assign('/Reader.html#collections'); };
 $('applyFilters').onclick = () => closeSheets();
 function openHelp() {
-  $('infoSheetBody').innerHTML = `<div class="sheetTitle">Library</div><p style="color:#c9bba3;font-size:15px;line-height:1.55">Tap the miniature Passage trigger in the top-right to move between Gallery, Library and Study. Tap the search icon beside Dictionary to search titles, authors, themes, the publication timeline or world map. Long-press a book on a shelf to reorder once implemented.</p><div class="sheetFoot"><button type="button" class="primaryBtn" id="helpDone">Close</button></div>`;
+  $('infoSheetBody').innerHTML = `<div class="sheetTitle">Library</div><p style="color:#c9bba3;font-size:15px;line-height:1.55">Open the menu at the top right to switch between Gallery, Library and Study. Search for books by title, author, topic, year or place. To add your own books or change covers, open the full Library from Filters.</p><div class="sheetFoot"><button type="button" class="primaryBtn" id="helpDone">Close</button></div>`;
+  if(state.space==='gallery'){
+    const help=$('infoSheetBody')
+    help.querySelector('.sheetTitle').textContent='Gallery'
+    help.querySelector('p').textContent='Tap an artwork to open it. Pinch to zoom or swipe to see the next piece. To save a detail, tap Study, choose Circle or Rectangle, then drag over the artwork. Add your selection to Journal or Board.'
+  }
   $('helpDone').onclick = () => closeSheets();
   openSheet('infoSheet');
 }
@@ -580,6 +564,7 @@ $('pClose').onclick = closePassage;
 $('pBackdrop').onclick = closePassage;
 $('passageOverlay').querySelectorAll('.pCard').forEach(c => {
   c.onclick = () => {
+    if(c.dataset.space==='study'){closePassage();location.assign('/Study.html');return}
     state.space = c.dataset.space;
     persist();
     syncHeader();
@@ -587,12 +572,7 @@ $('passageOverlay').querySelectorAll('.pCard').forEach(c => {
     window.scrollTo(0, 0);
   };
 });
-$('toggleTrigger').onclick = () => {
-  state.trigger = state.trigger === 'portal' ? 'menu' : 'portal';
-  persist();
-  syncHeader();
-  toast(state.trigger === 'portal' ? 'Switched to animated artwork portal' : 'Switched to minimal menu icon');
-};
+
 document.querySelectorAll('[data-jump]').forEach(b => {
   b.onclick = () => { state.space = b.dataset.jump; persist(); syncHeader(); window.scrollTo(0, 0); };
 });
@@ -721,7 +701,7 @@ function renderSearchResults() {
         return words.every(w => hay.includes(w));
       })
     : books.slice(0, 12);
-  $('searchCount').textContent = words.length ? `${matches.length.toLocaleString()} match${matches.length === 1 ? '' : 'es'}` : 'Archive preview · type to search all 1,371 works';
+  $('searchCount').textContent = words.length ? `${matches.length.toLocaleString()} match${matches.length === 1 ? '' : 'es'}` : 'Search all books';
   const box = $('searchResults');
   box.replaceChildren();
   matches.slice(0, 30).forEach(b => {
