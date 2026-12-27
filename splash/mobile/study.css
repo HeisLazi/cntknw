@@ -131,3 +131,11 @@ aside .row img{pointer-events:none}
 .desktop .empty{padding-top:min(25vh,235px);max-width:375px;font-size:20px}
 .desktop.B .empty{padding-top:35px}
 @media(max-width:950px){.desktop header,.desktop footer{gap:15px}.desktop aside{padding-inline:26px 14px}}
+#readSize{display:flex;align-items:center;gap:4px}
+#readSize button{min-width:38px;min-height:44px;font-size:16px}
+#readSize button:last-child{font-size:20px}
+#readSize output{font:13px monospace;display:block;width:46px}
+#readSize button:disabled{opacity:.32;cursor:default}
+.B #plane article>:is(h2,p,cite,.prose,.kind){zoom:var(--read-scale);overflow-wrap:anywhere}
+.B #plane article .prose{max-width:100%;white-space:normal}
+@media(max-width:380px){#readSize{gap:0}#readSize button{min-width:33px}.B #archive small{display:none}}

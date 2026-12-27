@@ -14,6 +14,28 @@ zoom.innerHTML='<button aria-label="Zoom out">−</button><output></output><butt
 get('#map').after(zoom)
 zoom.firstChild.onclick=()=>zoomAt(z/1.2,field.clientWidth/2,field.clientHeight/2)
 zoom.lastChild.onclick=()=>zoomAt(z*1.2,field.clientWidth/2,field.clientHeight/2)
+const sizeKey='cntknw.study.readSize'
+const sizeBar=get('#readSize'),[smaller,normal,larger]=sizeBar.querySelectorAll('button')
+let percent=Number(localStorage.getItem(sizeKey))||100
+function scaleRead(value){
+ percent=Math.max(80,Math.min(200,value))
+ studio.style.setProperty('--read-scale',percent/100)
+ sizeBar.querySelector('output').textContent=percent+'%'
+ smaller.disabled=percent<=80
+ larger.disabled=percent>=200
+}
+function resizeRead(value){
+ const top=field.getBoundingClientRect().top
+ const anchor=[...cards.values()].find(el=>el.getBoundingClientRect().bottom>top)
+ const offset=anchor?.getBoundingClientRect().top
+ scaleRead(value)
+ if(anchor)field.scrollTop+=anchor.getBoundingClientRect().top-offset
+ localStorage.setItem(sizeKey,percent)
+}
+smaller.onclick=()=>resizeRead(percent-10)
+larger.onclick=()=>resizeRead(percent+10)
+normal.onclick=()=>resizeRead(100)
+scaleRead(percent)
 const pref='cntknw.study.layout'
 let map=localStorage.getItem(pref)==='map',reading=false,mode,x=0,y=0,z=1,drag,base,topZ=5,linking=false,from=null
 const points=new Map(),views=new Map()
@@ -103,6 +125,7 @@ function layout(){
  studio.classList.toggle('pinned',desktop&&pinned)
  side.hidden=!desktop||!pinned
  zoom.hidden=!desktop||reading
+ sizeBar.hidden=!reading
  get('#archive').setAttribute('aria-expanded',String(!side.hidden))
  if(!side.hidden)archive(false,true)
  current=(desktop?'desktop:':'')+savedScope()+mode

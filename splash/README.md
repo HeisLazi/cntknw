@@ -34,3 +34,4 @@ Open a Nodus in Board to arrange work or use Connect to link two cards. Toggle M
 
 ### Desktop Study
 Board and Read share the same archive as the phone layout. Drag from the sidebar into an open Nodus or onto its Forma card. Use Connect to link two cards. Use Map for the grid, Ctrl + wheel to zoom, and drag empty space to pan. Desktop positions are separate. The Forma menu includes Classic view.
+In Read, A− and A+ adjust text from 80% to 200%. Select the percentage to reset. The setting is saved in this browser.
