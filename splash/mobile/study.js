@@ -362,7 +362,7 @@ function toggleSide(on){pinned=on;localStorage.setItem('cntknw.study.sidebar',on
 get('#search').onclick=()=>{if(!desktop)return archive(true);if(!pinned)toggleSide(true);side.querySelector('input').focus()}
 get('#plus').onclick=add
 get('#pass').onclick=()=>{
- if(desktop&&parent!==window&&parent.document.getElementById('passage')){parent.document.getElementById('passage').click();return}
+ if(desktop&&parent!==window&&parent.openPassage){parent.openPassage();return}
  sheet('Spaces','<div id="spaces"><a target="_top" href="/mobile/index.html?space=gallery">Gallery</a><a target="_top" href="/mobile/index.html?space=library">Library</a><button>Study</button></div>')
  get('#spaces button').onclick=()=>dialog.close()
 }

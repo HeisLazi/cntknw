@@ -63,6 +63,13 @@ svg{width:25px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:rou
 #rail.film.choosing button video{filter:brightness(.58)}
 #rail.film.choosing button.picked{height:clamp(100px,17vh,170px);outline:2px solid #f4e6c8;outline-offset:-2px}
 #rail.film.choosing button.picked video{filter:none}
+
+#rail.right{left:auto;right:14px;transform:translate(135%,-50%)}
+body.open #rail.right{transform:translate(0,-50%)}
+#rail.film button#tips{width:100%;height:36px;border-radius:8px;text-align:center;font:italic 16px Georgia;color:#f4ead7;background:none}
+#rail.film button#tips:is(:hover,:focus-visible){background:#ffffff17;outline:1px solid #fff6}
+body:not(.open) #rail{visibility:hidden}
+@media(max-height:430px){#rail.film button:not(#tips){max-height:20vh}}
 </style><button id="passage" title="Switch spaces (Q)" aria-label="Switch spaces" aria-controls="rail"><svg viewBox="0 0 16 20"><path d="M2 4v12M7 5l5 5-5 5"/></svg></button>
 <div id=frames></div><div id=shade></div><div id=rail hidden></div><nav id=mobileTabs aria-label="Spaces"></nav>
 <div id=surface hidden><div id=orbit><svg viewBox="0 0 326 326"></svg><div id=hub>Cancel</div></div></div>
@@ -93,7 +100,7 @@ let picked=-1,delta=0,lastWheel=0
 function highlight(i){
  picked=(i+names.length)%names.length
  rail.classList.add('choosing')
- ;[...rail.children].forEach((b,j)=>{
+ ;[...rail.querySelectorAll('button:not(#tips)')].forEach((b,j)=>{
   b.classList.toggle('picked',j===picked)
   const video=b.querySelector('video')
   if(j===picked){b.focus({preventScroll:true});video?.play().catch(()=>{})}
@@ -110,12 +117,19 @@ function setMode(){
  closeNav()
  rail.hidden=mode==='E';rail.className=mode==='D'?'film':''
  rail.innerHTML=names.map((n,i)=>'<button aria-label="'+n+'">'+(mode==='D'?'<video muted loop playsinline preload=auto src="'+clips[i]+'"></video>':icons[i])+'<span>'+n+'</span></button>').join('')
- ;[...rail.children].forEach((b,i)=>{b.onclick=()=>go(i);let v=b.querySelector('video');if(v){b.onmouseenter=()=>{if(picked<0)v.play().catch(()=>{})};b.onmouseleave=()=>{if(picked!==i)v.pause()}}})
+ ;[...rail.querySelectorAll('button:not(#tips)')].forEach((b,i)=>{b.onclick=()=>go(i);let v=b.querySelector('video');if(v){b.onmouseenter=()=>{if(picked<0)v.play().catch(()=>{})};b.onmouseleave=()=>{if(picked!==i)v.pause()}}})
 }
-function show(){
+const tips=document.createElement('button')
+tips.id='tips';tips.textContent='Help'
+tips.onclick=()=>{
+ const doc=frames[current]?.contentDocument
+ closeNav()
+ doc?.getElementById('spaceTips')?.showModal()
+}
+function show(right=false){
  if(opened)return
- opened=true;document.body.classList.add('open')
- if(mode!=='E'){[...rail.children].forEach((b,i)=>b.classList.toggle('active',i===current));return}
+ rail.classList.toggle('right',right);opened=true;document.body.classList.add('open')
+ if(mode!=='E'){rail.append(tips);[...rail.querySelectorAll('button:not(#tips)')].forEach((b,i)=>b.classList.toggle('active',i===current));return}
  surface.hidden=false;cx=Math.min(innerWidth-177,Math.max(177,x));cy=Math.min(innerHeight-177,Math.max(177,y));ring.style.left=cx+'px';ring.style.top=cy+'px'
  ring.querySelectorAll('button').forEach(b=>b.remove())
  const pt=(a,r)=>[163+Math.sin(a*Math.PI/180)*r,163-Math.cos(a*Math.PI/180)*r]
@@ -128,11 +142,15 @@ function move(e){
  x=e.clientX;y=e.clientY
 
  if(mode!=='E'&&picked>=0){
-  const b=e.target.closest?.('#rail button')
-  if(b&&b!==rail.children[picked]&&(e.movementX||e.movementY))highlight([...rail.children].indexOf(b))
+  const b=e.target.closest?.('#rail button:not(#tips)')
+  if(b&&b!==rail.children[picked]&&(e.movementX||e.movementY))highlight([...rail.querySelectorAll('button:not(#tips)')].indexOf(b))
   return
  }
- if(mode!=='E'){if(!opened&&x<15&&!e.buttons&&e.target.closest?.("#passage")==null)show();else if(opened&&x>rail.offsetWidth+65)closeNav();return}
+ if(mode!=='E'){
+  const right=x>(e.view?.document.documentElement.clientWidth||innerWidth)-12
+  if(!opened&&(x<15||right||e.target.closest?.('#passage'))&&!e.buttons&&e.pointerType!=='touch'&&matchMedia('(min-width:761px) and (hover:hover)').matches)show(right)
+  else if(opened&&(rail.classList.contains('right')?innerWidth-x:x)>rail.offsetWidth+65)closeNav()
+  return}
  if(!opened)return
  let u=x-cx,v=y-cy,d=Math.hypot(u,v)
  select(d<60||d>180&&!held?-1:Math.floor((Math.atan2(u,-v)*180/Math.PI+420)%360/120))
@@ -156,6 +174,12 @@ function bind(w){
  w.addEventListener('keydown',e=>{
  if(opened&&mode==='D'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.isComposing){
   const step=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:e.key==='Tab'?(e.shiftKey?-1:1):0
+  if(e.key==='Tab'){
+   e.preventDefault();e.stopImmediatePropagation()
+   if(e.target===tips)highlight(picked<0?current:picked);else tips.focus()
+   return
+  }
+  if(e.target===tips&&!step)return
   if(step||e.key==='Enter'||e.code==='Space'||e.key===' '){
    e.preventDefault();e.stopImmediatePropagation()
    const i=picked<0?current:picked
@@ -182,6 +206,7 @@ window.routeSpace=url=>{
  if(i<0||u.origin!==location.origin)return
  go(i,u.href)
 }
+window.openPassage=()=>{show(true);highlight(current)}
 $('passage').onclick=()=>{show();highlight(current)}
 $('shade').onclick=closeNav
 bind(window);setMode()

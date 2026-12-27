@@ -16,6 +16,17 @@ const b=document.createElement('button')
 b.type='button';b.textContent='?';b.setAttribute('aria-label','Help');b.title='Help'
 b.style.cssText='display:inline-grid;place-items:center;flex:none;justify-self:end;width:29px;height:29px;padding:0;border:1px solid currentColor;border-radius:50%;font:italic 17px Georgia;opacity:.78;color:inherit;background:transparent;cursor:pointer'
 container.append(b)
+if(parent!==window&&parent.openPassage){
+ const portal=document.createElement('button')
+ portal.type='button';portal.title='Switch spaces (Q)';portal.setAttribute('aria-label','Open menu')
+ portal.className='spacePortal'
+ portal.innerHTML='<img alt="" width="49" height="37" src="assets/29d8a4b19d3dea1a4447.jpeg">'
+ portal.onclick=()=>parent.openPassage()
+ container.append(portal)
+ const style=document.createElement('style')
+ style.textContent='.spacePortal{display:none!important}@media(min-width:761px) and (hover:hover){body>header button[aria-label="Help"]{display:none!important}body>header button.spacePortal{display:block!important;flex:none;order:99;padding:0;border:0;background:none;cursor:pointer;margin:0;width:49px;height:37px}.spacePortal img{display:block;width:100%;height:100%;object-fit:cover;box-shadow:0 2px 5px #3214}.spacePortal:hover img{filter:brightness(1.12)}}'
+ document.head.append(style)
+}
 const d=document.createElement('dialog')
 d.id='spaceTips'
 d.style.cssText='box-sizing:border-box;inset:0;margin:auto;width:min(460px,90vw);height:fit-content;max-height:85vh;padding:30px;background:#f5eedf;color:#33281f;border:0;border-radius:9px;box-shadow:0 18px 80px #0006;font:17px/1.5 Georgia;text-align:left;overflow:auto'
