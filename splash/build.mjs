@@ -122,7 +122,7 @@ const mobileStyle=read('mobile/study.css')
 const galleryCount=JSON.parse(read('Gallery.html').match(/const urls=(\[[^\]]+\])/)[1]).length
 const mobileLogic=read('mobile/study.js').replace('__GALLERY_COUNT__',String(galleryCount))
 const mobileMarkup=read('mobile/study.html')
-writeFileSync(studyPage,readFileSync(studyPage,'utf8')+
+writeFileSync(studyPage,readFileSync(studyPage,'utf8').replace('</title>','</title><style>html:not(.studyReady) body{visibility:hidden;animation:studyFallback 0s 3s forwards}@keyframes studyFallback{to{visibility:visible}}</style>')+
  '<template id="studyTemplate"><style>'+mobileStyle+'</style>'+mobileMarkup+'</template><script>\n'+mobileLogic+'\n</script>')
 
 // Keep the experimental phone layouts on a separate route.

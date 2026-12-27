@@ -48,7 +48,7 @@ console.log('Offline migration simulation and public build exclusions passed')
 const coversSrc=get('dist/covers.js'),coversCss=get('dist/covers.css'),swSrc=get('dist/sw.js')
 assert(!coversSrc.includes('gutenberg.org/cache/epub'),'Gutenberg cover fallback URL must be removed')
 assert(coversCss.includes('.editionJacket')&&coversCss.includes('.ePrint'))
-assert(swSrc.includes("shell='cnt-shell-type-10'")&&swSrc.includes("pack='cnt-reading-3'"))
+assert(swSrc.includes("shell='cnt-shell-type-11'")&&swSrc.includes("pack='cnt-reading-3'"))
 assert(html.includes('data-genre='))
 function makeEl(tag,ns='http://www.w3.org/1999/xhtml'){
  const classes=new Set(),attrs=new Map(),styles=new Map(),children=[]
@@ -199,3 +199,4 @@ assert(get('dist/lexicon.css').includes('@media(max-width:600px)'))
 console.log('Mobile navigation, safe-area and responsive layout checks passed')
 
 assert(get('dist/Study.html').includes('id="studyTemplate"') && !get('dist/Study.html').includes('__GALLERY_COUNT__'))
+assert(get('dist/Study.html').includes('cntknw.study.sidebar') && get('dist/Study.html').includes('field.ondrop') && get('dist/Navigate.html').includes('function studyLocation()'))

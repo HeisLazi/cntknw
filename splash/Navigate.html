@@ -66,15 +66,22 @@ const $=s=>document.getElementById(s),rail=$('rail'),surface=$('surface'),ring=$
 const names=['Gallery','Library','Study'],files=['Gallery.html','Reader.html','Study.html'],clips=["assets/c85310792007ce71fc53.mp4","assets/e9b4abe3e219d87cb5d5.mp4","assets/8499d3a702686424b4da.mp4"]
 const icons=['<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="15" cy="9" r="1.5"/><path d="m3 17 6-6 5 5 3-3 4 4"/>','<path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/>','<path d="m4 16-1 5 5-1L21 7l-5-5zM13 5l5 5M4 16l4 4m4 0h9"/>'].map(s=>'<svg viewBox="0 0 24 24">'+s+'</svg>')
 let mode,current=2,opened=false,choice=-1,x=innerWidth/2,y=innerHeight/2,cx,cy,held=false,armed=false,mid=false,frames=[]
+function studyLocation(){
+ if(current!==2||!frames[2]||!frames[2].classList.contains('live'))return
+ const u=new URL(frames[2].contentWindow.location.href)
+ if(u.pathname.endsWith('/Study.html')&&u.searchParams.has('nodus'))history.replaceState(null,'','Navigate.html?nodus='+encodeURIComponent(u.searchParams.get('nodus'))+'#study')
+ else if(u.searchParams.has('overview'))history.replaceState(null,'','Navigate.html#study')
+}
 function go(i,url){
  closeNav()
  if(i!==current&&frames[current]){let d=frames[current].contentDocument;d.querySelectorAll('audio,video').forEach(m=>m.pause())}
  document.title=names[i]+" · CNTKNW";current=i;document.body.classList.toggle("studySpace",i===2);history.replaceState(null,"","Navigate.html#"+names[i].toLowerCase())
  if(!frames[i]){
- let f=document.createElement('iframe');frames[i]=f;f.title=names[i];f.src=url||files[i];f.onload=()=>{let u=new URL(f.contentWindow.location.href),dest=files.findIndex(file=>u.pathname.endsWith('/'+file));if(dest>=0&&dest!==i){go(dest,u.href);f.contentWindow.history.back();return}bind(f.contentWindow);if(current===i)f.contentWindow.focus()};$('frames').append(f)}
+ let f=document.createElement('iframe');frames[i]=f;f.title=names[i];f.src=url||files[i];f.onload=()=>{let u=new URL(f.contentWindow.location.href),dest=files.findIndex(file=>u.pathname.endsWith('/'+file));if(dest>=0&&dest!==i){go(dest,u.href);f.contentWindow.history.back();return}bind(f.contentWindow);if(i===2)studyLocation();if(current===i)f.contentWindow.focus()};$('frames').append(f)}
  frames.forEach((f,j)=>{f.classList.toggle('live',i===j);f.inert=i!==j})
  if(url&&frames[i].contentWindow.location.href===url)frames[i].contentWindow.location.reload();else if(url&&frames[i].getAttribute('src')!==url)frames[i].src=url;frames[i].contentWindow.focus()
  ;[...mobileTabs.children].forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-current',i===j?'page':'false')})
+ if(i===2&&!url)studyLocation()
  document.title=names[i]+' · cntknw'
 }
 function closeNav(){

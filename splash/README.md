@@ -31,3 +31,6 @@ Run node board-touch.test.cjs from splash/mobile to test gesture handling. Rebui
 
 ### Mobile Study
 Open a Nodus in Board to arrange work or use Connect to link two cards. Toggle Map for the spatial view, or choose Read for a list. The views share the same work in this browser. Gallery can save artwork directly to a Nodus. Desktop users enter Study through Navigate.html#study to keep space navigation available.
+
+### Desktop Study
+Board and Read share the same archive as the phone layout. Drag from the sidebar into an open Nodus or onto its Forma card. Use Connect to link two cards. Use Map for the grid, Ctrl + wheel to zoom, and drag empty space to pan. Desktop positions are separate. The Forma menu includes Classic view.

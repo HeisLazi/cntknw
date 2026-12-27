@@ -5,6 +5,15 @@ host.id='pocketStudy'
 const root=host.attachShadow({mode:'open'})
 root.append(document.getElementById('studyTemplate').content.cloneNode(true))
 const get=q=>root.querySelector(q),studio=get('.studio'),field=get('#field'),plane=get('#plane'),dialog=get('dialog')
+const side=document.createElement('aside')
+studio.append(side)
+let pinned=localStorage.getItem('cntknw.study.sidebar')!=='closed',desktop=false
+const zoom=document.createElement('div')
+zoom.id='zoom'
+zoom.innerHTML='<button aria-label="Zoom out">−</button><output></output><button aria-label="Zoom in">+</button>'
+get('#map').after(zoom)
+zoom.firstChild.onclick=()=>zoomAt(z/1.2,field.clientWidth/2,field.clientHeight/2)
+zoom.lastChild.onclick=()=>zoomAt(z*1.2,field.clientWidth/2,field.clientHeight/2)
 const pref='cntknw.study.layout'
 let map=localStorage.getItem(pref)==='map',reading=false,mode,x=0,y=0,z=1,drag,base,topZ=5,linking=false,from=null
 const points=new Map(),views=new Map()
@@ -52,7 +61,7 @@ function card(el,i){
  const name='<h2>'+esc(o.n)+'</h2>',source='<cite>'+esc(o.src||o.t)+'</cite>'
  el.innerHTML=art?picture(o)+name+source+(reading&&o.d!==o.n?text:''):quote?text+source:'<small class="kind">'+esc(o.t)+'</small>'+name+text
 }
-function transform(){plane.style.transform=reading?'none':'translate('+x+'px,'+y+'px) scale('+z+')'}
+function transform(){zoom.querySelector('output').textContent=Math.round(z*100)+'%';plane.style.transform=reading?'none':'translate('+x+'px,'+y+'px) scale('+z+')'}
 function resetView(){x=y=0;z=1;field.scrollTop=0;transform()}
 function remember(){if(current)views.set(current,{x,y,z,scroll:field.scrollTop})}
 function connect(){
@@ -84,11 +93,19 @@ function labels(){
  for(const b of root.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String((b.dataset.mode==='B')===reading))
 }
 function layout(){
- if(!phone.matches||!host.isConnected)return
+ if(!host.isConnected)return
  remember()
  mode=reading?'B':map?'A':'C'
  studio.className='studio '+mode
- current=savedScope()+mode
+ desktop=!phone.matches
+ if(desktop&&parent!==window)parent.studyLocation?.()
+ studio.classList.toggle('desktop',desktop)
+ studio.classList.toggle('pinned',desktop&&pinned)
+ side.hidden=!desktop||!pinned
+ zoom.hidden=!desktop||reading
+ get('#archive').setAttribute('aria-expanded',String(!side.hidden))
+ if(!side.hidden)archive(false,true)
+ current=(desktop?'desktop:':'')+savedScope()+mode
  const prior=views.get(current)
  points.clear();drag=null;linking=false;from=null;cards.clear()
  ids=group();labels()
@@ -96,7 +113,9 @@ function layout(){
  plane.replaceChildren();resetView()
  const W=activeWidth=field.clientWidth,w=Math.min(215,(W-44)/2),mid=W/2,table=mode==='C'
  positions=s.pos['phone:'+current]||{}
- const bottom=[100,145]
+ const columns=desktop?Math.min(ids.length||1,Math.max(1,Math.min(5,Math.floor(W/270)))):2
+ const step=Math.min(330,(W-60)/columns)
+ const bottom=desktop?Array.from({length:columns},(_,i)=>126+(table?[26,0,56,12,36][i]:0)):[100,145]
  if(!ids.length){
  plane.innerHTML='<div class="empty"><p>'+(overview?'A Nodus is a board for notes, quotes and art.':'Collect your notes, quotes and art here.')+'</p><button>'+(overview?'Create your first Nodus':'Add an item')+'</button></div>'
  get('.empty button').onclick=()=>overview?manage(true):add()
@@ -110,15 +129,15 @@ function layout(){
  plane.append(el);cards.set(i,el)
  if(reading){el.onclick=()=>activate(i);return}
  const wide=table&&n===0&&(el.className==='art'||order.length===1)
- const width=wide?Math.min(290,W*.71):w-(table?9:0)
- const col=n%2
- const left=wide?mid-width/2-10:col?mid+(table?15:11):mid-w-(table?7:11)
+ const width=desktop?Math.min(step-40,wide?300:245):wide?Math.min(290,W*.71):w-(table?9:0)
+ const col=desktop?n%columns:n%2
+ const left=desktop?mid+(col-(columns-1)/2)*step-width/2:wide?mid-width/2-10:col?mid+(table?15:11):mid-w-(table?7:11)
  const p=positions[i]||{x:left,y:bottom[col]}
  Object.assign(el.style,{left:p.x+'px',top:p.y+'px',width:width+'px',transform:table?'rotate('+[-5,5,-4,4,-6,3][n%6]+'deg)':'',zIndex:p.layer||1})
  topZ=Math.max(topZ,p.layer||1)
  if(table&&el.querySelector('img'))el.querySelector('img').style.height=width*.66+'px'
  bottom[col]=Math.max(bottom[col],p.y+el.offsetHeight+40)
- if(wide)bottom[1]=bottom[0]-16
+ if(!desktop&&wide)bottom[1]=bottom[0]-16
  })
  loadCrops(plane);connect()
  if(prior){({x,y,z}=prior);transform();field.scrollTop=prior.scroll}
@@ -138,13 +157,19 @@ function activate(i){
 }
 function endLinks(){cards.get(from)?.classList.remove('selected');from=null;linking=false;labels()}
 get('#linkCards').onclick=()=>{if(linking)endLinks();else{linking=true;labels()}}
-get('#reset').onclick=resetView
+get('#reset').onclick=()=>{
+ resetView()
+ if(!desktop||!cards.size)return
+ const nodes=[...cards.values()],left=Math.min(...nodes.map(o=>o.offsetLeft)),right=Math.max(...nodes.map(o=>o.offsetLeft+o.offsetWidth)),high=Math.min(...nodes.map(o=>o.offsetTop)),low=Math.max(...nodes.map(o=>o.offsetTop+o.offsetHeight))
+ z=Math.min(1,Math.max(.1,Math.min((field.clientWidth-85)/(right-left),(field.clientHeight-155)/(low-high))))
+ x=(field.clientWidth-(left+right)*z)/2;y=(field.clientHeight+85-(high+low)*z)/2;transform()
+}
 get('#map').onclick=()=>{map=!map;localStorage.setItem(pref,map?'map':'table');layout()}
 for(const b of root.querySelectorAll('nav button'))b.onclick=()=>{reading=b.dataset.mode==='B';layout()}
 function point(e){const r=field.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
 function pair(){const [[a,b],[c,d]]=points.values();return [(a+c)/2,(b+d)/2,Math.max(1,Math.hypot(a-c,b-d))]}
-function zoomAt(v,a,b,c=a,d=b){v=Math.max(.35,Math.min(4,v));x=c-(a-x)*v/z;y=d-(b-y)*v/z;z=v;transform()}
-field.onwheel=e=>{if(reading)return;e.preventDefault();if(e.ctrlKey)zoomAt(z*Math.exp(-e.deltaY*.005),...point(e));else{x-=e.deltaX;y-=e.deltaY;transform()}}
+function zoomAt(v,a,b,c=a,d=b){v=Math.max(desktop ? .1 : .35,Math.min(4,v));x=c-(a-x)*v/z;y=d-(b-y)*v/z;z=v;transform()}
+field.onwheel=e=>{if(reading)return;e.preventDefault();if(e.ctrlKey||e.metaKey)zoomAt(z*Math.exp(-e.deltaY*.005),...point(e));else{x-=e.deltaX;y-=e.deltaY;transform()}}
 field.onpointerdown=e=>{
  if(reading||e.button||points.size>=2||e.target.closest('button'))return
  field.setPointerCapture(e.pointerId);const [a,b]=point(e);points.set(e.pointerId,[a,b])
@@ -203,12 +228,21 @@ function details(i){
  if(!o.artId)action('Edit',()=>editor(i))
  action(o.fav?'Remove favourite':'Favourite',()=>{o.fav=!o.fav;save();details(i)})
 }
-function archive(focus){
- sheet('Archive','<input type="search" placeholder="Search notes, quotes and art" aria-label="Search archive"><div class="tools"><select aria-label="Type"><option value="">All types</option>'+['Note','Quote','Idea','Book','Artwork','Drawing','Annotation'].map(t=>'<option>'+t+'</option>').join('')+'</select><button aria-pressed="false">Favourites</button><button>Newest</button></div><div id="results"></div>')
- const search=dialog.querySelector('input'),filter=dialog.querySelector('select'),[star,sort]=dialog.querySelectorAll('.tools button')
- let only=false,recent=true
+function archive(focus,docked=false){
+ const panel=docked?side:dialog
+ const before=docked?{q:side.querySelector('input')?.value,t:side.querySelector('select')?.value,star:side.querySelector('[aria-pressed=true]'),az:side.querySelector('.tools button:last-child')?.textContent==='A–Z',scroll:side.scrollTop}:{}
+ const html='<input type="search" placeholder="Search notes, quotes and art" aria-label="Search archive"><div class="tools"><select aria-label="Type"><option value="">All types</option>'+['Note','Quote','Idea','Book','Artwork','Drawing','Annotation'].map(t=>'<option>'+t+'</option>').join('')+'</select><button aria-pressed="false">Favourites</button><button>Newest</button></div><div id="results"></div>'
+ if(docked)side.innerHTML='<button class="close" aria-label="Hide archive">×</button><h2>Archive</h2>'+html
+ else sheet('Archive',html)
+ const search=panel.querySelector('input'),filter=panel.querySelector('select'),[star,sort]=panel.querySelectorAll('.tools button')
+ let only=!!before.star,recent=!before.az
+ if(docked){
+ search.value=before.q||'';filter.value=before.t||''
+ star.setAttribute('aria-pressed',String(only));sort.textContent=recent?'Newest':'A–Z'
+ side.querySelector('.close').onclick=()=>toggleSide(false)
+ }
  function results(){
- const list=get('#results');list.replaceChildren()
+ const list=panel.querySelector('#results');list.replaceChildren()
  const found=all().filter(i=>{
  const o=items[i]
  return (!only||o.fav)&&(!filter.value||filter.value===o.t)&&[o.n,o.d,o.src].join(' ').toLowerCase().includes(search.value.trim().toLowerCase())
@@ -219,6 +253,10 @@ function archive(focus){
  for(const i of found.slice(start,start+30)){
  const o=items[i],b=action('',()=>details(i),list,'row')
  b.innerHTML=(visual(o)?picture(o):'<b>'+esc(o.t==='Quote'?'“':o.t.slice(0,1))+'</b>')+'<span>'+esc(o.n)+'<cite>'+esc(o.t+' · '+o.src)+'</cite></span>'
+ if(docked){
+ b.draggable=true
+ b.ondragstart=e=>{e.dataTransfer.setData('application/x-study',String(i));e.dataTransfer.effectAllowed='copy'}
+ }
  loadCrops(b)
  }
  start+=30
@@ -230,13 +268,14 @@ function archive(focus){
  star.onclick=()=>{only=!only;star.setAttribute('aria-pressed',only);results()}
  sort.onclick=()=>{recent=!recent;sort.textContent=recent?'Newest':'A–Z';results()}
  if(type==='Annotation')filter.value='Annotation'
- results();if(focus)search.focus()
+ results();if(docked)side.scrollTop=before.scroll;if(focus)search.focus()
 }
 function boards(){
  sheet('Forma','<div class="options"></div>')
  const bar=get('.options')
  action('New Nodus',()=>manage(true),bar,'')
  if(!overview&&folder())action('Manage items',()=>manage(false),bar,'')
+ if(desktop)action('Classic view',()=>{location.hash='classic'},bar,'')
  action('All boards',()=>{overview=true;history.replaceState(null,'','Study.html?overview');reset()},dialog,'row')
  action('All work',()=>goBoard(-1),dialog,'row')
  s.folders.forEach((f,i)=>action(f.n,()=>goBoard(i),dialog,'row'))
@@ -249,10 +288,35 @@ function add(){
  for(const kind of ['Note','Quote','Idea','Artwork','Book','Drawing'])action(kind,()=>{if(overview)s.folder=-1;editor(-1,kind)},dialog,'row')
 }
 get('#boards').onclick=boards
-get('#archive').onclick=()=>archive(false)
-get('#search').onclick=()=>archive(true)
+function toggleSide(on){pinned=on;localStorage.setItem('cntknw.study.sidebar',on?'open':'closed');layout()}
+ get('#archive').onclick=()=>desktop?toggleSide(!pinned):archive(false)
+ field.ondragover=e=>{if(desktop&&e.dataTransfer.types.includes('application/x-study'))e.preventDefault()}
+ field.ondrop=e=>{
+ const data=e.dataTransfer.getData('application/x-study')
+ if(!desktop||!data||!all().includes(+data))return
+ e.preventDefault()
+ const i=+data
+ if(overview){
+ const target=e.target.closest('article')
+ if(!target){boards();return}
+ const f=s.folders[+target.dataset.i]
+ if(!f.ids.includes(i))f.ids.unshift(i)
+ save();layout();return
+ }
+ if(folder()&&!folder().ids.includes(i))folder().ids.unshift(i)
+ if(!reading){
+ const [a,b]=point(e)
+ positions[i]={x:(a-x)/z-100,y:(b-y)/z-60,layer:++topZ}
+ s.pos['phone:'+current]=positions
+ }
+ reset(i)
+ if(reading)focusCard(i)
+ }
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'&&linking)endLinks()})
+get('#search').onclick=()=>{if(!desktop)return archive(true);if(!pinned)toggleSide(true);side.querySelector('input').focus()}
 get('#plus').onclick=add
 get('#pass').onclick=()=>{
+ if(desktop&&parent!==window&&parent.document.getElementById('passage')){parent.document.getElementById('passage').click();return}
  sheet('Spaces','<div id="spaces"><a target="_top" href="/mobile/index.html?space=gallery">Gallery</a><a target="_top" href="/mobile/index.html?space=library">Library</a><button>Study</button></div>')
  get('#spaces button').onclick=()=>dialog.close()
 }
@@ -260,15 +324,20 @@ const style=document.createElement('style')
 style.textContent='body.phoneStudy>header,body.phoneStudy>#stage,body.phoneStudy>footer,body.phoneStudy>.addHeading{display:none!important}body.phoneStudy #detail{z-index:100}'
 document.head.append(style)
 function mount(){
- if(!phone.matches){dialog.close();host.remove();document.body.classList.remove('phoneStudy');return}
+ document.documentElement.classList.add('studyReady')
+ if(!phone.matches&&['#classic','#AB','#BC'].includes(location.hash)){dialog.close();host.remove();document.body.classList.remove('phoneStudy');return}
  document.body.classList.add('phoneStudy')
  if(!host.isConnected)document.body.append(host)
  layout()
 }
+const classicBack=document.createElement('button')
+classicBack.textContent='Board & Read'
+classicBack.onclick=()=>{location.hash=''}
+document.querySelector('body>header .links')?.prepend(classicBack)
 window.refreshMobileStudy=mount
 phone.addEventListener('change',mount)
 new ResizeObserver(()=>{if(host.isConnected&&activeWidth!==field.clientWidth)layout()}).observe(field)
 mount()
-if(phone.matches&&request!==null&&items[+request]&&!items[+request].retired){focusCard(+request);details(+request)}
-else if(phone.matches&&type==='Annotation')archive(false)
+if(host.isConnected&&request!==null&&items[+request]&&!items[+request].retired){focusCard(+request);details(+request)}
+else if(host.isConnected&&type==='Annotation')archive(false)
 })()

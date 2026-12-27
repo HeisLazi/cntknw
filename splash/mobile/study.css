@@ -78,3 +78,56 @@ dialog [aria-pressed=true]{text-decoration:underline;color:var(--rust)}
 .B .empty{padding-top:28px}
 @media(max-width:350px){#archive small{display:none}footer{padding-inline:8px}header{gap:6px}}
 @media(max-height:490px){header,footer{height:46px}#heading{padding-top:4px}h1{font-size:22px}#reset{top:10px}.empty{padding-top:70px}}
+.desktop{grid-template-columns:1fr;grid-template-rows:74px minmax(0,1fr) 65px}
+.desktop.pinned{grid-template-columns:clamp(290px,25vw,390px) minmax(0,1fr)}
+.desktop header,.desktop footer{grid-column:1/-1;padding:0 3vw;height:auto;gap:26px}
+.desktop header{grid-row:1}
+.desktop footer{grid-row:3;justify-content:flex-end}
+.desktop main{grid-row:2}
+.desktop.pinned main{grid-column:2}
+.desktop aside{grid-column:1;grid-row:2;padding:26px 23px 40px max(30px,2.6vw);overflow:auto;border-right:1px solid #37241124;scrollbar-width:thin}
+.desktop strong{font-size:34px}
+.desktop nav{gap:25px}
+.desktop nav button,.desktop #archive{font-size:20px}
+.desktop #archive{margin-right:auto}
+.desktop #pass img{width:49px;height:37px}
+.desktop #heading{padding:21px 90px 21px 3vw}
+.desktop #boards{font-size:11px}
+.desktop #boards:after{content:'  ▾'}
+.desktop h1{font-size:39px}
+.desktop #reset{right:3vw;top:27px}
+.desktop #zoom{display:flex;align-items:center;gap:8px}
+#zoom button{width:30px;font-size:20px}
+#zoom output{font:13px monospace;min-width:40px;text-align:center}
+.desktop aside h2{font:italic 29px Georgia;letter-spacing:-1px}
+aside .close{float:right;font-size:23px;opacity:.65}
+aside input{width:100%;padding:15px 0 10px;border-bottom:1px solid #34271838;font-style:italic;outline-offset:3px}
+aside .tools{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:14px;padding:14px 0}
+aside select{max-width:38%;padding:4px 0;background:none;border:none;font:inherit;color:inherit}
+aside [aria-pressed=true]{color:var(--rust);text-decoration:underline}
+aside .row{overflow-wrap:anywhere;cursor:grab;line-height:1.22}
+aside .row span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+aside .row img{pointer-events:none}
+.desktop button:hover{color:var(--rust)}
+.desktop .action:hover,.desktop #plus:hover{color:white;background:#71301b}
+.desktop dialog{margin:auto;border-radius:6px;width:min(550px,86vw);padding:32px}
+.desktop:not(.B) article{cursor:grab}
+.desktop:not(.B) article:active{cursor:grabbing}
+.desktop:not(.B) article:hover{outline:1px solid #91452b80;outline-offset:5px}
+.desktop.C .note,.desktop.C .quote,.desktop.A .note,.desktop.A .quote{padding:20px;font-size:18px}
+.desktop.C .note{line-height:24px;background:repeating-linear-gradient(transparent 0 23px,#79795530 23px 24px),#e6dcae}
+.desktop article h2{font-size:22px}
+.desktop.C .art h2{font-size:18px}
+.desktop.B #plane,.desktop.B #heading{width:min(100%,780px);margin:auto;padding-inline:44px}
+.desktop.B #heading{padding-top:42px}
+.desktop.B #plane{padding-bottom:100px}
+.desktop.B article{padding:32px 0}
+.desktop.B .art img{max-height:460px;background:transparent}
+.desktop.B .note{font-size:20px;line-height:1.65}
+.desktop.B .quote{font-size:29px;line-height:1.38}
+.desktop.B .note h2,.desktop.B .art h2{font-size:27px}
+.desktop.B cite{font-size:16px}
+.desktop.B #field{scrollbar-width:thin}
+.desktop .empty{padding-top:min(25vh,235px);max-width:375px;font-size:20px}
+.desktop.B .empty{padding-top:35px}
+@media(max-width:950px){.desktop header,.desktop footer{gap:15px}.desktop aside{padding-inline:26px 14px}}
