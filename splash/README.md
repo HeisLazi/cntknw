@@ -22,3 +22,9 @@ Install parse5 7 and acorn 8 in a separate tools directory and point NODE_PATH a
 - release.mjs handles metadata and sharing. desk.mjs and inventory.cjs generate the local review tools separately.
 
 See the [handoff](../docs/PUBLIC_HANDOFF.md) for current totals, limitations, deployment and next work.
+
+## Mobile preview
+
+The release build also generates /mobile/index.html from splash/mobile. Open /mobile/index.html?trigger=menu&space=gallery#study for artwork Study. The normal entry points remain unchanged. This opt-in preview shares origin storage with the reader. Its catalogue snapshot and prototype navigation are separate. Device testing is still in progress.
+
+Run node board-touch.test.cjs from splash/mobile to test gesture handling. Rebuild after editing the mobile sources. Keep generated pages, QR codes and device-specific servers out of Git.

@@ -115,3 +115,7 @@ writeFileSync(new URL('Navigate.html',dir),read('Navigate.html').replace('functi
 
 await import('./release.mjs')
 await import('./offline-build.mjs')
+
+// Keep the experimental phone layouts on a separate route.
+const {execFileSync}=await import('node:child_process')
+execFileSync(process.execPath,['build.cjs'],{cwd:new URL('mobile/',root),stdio:'inherit'})

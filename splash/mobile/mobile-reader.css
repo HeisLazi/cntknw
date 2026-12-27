@@ -1,0 +1,370 @@
+body #folio[open]{grid-template-rows:auto minmax(0,1fr) auto!important}
+body #folio .rbar{display:flex;flex-wrap:nowrap!important;gap:0!important;padding:env(safe-area-inset-top) 8px 0!important;justify-content:space-between!important;overflow-x:auto;scrollbar-width:none}
+body #folio .rbar button{min-width:42px!important;min-height:48px!important;padding:0 4px!important;margin:0!important;flex:none;border:0!important;font:17px Georgia!important;display:grid;place-items:center;background:none!important}
+body #folio .rbar #rt{display:none}
+body #folio .rbar svg,#voiceSwitch svg{width:19px;height:19px}
+body #folio #paper{padding:0 clamp(19px,5.6vw,32px)!important;grid-template-rows:auto minmax(0,1fr) auto}
+body #folio #paper .running{padding:16px 0 12px;font:italic 13px Georgia;letter-spacing:0;text-transform:none;gap:14px;opacity:.8;white-space:nowrap}
+body #folio .running span{overflow:hidden;text-overflow:ellipsis}
+body #folio #paper article{column-count:1!important;line-height:1.55;touch-action:pan-y pinch-zoom}
+body #folio #paper article h1{font-size:1.55em;line-height:1.1;letter-spacing:-.035em;margin: .5em 0 .75em}
+body #folio #turns{display:grid;grid-template-columns:44px 1fr 44px 44px;gap:0;padding:3px 0 max(4px,env(safe-area-inset-bottom));align-items:center}
+body #folio #turns button{height:44px;display:grid;place-items:center;margin:0}
+body #folio #turns #pageLabel{text-align:center;font:italic 14px Georgia;letter-spacing:0;text-transform:none}
+body #folio:not(.audioOpen) #transport{display:none!important}
+body #folio #transport [hidden]{display:none!important}
+body #folio #prefs,body #folio #contents{position:fixed!important;inset:auto 0 0!important;margin:0!important;max-height:74dvh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 22px max(24px,env(safe-area-inset-bottom));box-shadow:0 -10px 55px #10090038}
+body #folio #prefs:before,body #folio #contents:before{content:'';display:block;margin:0 auto 16px;width:34px;border-top:3px solid currentColor;opacity:.35}
+body #folio #prefs[hidden],body #folio #contents[hidden]{display:none!important}
+html,body{overflow:hidden!important;scrollbar-width:none}
+body #folio #transport #deck{display:flex;gap:3px;min-width:0;padding:0;max-width:100%}
+body #folio #transport #deck[hidden]{display:none!important}
+body #folio #transport #deck #seek{min-width:24px;width:0;flex:1;margin:0}
+@media(max-width:370px){body #folio #transport #deck #duration{display:none}}
+body #folio .rbar{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));padding:env(safe-area-inset-top) max(4px,env(safe-area-inset-right)) 0 max(4px,env(safe-area-inset-left))!important;overflow:visible}
+body #folio .rbar button{width:100%;min-width:0!important;min-height:46px!important;box-sizing:border-box;display:grid!important}
+body #folio .rbar button:active,body #folio #moreReader[aria-expanded=true]{color:#e5b884}
+body #folio #readerTools:not([hidden]){position:absolute;z-index:100;top:calc(46px + env(safe-area-inset-top));right:8px;background:#241f1a;color:#f5ead4;border:1px solid #f4e7d42e;padding:4px 15px;box-shadow:0 9px 24px #10080040;border-radius:9px}
+body #folio #readerTools button{display:flex;align-items:center;gap:14px;min-height:48px;width:100%;font:16px Georgia;color:inherit}
+body #folio #readerTools button+button{border-top:1px solid #f4e7d42e}
+body #folio #readerTools svg{width:18px;height:18px}
+@media(max-width:900px){
+body dialog.specimen[open]{width:100%;height:96dvh;inset:auto 0 0;padding:16px 18px max(12px,env(safe-area-inset-bottom));border-radius:16px 16px 0 0;display:flex;flex-direction:column}
+body dialog.specimen header{flex-wrap:nowrap;gap:4px;margin:0 0 10px}
+body dialog.specimen header h2{font:italic 24px Georgia;margin:0}
+body dialog.specimen header button{min-width:40px;height:40px}
+body dialog.specimen .queries{display:grid;grid-template-columns:minmax(0,1fr) 40%}
+body dialog.specimen .queries>*{box-sizing:border-box;width:100%;min-width:0;font-size:16px;padding:8px;height:42px}
+body dialog.specimen .sample{font-size:18px;padding:10px 0}
+body dialog.specimen .specimens{flex:1;min-height:0;overflow:auto}
+body dialog.specimen button.specimenRow{grid-template-columns:1fr;gap:6px;padding:15px 6px}
+body dialog.specimen .specimenRow span{font-size:21px}
+body dialog.specimen .specimenRow strong{font-size:25px}
+body dialog.specimen .specimenRow small{margin:3px 0}
+body #folio #spread.study{flex-direction:column}
+body #folio #spread.study.left{flex-direction:column-reverse}
+body #folio #spread.study #studio{padding:0 7px;grid-template-rows:42px minmax(0,1fr) 28px;flex:1;min-height:0}
+body #folio #spread.study[data-mode=split] #paper{flex:1.55}
+body #folio #spread.study[data-mode=focus] #notebook{padding:12px 6px}
+body #folio #stabs{display:flex;flex-wrap:nowrap;gap:2px;align-items:center}
+body #folio #stabs>*{font-size:14px;padding:3px;white-space:nowrap;min-height:36px}
+body #folio #stabs #workMode{width:90px;min-width:86px;margin-left:auto}
+body #folio #spread #format,body #folio #spread #mapbar,body #folio #spread #inkbar:not([hidden]){
+display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;align-items:center;gap:4px;flex:none;padding:1px 0;border-bottom:1px solid var(--line);min-width:0;max-width:100%;overscroll-behavior-x:contain}
+body #folio #spread :is(#workBody,#sketch){min-width:0}
+body #folio #spread :is(#format,#mapbar,#inkbar)>*{flex:none;white-space:nowrap}
+body #folio #spread :is(#format,#mapbar,#inkbar) :is(button,select){min-height:37px;min-width:34px;font-size:15px;padding:4px 7px;margin:0}
+body #folio #spread #format .fontLaunch{width:89px}
+body #folio #spread #mapbar #mapHint{display:none}
+body #folio #spread #inkbar #chips{display:flex;gap:5px}
+body #folio #spread #inkbar label{display:flex;align-items:center;gap:5px}
+body #folio #spread #railTools{top:4px;left:4px;bottom:4px;height:auto;max-height:none;transform:none;flex-flow:column nowrap;padding:1px;overflow-y:auto;overflow-x:hidden}
+body #folio #spread #railTools button{width:34px;height:35px}
+body #folio #spread #zoomBar{right:4px;bottom:4px;padding:0}
+body #folio #spread #zoomBar button{min-height:32px}
+body #folio #spread #boardSpace{border-radius:0;border-width:0}
+body #folio #spread #sketch{gap:0;padding:0}
+body #folio #spread #format.expanded{flex-wrap:wrap;max-height:45%;overflow:auto}
+body #folio #spread #format #formatMore{position:sticky;left:0;background:var(--paper);color:var(--rust);border-right:1px solid var(--line);z-index:1}
+@media(max-height:510px){body #folio #spread.study{flex-direction:row}body #folio #spread.study.left{flex-direction:row-reverse}}
+}
+@media(max-width:900px){
+body #folio #spread.study[data-mode=split] #paper{flex:1}
+body #folio #spread.study[data-mode=split] #studio{flex:1.55}
+body #folio #spread #inkbar #chips button{min-width:26px;min-height:26px;width:26px;height:26px;padding:0}
+body #folio #spread #railTools{scrollbar-width:none;background:var(--paper);bottom:auto;max-height:calc(100% - 10px)}
+body #folio #spread #mapbar,body #folio #spread #inkbar:not([hidden]),body #folio #spread #format:not(.expanded){mask-image:linear-gradient(90deg,black calc(100% - 15px),transparent);padding-right:16px;box-sizing:border-box}
+body #folio #spread #format:not(.expanded) [data-rich=bold],body #folio #spread #format:not(.expanded) [data-rich=italic],body #folio #spread #format:not(.expanded) [data-rich=underline]{order:-1}
+body #folio #spread #format:not(.expanded) :is(#formatMore,.fontLaunch,select){order:-2}
+}
+@media(min-width:901px){#formatMore{display:none!important}}
+@media(max-width:900px){body #folio #paper article{width:round(down,100%,4px);column-gap:32px!important;justify-self:center;min-width:0}body #folio #paper{grid-template-columns:minmax(0,1fr)}}
+::highlight(resume-line){background-color:#db9c444d}
+#studyGrip{display:none}
+@media(max-width:900px) and (min-height:511px){
+#studyGrip:before{content:"";width:42px;height:4px;border-radius:3px;background:#947c5c;box-shadow:0 0 0 3px var(--paper)}
+#studyGrip[data-preview]:after{content:attr(data-preview);position:absolute;bottom:24px;background:var(--ink);color:var(--paper);font:italic 15px Georgia;text-transform:capitalize;padding:6px 12px;border-radius:4px}
+body #folio #spread.study.left:not([data-mode=focus]) #studio{padding-bottom:6px}
+body #folio #spread.study:not(.left):not([data-mode=focus]) #studio{padding-top:6px}
+}
+#studyPeek{display:none}
+@media(max-width:900px) and (min-height:511px){
+body #folio #spread{overflow:hidden}
+body #folio #spread.study #studio{background:var(--paper);position:relative;z-index:2;padding:12px 9px 0;border:0;border-radius:16px 16px 0 0;box-shadow:0 -4px 18px #35221124}
+body #folio #spread.study.left #studio{border-radius:0 0 16px 16px;box-shadow:0 4px 18px #35221124;padding:0 9px 14px}
+body #folio #spread.study #studyGrip:before{box-shadow:none}
+body #folio #spread.study:not(.left) #studio{padding-top:18px}
+body #folio #spread.study.left #studio{padding-bottom:18px}
+body #folio #spread:not(.study) #studyPeek{bottom:-5px}
+#studyPeek:before{content:'';width:45px;height:4px;background:#947c5c;border-radius:4px}
+body #folio #spread.moving #studio{will-change:transform}
+body #folio #spread.moving #studyGrip:after{bottom:auto;top:26px}
+body #folio #spread #studio:not(.writing) #format:not(.expanded)>:not(#formatMore):not(.fontLaunch):not(select):not([data-rich=bold]):not([data-rich=italic]):not([data-rich=underline]){display:none}
+body #folio #spread #studio #format:not(.expanded){mask-image:none;padding-right:0}
+body #folio #spread #studio #format:not(.expanded)>button[data-rich]{min-width:30px}
+body #folio #spread #studio #format:not(.expanded) .fontLaunch{width:78px}
+}
+
+@media(max-width:900px){
+html,body,body #folio[open]{overscroll-behavior:none;overflow:hidden!important;box-sizing:border-box;height:100%!important;max-height:100%!important}
+body #folio[open]{width:100%;margin:0;padding:0 5px env(safe-area-inset-bottom)!important;grid-template-columns:minmax(0,1fr)}
+body #folio #spread{flex-direction:column;overflow:hidden;min-width:0}
+body #folio #spread #paper{min-width:0;min-height:0;overflow:clip;grid-template-rows:auto minmax(0,1fr) 46px;grid-template-columns:minmax(0,1fr);box-sizing:border-box}
+body #folio #paper article{min-height:0;max-height:100%;height:var(--fit-lines,100%);align-self:start;overscroll-behavior:none;touch-action:pinch-zoom;overflow:hidden!important;overflow-anchor:none;scroll-behavior:auto!important;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body #folio #paper article h1:after{margin-top:6px}
+body #folio #spread.study #paper .running{padding:9px 0 7px}
+body #folio #spread.study #paper article h1+p:first-letter{float:none;font:inherit;color:inherit;padding:0}
+body #folio #paper #turns{padding:0;min-width:0;box-sizing:border-box;overflow:hidden;background:var(--paper);grid-template-columns:42px minmax(0,1fr) 42px 42px}
+body #folio #turns #pageLabel{padding:0;white-space:nowrap}
+body #folio #spread.study #studio{box-shadow:none;border-radius:0;overflow:hidden;min-width:0;padding:0 8px!important}
+}
+@media(max-width:900px) and (min-height:511px){
+body #folio #spread.study #studyGrip,body #folio #spread:not(.study) #studyPeek{display:grid!important;place-items:center;cursor:ns-resize;padding:0;position:relative!important;inset:auto!important;transform:none!important;flex:0 0 30px;align-self:stretch;width:100%;height:30px;z-index:auto;box-sizing:border-box;border-radius:0;background:var(--paper);border-block:1px solid var(--line);touch-action:none}
+body #folio #spread #studyGrip[data-preview]:after{position:static;grid-area:1/1;font:italic 14px Georgia;padding:0;color:var(--rust);background:none}
+body #folio #spread #studyGrip[data-preview]:before{display:none}
+body #folio #spread #studyGrip:before,body #folio #spread #studyPeek:before{box-shadow:none;width:46px}
+body #folio #spread.study:not([data-mode=focus]) #paper{min-height:min(218px,48%)}
+}
+@media(max-width:900px) and (max-height:510px) and (orientation:landscape){
+body #folio #spread.study #paper .running{display:none}
+}
+@media(max-width:900px) and (max-height:510px) and (orientation:portrait){
+body #folio #spread.study{flex-direction:column}
+body #folio #spread.study.left{flex-direction:column-reverse}
+}
+body #folio #spread.study #studio #sketch #mapbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 38px;align-items:stretch;gap:0;padding:0;mask-image:none;overflow:visible;font:14px Georgia}
+body #folio #spread.study #studio #sketch #mapbar button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:0;padding:0;margin:0;box-sizing:border-box;background:transparent;color:var(--ink);font:14px Georgia;border:none;border-radius:0;box-shadow:none}
+body #folio #spread #mapbar svg{width:16px;height:16px;flex:none}
+body #folio #spread.study #studio #sketch #mapbar button:is([aria-pressed=true],[aria-expanded=true]){color:var(--rust);box-shadow:inset 0 -2px var(--rust)}
+body #folio #spread #boardExtras:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);position:absolute;right:0;top:44px;width:min(100%,340px);box-sizing:border-box;padding:4px;max-height:calc(100% - 44px);overflow:auto;background:var(--paper);border:1px solid var(--line);box-shadow:0 6px 16px #2817081a;z-index:8}
+body #folio #spread #boardExtras button{min-height:42px;font-size:15px}
+body #folio #spread #boardExtras :is(#mapUndo,#mapRedo){font-size:21px}
+body #folio #spread #noteForm:not([hidden]){box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:4px;width:100%;height:min(250px,100%);padding:6px 12px;border:none;border-radius:0;box-shadow:none;overflow:auto}
+body #folio #spread #noteForm #ideaText{margin:0;resize:none;box-sizing:border-box;height:100%;min-height:0;font:17px/1.4 Georgia;padding:7px 0}
+body #folio #spread #noteForm #noteHeading{font:italic 17px Georgia;padding:3px 0}
+body #folio #spread #noteForm button{font:16px Georgia;min-height:38px;padding:0 8px;background:none;color:var(--ink)}
+body #folio #spread #noteForm #noteSave{color:var(--rust)}
+body #folio #spread #sketch:has(#noteForm:not([hidden])) :is(#inkbar,#mapbar,#railTools,#zoomBar){display:none!important}
+@media(max-width:365px){body #folio #spread.study #studio #sketch #mapbar button{flex-direction:column;gap:2px;font-size:12px;min-height:48px}}
+body #folio #boardSpace,body #folio #boardSpace #drawing{touch-action:none;overscroll-behavior:contain;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+body #folio #spread #sketch #inkbar:not([hidden]){display:grid;grid-template-columns:minmax(60px,1fr) 40px 1.7fr 40px;gap:3px;padding:0;mask-image:none;overflow:visible;box-sizing:border-box}
+body #folio #spread #sketch #inkbar #brushMenu{font:italic 15px Georgia;min-width:0;width:100%;background:none;color:var(--ink);text-overflow:ellipsis;overflow:hidden;border:0}
+body #folio #spread #sketch #inkbar button{height:42px;padding:0;display:grid;place-items:center}
+body #folio #spread #inkbar .colourOpen:after{content:'';width:21px;height:21px;border-radius:50%;background:var(--stroke);outline:1px solid var(--line);outline-offset:2px}
+body #folio .strokeOpen svg{width:19px;height:19px}
+body #folio #spread #sketch #inkbar label{min-width:0;gap:4px}
+body #folio #spread #sketch #inkbar #nibSize{width:0;flex:1;min-width:0;height:36px}
+body #folio #spread #sketch #inkbar #nibValue{min-width:38px;text-align:center}
+body #folio #sketch .toolSheet{position:absolute;inset:0;z-index:12;background:var(--paper);color:var(--ink);display:grid;grid-template-rows:43px minmax(0,1fr);font:16px Georgia}
+body #folio #spread #sketch .toolSheet[hidden],body #folio #spread #sketch .toolSheet [hidden]{display:none!important}
+.toolHead,.colourLine,.customInk,.palettePane label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.toolHead{padding:0 8px;border-bottom:1px solid var(--line)}
+.toolHead i{font-size:19px}
+body #folio .toolHead button{height:42px;color:var(--rust);font:16px Georgia}
+body #folio #spread #sketch .toolSheet>*:not(.toolHead){position:static;transform:none;overflow:auto;overscroll-behavior:contain;max-height:none;width:100%;min-height:0;box-sizing:border-box;padding:6px;border:none;box-shadow:none}
+body #folio #spread #sketch #railTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(48px,1fr));gap:3px;max-height:240px;align-items:stretch}
+body #folio #spread #sketch #railTools button{width:auto;height:auto;display:grid;place-content:center;justify-items:center;gap:5px;font:13px Georgia}
+body #folio #railTools svg{width:20px;height:20px}
+body #folio #spread #sketch .strokePane{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+body #folio #spread #sketch .strokePane>*{min-width:0;min-height:44px;padding:4px;color:var(--ink);font:16px Georgia}
+body #folio #spread #sketch #chips{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:12px;padding:10px 0}
+body #folio #spread #sketch #chips button{width:34px;height:34px}
+body #folio #spread #sketch .palettePane>*{min-height:46px;border-bottom:1px solid var(--line)}
+body #folio #spread #sketch .palettePane #sampleInk{font:15px Georgia!important;min-height:44px}
+.palettePane input[type=range]{flex:1;min-width:0;width:0;accent-color:var(--rust)}
+body #folio #sketch .toolSheet input[type=color]{width:42px;height:36px;border:none;padding:0;background:none}
+body #folio #sketch #nibList button{min-height:45px}
+body #folio #sketch #nibs .inkOptions{flex-wrap:wrap}
+body #folio #sketch .toolSheet{height:min(100%,293px);box-sizing:border-box;border-bottom:1px solid var(--line);box-shadow:0 7px 15px #160e0915}
+body #folio #sketch .toolSheet:has(#nibs:not([hidden])){height:min(100%,570px)}
+body #folio #sketch .toolSheet:has(.strokePane:not([hidden])){height:min(100%,222px)}
+body #folio #sketch .toolSheet:has(.palettePane:not([hidden])){height:min(100%,260px)}
+body #folio #sketch .toolSheet #chips button.current{outline:2px solid var(--ink);outline-offset:2px}
+body #folio #sketch #nibs #newBrush{background:transparent;color:var(--rust);border-radius:0;padding:10px 4px}
+body #folio #spread #stabs :is(#notesTab,#drawTab,#flip,.modeLabel,#workMode){font:normal 14px Georgia;letter-spacing:normal}
+body #folio #spread #stabs #flip{margin-left:4px}
+body #folio #spread #stabs .modeLabel{position:relative;display:flex;align-items:center;gap:6px;margin-left:auto;box-sizing:border-box;min-height:40px;cursor:pointer}
+.modeLabel:before{content:attr(data-label)}
+.modeLabel:after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg)}
+.modeLabel:focus-within{outline:1px dotted var(--rust)}
+body #folio #spread #stabs .modeLabel #workMode{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0;margin:0;cursor:pointer;font-size:16px}
+body #folio #sketch .toolSheet:has(.palettePane:not([hidden])){height:min(100%,450px)}
+body #folio #spread #sketch .toolSheet .palettePane{container-type:inline-size;padding:6px 4px}
+body #folio #spread #sketch .palettePane .pickArea{display:grid;grid-template-columns:minmax(0,1fr) 110px;align-items:center;gap:10px;padding:2px 0 8px}
+.colourWheel{width:100%;height:auto;display:block;aspect-ratio:1;touch-action:none;cursor:crosshair;max-width:270px;justify-self:center}
+.colourTools,.colourTools .colourLine,.colourTools label{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;font:14px Georgia}
+body #folio #spread #sketch .palettePane .customInk{position:relative;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+body #folio #spread #sketch .palettePane #nibColour{width:100%;height:38px;order:-1}
+.hexText{font:12px monospace;letter-spacing:.04em}
+body #folio #spread #sketch .palettePane #sampleInk{min-height:36px;border-block:1px solid var(--line);border-radius:0;font:14px Georgia!important}
+body #folio #spread #sketch .palettePane label:has(#nibAlpha){display:grid;grid-template-columns:1fr auto;gap:0}
+body #folio #spread #sketch #nibAlpha{grid-column:1/-1;grid-row:2;width:100%;height:30px;margin:0}
+.recentInk{display:flex;align-items:center;gap:6px;font:italic 13px Georgia}
+.recentRow{display:grid;grid-template-columns:repeat(7,1fr);flex:1;align-items:center;justify-items:center}
+body #folio #sketch .historyDot{display:block;box-sizing:border-box;width:clamp(24px,8cqw,34px);aspect-ratio:1;padding:0;background:var(--line);border:1px solid var(--line);border-radius:50%}
+body #folio #sketch .recentRow span.historyDot{width:7px;height:7px}
+body #folio #spread #sketch .palettePane #chips{border:0}
+@media(max-height:700px){body #folio #spread #sketch .palettePane .pickArea{grid-template-columns:minmax(0,1fr) 110px}.colourWheel{max-width:166px}}
+body #folio #spread #sketch .toolSheet .palettePane{display:grid;grid-template-rows:minmax(0,1fr) 46px;overflow:hidden}
+body #folio #spread #sketch .palettePane .wheelChoices{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border:0}
+body #folio #spread #sketch .palettePane .recentInk{border-bottom:none;border-top:1px solid var(--line)}
+@media(max-height:700px){body #folio #spread #sketch .palettePane .colourTools{gap:1px}.colourTools .colourLine{gap:2px}}
+body #folio #spread #sketch .toolSheet .pickArea #chips{grid-template-columns:repeat(3,1fr);gap:8px;padding:5px 0}
+body #folio #sketch .toolSheet:has(.palettePane:not([hidden])){height:min(100%,386px)}
+body #folio #spread #sketch .toolSheet .palettePane .pickArea{border:0;box-sizing:border-box;min-height:100%;padding:0}
+body #folio #spread #sketch .toolSheet .palettePane .wheelChoices{container-type:size}
+body #folio #spread #sketch .colourWheel{max-width:min(270px,98cqh)}
+body #folio #spread #sketch .toolHead .switchColours{color:var(--ink);font-size:14px}
+body #folio #spread #sketch .toolHead [hidden]{display:none!important}
+@container (max-height:166px){
+body #folio #spread #sketch .palettePane #sampleInk{min-height:30px!important;font-size:13px!important}
+body #folio #spread #sketch .palettePane #nibColour{height:28px}
+body #folio #spread #sketch .palettePane .colourTools{gap:0}
+}
+@container (max-height:142px){
+body #folio #spread #sketch .palettePane .hexText{display:none}
+body #folio #spread #sketch .palettePane .colourLine{gap:0}
+body #folio #spread #sketch .palettePane #nibAlpha{height:24px}
+body #folio #spread #sketch .palettePane .customInk{min-height:0;gap:0}
+body #folio #spread #sketch .toolSheet .pickArea #chips button{width:27px;height:27px}
+body #folio #spread #sketch .toolSheet .pickArea #chips{gap:5px;padding:2px 0}
+}
+/* Native range semantics with ink previews and generous hit areas. */
+body #folio #spread #sketch input[type=range]{
+ appearance:none;-webkit-appearance:none;cursor:pointer;background:transparent;min-width:0;touch-action:pan-y;
+ --bar:linear-gradient(to right,var(--rust),var(--ink));
+ --knob:var(--paper);--track-h:5px;--knob-size:18px;--track-border:0 0 0 1px var(--line)
+}
+body #folio #spread #sketch #nibAlpha{
+ --track-h:12px;
+ --bar:linear-gradient(to right,transparent,var(--paint-ink)),repeating-conic-gradient(#c3bdb3 0 25%,#eee9e0 0 50%) 0 0/8px 8px;
+ --knob:color-mix(in srgb,var(--paint-ink) calc(var(--paint-alpha)*100%),#e4ddd2);
+ --track-border:0 0 0 1px var(--line),inset 0 1px 2px #0002
+}
+body #folio #spread #sketch #nibSize{
+ --track-h:14px;
+ --bar:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M1 6L113 1Q120 1 120 7Q120 13 113 13L1 8Q-1 7 1 6' fill='%239e8b75'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+ --track-border:none;--knob:var(--paint-ink)
+}
+body #folio #spread #sketch input[type=range]::-webkit-slider-runnable-track{height:var(--track-h);border-radius:99px;background:var(--bar);box-shadow:var(--track-border)}
+body #folio #spread #sketch input[type=range]::-moz-range-track{height:var(--track-h);border-radius:99px;background:var(--bar);box-shadow:var(--track-border)}
+body #folio #spread #sketch input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:var(--knob-size);height:var(--knob-size);margin-top:calc((var(--track-h) - var(--knob-size))/2);border-radius:50%;border:2px solid #fffaf0;background:var(--knob);box-shadow:0 0 0 1px #2b21198c,0 2px 4px #120d0940;transition:transform .12s}
+body #folio #spread #sketch input[type=range]::-moz-range-thumb{box-sizing:border-box;width:var(--knob-size);height:var(--knob-size);border-radius:50%;border:2px solid #fffaf0;background:var(--knob);box-shadow:0 0 0 1px #2b21198c,0 2px 4px #120d0940}
+body #folio #spread #sketch input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
+body #folio #spread #sketch input[type=range]:focus-visible{outline:1px solid var(--rust);outline-offset:2px}
+body #folio #spread #sketch #nibValue,body #folio #spread #sketch #nibPercent{font:italic 13px Georgia;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}
+body #folio #spread #sketch .palettePane #nibColour{border-radius:5px;overflow:hidden}
+body #folio #spread #sketch .palettePane #nibColour::-webkit-color-swatch-wrapper{padding:0}
+body #folio #spread #sketch .palettePane #nibColour::-webkit-color-swatch{border:1px solid var(--line);border-radius:5px}
+@container (min-height:180px){body #folio #spread #sketch .palettePane #nibAlpha{height:38px}}
+@media(max-width:900px){
+body #folio #spread #sketch .toolSheet #nibs{padding:0 5px;scrollbar-width:thin;border-radius:0}
+body #folio .brushNav,body #folio .brushActions{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:2}
+body #folio #sketch #nibs .brushNav button,body #folio #sketch #nibs .brushActions button{background:none;color:var(--ink);border:none;border-radius:0;font:15px Georgia;min-height:42px;padding:0 4px}
+body #folio #sketch #nibs .brushNav button[aria-pressed=true]{color:var(--rust);box-shadow:inset 0 -2px var(--rust)}
+body #folio #sketch #nibs .brushNav #newBrush,body #folio #sketch #nibs .brushActions .saveBrush{margin-left:auto;color:var(--rust);white-space:nowrap}
+body #folio #sketch #nibList>button,body #folio #sketch #nibList>div{border-bottom:1px solid var(--line);border-radius:0;min-height:52px}
+body #folio #sketch #nibList button{font:16px Georgia;padding:3px 8px;min-width:0;color:var(--ink)!important;overflow-wrap:anywhere;text-align:left}
+body #folio #sketch #nibList button.currentBrush{color:var(--rust)!important;box-shadow:inset 2px 0 var(--rust);background:color-mix(in srgb,var(--rust) 8%,transparent)}
+body #folio #sketch #nibList button canvas{width:54%;flex:none}
+body #folio #sketch #nibList>div button:last-child{font:italic 14px Georgia;color:var(--rust)!important}
+body #folio #sketch #nibs .inkOptions{display:grid;gap:0;border:none;margin:0;padding:0}
+body #folio #sketch #nibs :is(.inkOptions,.brushParams) label{display:flex;align-items:center;gap:8px;padding:0 4px;min-height:46px;width:100%;box-sizing:border-box;justify-content:space-between;font:15px Georgia;text-transform:none;border-bottom:1px solid var(--line)}
+body #folio #sketch #nibs label:has([type=checkbox]){cursor:pointer}
+body #folio #sketch #nibs label input[type=checkbox]{order:2;margin-left:auto}
+body #folio #sketch #nibs label :is(output,small){font:italic 14px Georgia;text-align:right;width:45px}
+body #folio #sketch #nibs label small:empty{display:none}
+body #folio #sketch #nibs label input[type=range]{width:45%;margin:0 0 0 auto;height:40px;--bar:linear-gradient(90deg,var(--rust) var(--amount,0%),var(--line) var(--amount,0%));--track-h:4px;--knob:var(--rust)}
+body #folio #sketch #persp{font:16px Georgia;background:var(--paper);color:var(--ink);height:40px;border:0}
+body #folio #sketch #nibs:has(#designer:not([hidden])) :is(.brushNav,#nibList,.inkOptions),body #folio .toolSheet:has(#designer:not([hidden])):has(#nibs:not([hidden])) .toolHead{display:none!important}
+body #folio #sketch .toolSheet:has(#designer:not([hidden])):has(#nibs:not([hidden])){grid-template-rows:minmax(0,1fr);height:100%}
+body #folio #sketch #designer:not([hidden]){display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100%}
+body #folio #sketch #designer .brushActions input{flex:1;min-width:0;outline-offset:0;background:none;border:0;color:var(--ink);padding:6px 0;font:italic 17px Georgia;text-align:center}
+body #folio #sketch #designer .brushActions input::placeholder{color:var(--ink);opacity:.65}
+body #folio #sketch #designer .brushParams{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+body #folio #sketch #designer .brushParams .deleteBrush{background:none;color:var(--rust);min-height:44px}
+body #folio #sketch #designer canvas{margin:0;height:clamp(48px,9vh,88px);object-fit:contain;display:block;background:repeating-conic-gradient(#e4dccb 0 25%,#eee7da 0 50%) 0 0/16px 16px}
+body #folio #spread #sketch #nibs input[type=checkbox],body #folio input[type=checkbox],body input[type=checkbox]:not([hidden]){
+ appearance:none!important;-webkit-appearance:none!important;box-sizing:border-box!important;flex:none;width:38px!important;height:23px!important;border-radius:20px!important;border:1px solid var(--line,#91877780)!important;background:color-mix(in srgb,currentColor 17%,transparent)!important;padding:2px!important;display:inline-flex;align-items:center;cursor:pointer;vertical-align:middle;transition:background .15s}
+body #folio #spread #sketch #nibs input[type=checkbox]:checked,body #folio input[type=checkbox]:checked,body input[type=checkbox]:checked{background:var(--rust,#a85c3f)!important}
+body input[type=checkbox]:before{content:'';display:block;width:17px;height:17px;border-radius:50%;background:#fffcf4;box-shadow:0 1px 3px #20160855;transition:transform .16s ease-out}
+body input[type=checkbox]:checked:before{transform:translateX(15px)}
+body input[type=checkbox]:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+body input[type=checkbox]:disabled{opacity:.45}
+body input[type=checkbox][hidden]{display:none!important}
+}
+body #folio #sketch .toolSheet:has(#nibs:not([hidden])){grid-template-rows:minmax(0,1fr)}
+body #folio #sketch .toolSheet:has(#nibs:not([hidden])) .toolHead{display:none}
+body #folio #sketch #nibs .brushNav{gap:clamp(4px,2vw,12px)}
+body #folio #sketch #nibs .brushNav button:last-child{color:var(--rust)}
+body #folio #sketch #nibs .inkOptions{grid-template-columns:minmax(0,1fr);justify-items:stretch}
+body #folio #sketch #nibs :is(.inkOptions,.brushParams) :is(output,small){text-transform:none;letter-spacing:0;white-space:nowrap;flex:0 0 46px}
+body #folio #sketch #nibs :is(.inkOptions,.brushParams) label{gap:5px}
+body #folio #sketch #nibs :is(.inkOptions,.brushParams) input[type=range]{width:43%}
+body #folio #sketch #nibs .brushActions input:invalid:focus{border-bottom:1px solid var(--rust)}
+body #folio #sketch #nibs .brushActions input:focus{outline:none;border-bottom:1px solid var(--line)}
+body #folio #sketch #nibs .brushParams .deleteBrush{width:100%;text-align:center}
+body #folio #sketch .inkFamily{margin:0;padding:14px 5px 6px;font:italic 15px Georgia;letter-spacing:0;text-transform:none;color:var(--rust);border-bottom:1px solid var(--line)}
+body #folio #sketch .inkSelect{display:inline-flex;align-items:center;justify-content:flex-end;gap:7px;min-height:42px;position:relative;min-width:0;max-width:100%;box-sizing:border-box;padding:0 4px;font:15px Georgia;color:var(--ink);text-transform:none}
+body #folio #sketch .inkSelect:before{content:attr(data-value);text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+body #folio #sketch .inkSelect:after{content:'';flex:none;width:6px;height:6px;transform:translateY(-2px) rotate(45deg);border:solid currentColor;border-width:0 1px 1px 0}
+body #folio #spread #sketch .inkSelect select{position:absolute;inset:0;opacity:0;width:100%;height:100%;max-width:none;margin:0;padding:0;font-size:16px;cursor:pointer}
+body #folio #sketch .inkSelect:focus-within{outline:1px dotted var(--rust);outline-offset:1px}
+body #folio #spread #sketch .strokePane .inkSelect{justify-content:flex-start;border-bottom:1px solid var(--line)}
+body #folio #sketch #nibs .brushParams label:first-child{font-size:16px}
+body #folio #spread #sketch #nibs :is(.brushParams,.inkOptions) label:has(input[type=range]){
+ display:grid;grid-template-columns:clamp(70px,21vw,90px) minmax(0,1fr) 47px;gap:9px;min-height:49px;padding:0 5px;
+ border-color:color-mix(in srgb,var(--line) 60%,transparent)
+}
+body #folio #spread #sketch #nibs :is(.brushParams,.inkOptions) label input[type=range]{
+ --track-h:5px;--knob-size:17px;--knob:var(--rust);--track-border:inset 0 0 0 .5px var(--line);
+ --bar:linear-gradient(90deg,color-mix(in srgb,var(--rust) 55%,var(--paper)),var(--rust) var(--amount),var(--line) var(--amount));
+ width:100%;height:44px;margin:0;padding:0;border:0
+}
+body #folio #spread #sketch #nibs .brushParams input[data-parameter=opacity]{
+ --track-h:9px;--bar:linear-gradient(to right,transparent,var(--rust)),repeating-conic-gradient(#c3bdb3 0 25%,#eee9e0 0 50%) 0 0/8px 8px
+}
+body #folio #spread #sketch #nibs label:has(input[type=range]) :is(small,output){font:14px Georgia;font-variant-numeric:tabular-nums;color:var(--ink);text-align:right;width:auto}
+body #folio #spread #sketch #nibs label:has(input[type=range]:active) :is(small,output){color:var(--rust)}
+body #folio #spread #sketch #nibs input[type=range]::-webkit-slider-thumb{border:2px solid var(--paper);box-shadow:0 0 0 1px var(--rust),0 1px 3px #0003}
+body #folio #spread #sketch #nibs input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 1px var(--rust),0 0 0 5px color-mix(in srgb,var(--rust) 16%,transparent)}
+body #folio #spread #sketch #nibs #designer .practice{display:grid;grid-template-rows:minmax(0,1fr) 36px;min-width:0}
+body #folio #spread #sketch #nibs #designer .practice canvas{display:block;box-sizing:border-box;height:clamp(66px,13dvh,132px);width:100%;touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair;object-fit:fill}
+body #folio #spread[data-mode=focus] #sketch #nibs #designer .practice canvas{height:clamp(100px,21dvh,200px)}
+body #folio #sketch #nibs .padBar{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+body #folio #sketch #nibs .padBar i{margin-right:auto;font:italic 14px Georgia;padding-left:4px}
+body #folio #sketch #nibs #designer .padBar button{background:none;color:var(--rust);font:14px Georgia;padding:0 6px;height:36px;min-width:44px}
+body #folio #sketch #nibs #designer .padBar button:disabled{color:var(--ink);opacity:.4}
+@media(max-height:700px){body #folio #spread.study:not([data-mode=focus]) #sketch #nibs #designer .practice canvas{height:60px}}
+body #folio #sketch #nibs #designer :is(.draftQuick,.draftRow){display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--ink);background:none;white-space:nowrap}
+body #folio #sketch #nibs #designer :is(.draftQuick,.draftRow):after{content:'';width:20px;height:20px;border-radius:50%;background:var(--draft);box-shadow:0 0 0 1px var(--paper),0 0 0 2px var(--line)}
+body #folio #sketch #nibs #designer .draftRow{font:15px Georgia;width:100%;height:48px;border-bottom:1px solid var(--line);padding-inline:5px 10px;border-radius:0}
+body #folio #sketch #nibs #designer .draftEditor{display:grid;grid-template-rows:minmax(0,1fr) 42px;min-height:0}
+body #folio #sketch #nibs #designer .draftArea{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;gap:10px;container-type:size;overflow:auto;min-height:0}
+body #folio #spread #sketch #nibs #designer .draftArea canvas{height:auto!important;width:min(100%,96cqh,310px)!important;aspect-ratio:1;background:none;object-fit:fill;touch-action:none;margin:0}
+body #folio #sketch #nibs #designer .draftSide{display:grid;align-content:center;gap:4px}
+body #folio #sketch #nibs #designer .draftSide button{height:38px;padding:0;background:none;color:var(--rust);font:15px Georgia;border-top:1px solid var(--line);border-radius:0}
+body #folio #sketch #nibs #designer .draftHex{display:grid;justify-content:stretch;text-align:center;font:12px monospace;gap:2px;text-transform:none}
+body #folio #sketch #nibs #designer .draftHex input{width:100%;height:35px;background:transparent}
+body #folio #sketch #nibs #designer .draftGrid{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:8px}
+body #folio #sketch #nibs #designer :is(.draftGrid,.recentRow) button.historyDot{padding:0;border-radius:50%;min-width:0;width:clamp(23px,7vw,32px);height:auto;aspect-ratio:1}
+body #folio #sketch #nibs #designer .recentInk{border-top:1px solid var(--line)}
+body #folio #spread #sketch #nibs #designer .brushParams input[data-parameter=opacity]{--bar:linear-gradient(to right,transparent,var(--draft)),repeating-conic-gradient(#c3bdb3 0 25%,#eee9e0 0 50%) 0 0/8px 8px}
+@container(max-height:140px){body #folio #sketch #nibs #designer .draftSide button{height:30px}body #folio #sketch #nibs #designer .draftHex span{display:none}}
+@container(max-height:140px){
+ body #folio #spread #sketch #nibs #designer .draftSide{gap:0;min-height:0}
+ body #folio #spread #sketch #nibs #designer .draftHex{display:none}
+ body #folio #spread #sketch #nibs #designer .draftSide button{min-height:0!important;height:min(44px,48cqh)!important}
+}
+body #folio #prefs .turnChoice{display:block;margin-top:18px;font:13px Georgia}
+body #folio #prefs .turnChoice span{opacity:.75}
+body #folio #prefs .turnChoice div{display:flex;margin-top:8px;background:#96836518;border-radius:7px;padding:3px}
+body #folio #prefs .turnChoice button{flex:1;min-height:40px;color:inherit;font:16px Georgia;border-radius:5px;opacity:.68}
+body #folio #prefs .turnChoice button[aria-pressed=true]{background:#b86b4329;box-shadow:inset 0 0 0 1px #b86b4399;opacity:1}
+body #folio #spread #paper #textPane{min-height:0;min-width:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:100%;overflow-anchor:none}
+body #folio #spread.study #paper #textPane{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+body #folio #spread.study #paper #textPane article{max-height:none;touch-action:pan-y pinch-zoom;overscroll-behavior:auto}
+body #folio #spread #paper #textPane.flow{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;grid-template-rows:auto;align-content:start}
+body #folio #spread #paper #textPane.flow article{height:auto!important;max-height:none!important;column-count:auto!important;column-width:auto!important;touch-action:pan-y pinch-zoom;overflow:visible!important;overscroll-behavior:auto;padding-bottom:1em}
+body #folio #spread #paper #textPane.flow{display:block}
+body #folio #spread #paper #textPane.flow article{display:flow-root;margin-inline:auto}

@@ -1,0 +1,36 @@
+body #folio.artMode .rbar{grid-template-columns:44px 1fr auto!important}
+body #folio.artMode .rbar>:not(#exit,#rt,#addArtwork){display:none!important}
+body #folio.artMode .rbar #rt{display:block!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:italic 16px Georgia;min-width:0}
+body #folio.artMode .rbar #addArtwork{font:14px Georgia!important;padding:0 10px!important}
+body #folio.artMode #paper{padding:0!important;position:relative;overflow:hidden;background:#191714}
+body #folio.artMode #artStage{position:absolute;inset:0 0 42px;width:100%;height:auto;touch-action:none}
+body #folio.artMode #artZoom{display:none}
+body #folio.artMode #detailTools{position:absolute;inset:auto 0 0;transform:none;display:flex;justify-content:space-evenly;align-items:center;height:42px;background:#191714;color:#fff3dd;gap:0;padding:0;border:0;width:100%;border-radius:0}
+body #folio.artMode #detailTools>*{font:13px Georgia;padding:0 3px;border:0;color:inherit;background:none;white-space:nowrap}
+body #folio.artMode #detailTools button{height:42px}
+body #folio.artMode #turns{display:none!important}
+body #folio.artMode .rbar #rt{position:static!important;transform:none!important;max-width:none!important;width:auto!important;text-align:left;margin:0 5px}
+body #folio.artMode .rbar #addArtwork{width:auto!important}
+body #folio.artMode .rbar{grid-template-columns:44px minmax(0,1fr) auto!important}
+body #folio.artMode #detailTools{font:13px Georgia}
+body #folio.artMode #detailTools button[aria-pressed=true]{color:#f2bc86;text-decoration:underline;text-underline-offset:4px}
+body #folio.artMode #detailTools:has(button:nth-child(4)) button:first-child{font-size:0}
+body #folio.artMode #detailTools:has(button:nth-child(4)) button:first-child:after{content:'Marks';font:13px Georgia}
+@media(max-width:355px){body #folio.artMode #detailTools button{font-size:12px;padding:0 2px}}
+body #folio.artMode .rbar{grid-template-columns:44px minmax(0,1fr) 44px!important;background:#1b1815!important;min-height:52px}
+body #folio.artMode .rbar #rt{font:italic 17px/1.25 Georgia!important;text-align:center;letter-spacing:-.02em;color:#f5e8cf;cursor:pointer}
+body #folio.artMode .fullArtTitle{position:absolute;inset:calc(52px + env(safe-area-inset-top)) 0 auto;z-index:200;background:#1b1815;color:#f5e8cf;padding:12px 24px 22px;max-height:38%;overflow:auto;text-align:center;font:italic 18px/1.4 Georgia}
+body #folio.artMode #artStage{bottom:49px}
+body #folio.artMode #detailTools{height:49px;box-sizing:border-box;border-top:1px solid #ffffff0c;background:#1b1815}
+body #folio.artMode #detailTools button{display:flex;align-items:center;justify-content:center;gap:6px;font:14px Georgia;min-height:44px;color:#ebdfce;padding:0 5px}
+body #folio.artMode #detailTools button:active{color:#edaa75}
+body #folio.artMode #detailTools .marksTool{color:#c3b7a5;font-variant-numeric:tabular-nums}
+body #folio.artMode #detailTools .marksTool[aria-pressed=true]{color:#ffbf87;text-decoration:none}
+body #folio.artMode #detailTools .marksTool:before{content:'';width:20px;height:12px;border:1px solid;border-radius:100% 0;transform:rotate(45deg);background:radial-gradient(circle,currentColor 3px,transparent 3.6px)}
+body #folio.artMode #detailTools .marksTool[aria-pressed=false]:before{background:linear-gradient(90deg,transparent 46%,currentColor 46% 53%,transparent 53%)}
+body #folio.artMode #detailTools .circleTool:before,body #folio.artMode #detailTools .rectTool:before,body #folio.artMode #detailTools span:before{content:'';width:15px;height:15px;border:1.5px dashed currentColor;border-radius:50%}
+body #folio.artMode #detailTools .rectTool:before,body #folio.artMode #detailTools[data-shape=rectangle] span:before{width:19px;height:13px;border-radius:2px}
+body #folio.artMode #detailTools span{display:flex;gap:9px;align-items:center;color:#f3ba89;font:italic 15px Georgia}
+body #folio.artMode #detailTools:has(button:nth-child(4)) .marksTool{font-size:0;gap:0;min-width:36px}
+body #folio.artMode #detailTools:has(button:nth-child(4)) .marksTool:after{display:none}
+@media(max-width:355px){body #folio.artMode #detailTools button{font-size:13px;gap:5px;padding:0 3px}}

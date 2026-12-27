@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CNTKNW · Library Prototype</title>
+<link rel="stylesheet" href="/dist/covers.css">
+<link rel="stylesheet" href="proto.css">
+</head>
+<body data-trigger="portal" data-space="library" data-section="archive" data-view="collections">
+
+<!-- Persistent Header (Library) -->
+<header id="libHeader">
+  <div class="hRow1">
+    <button type="button" class="wordmark" id="homeBrand" aria-label="CNTKNW Collections">cntknw</button>
+    <button type="button" class="passageTrigger" id="passageBtn" aria-label="Open Passage navigation" aria-expanded="false" aria-controls="passageOverlay">
+      <span class="menuGlyph" aria-hidden="true"><i></i><i></i></span>
+      <span class="portalCrop" aria-hidden="true">
+        <video id="portalVideo" muted loop playsinline preload="metadata" poster="/dist/assets/39dff1542e5e82fafb71.jpeg" src="/dist/assets/e9b4abe3e219d87cb5d5.mp4"></video>
+      </span>
+    </button>
+  </div>
+
+  <!-- Row 2: Typographic tabs + Search icon right beside Dictionary -->
+  <div class="hRow2" id="navRow">
+    <nav class="libNav" aria-label="Library sections">
+      <button type="button" data-sec="desk">Reading desk</button>
+      <button type="button" data-sec="archive" class="on">Archive</button>
+      <button type="button" data-sec="dictionary">Dictionary</button>
+      <button type="button" id="searchOpen" class="iconBtn searchTrig" aria-label="Search library" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Row 2 Expanded: Unified underlined search -->
+  <div class="hRow2 searchRow" id="searchRow" hidden>
+    <svg class="sIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search titles, authors, themes…" aria-label="Search library">
+    <button type="button" id="searchClear" class="textAct" hidden>Clear</button>
+    <button type="button" id="searchClose" class="iconBtn" aria-label="Close search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <!-- Row 3: Collections · All books · Filter/Menu trigger -->
+  <div class="hRow3" id="subBar">
+    <div class="viewTabs" role="tablist" aria-label="Archive view">
+      <button type="button" role="tab" data-view="collections" class="on" aria-selected="true">Collections</button>
+      <button type="button" role="tab" data-view="all" aria-selected="false">All books</button>
+    </div>
+    <button type="button" id="filterOpen" class="iconBtn filterTrig" aria-label="Filters and library actions" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="1.5"/><circle cx="10" cy="12" r="1.5"/><circle cx="18" cy="17" r="1.5"/></svg>
+      <i class="activeDot" id="filterDot" hidden></i>
+    </button>
+  </div>
+</header>
+
+<!-- Main Workspace Content -->
+<main id="workspace">
+  <!-- Active filter summary (only shown when filtered) -->
+  <div id="activeFilters" class="activeBar" hidden></div>
+
+  <!-- Collections view (default landing) -->
+  <section id="collectionsPane" aria-label="Collections"></section>
+
+  <!-- All books 2-column grid -->
+  <section id="allPane" aria-label="All books" hidden>
+    <div id="bookGrid" class="bookGrid"></div>
+    <div class="loadMoreWrap"><button type="button" id="loadMore" class="quietLink" hidden></button></div>
+  </section>
+
+  <!-- Reading desk view -->
+  <section id="deskPane" aria-label="Reading desk" hidden></section>
+
+  <!-- Dictionary view -->
+  <section id="dictPane" aria-label="Dictionary" hidden>
+    <div class="paneIntro">
+      <h2>Dictionary</h2>
+      <p>Look up a word from any passage. Saved words keep their original sentence and source location.</p>
+    </div>
+    <div class="underlinedField">
+      <input id="dictInput" type="search" placeholder="Look up a word…" aria-label="Look up a word">
+      <button type="button" class="quietLink" id="dictGo">Look up →</button>
+    </div>
+    <div id="dictOut" class="dictOut">
+      <div class="emptyQuiet">Offline dictionary connects in Phase 2 when ported into the main app.</div>
+    </div>
+  </section>
+
+  <!-- Other space previews (Gallery / Study inside Passage switch demo) -->
+  <section id="galleryPreview" class="spacePreview galleryMood" hidden>
+    <p class="spKicker">Phase 3 preview · Navigation destination</p>
+    <h2>Gallery</h2>
+    <p>Artwork-led minimal archive with full-screen zoom and boards. Tap the Passage trigger in the corner to step back into Library.</p>
+    <button type="button" class="quietLink" data-jump="library">← Return to Library</button>
+  </section>
+  <section id="studyPreview" class="spacePreview studyMood" hidden>
+    <p class="spKicker">Phase 4 preview · Navigation destination</p>
+    <h2>Study</h2>
+    <p>Warm parchment workspace for Forma, Nodi, journal writing and source connections. Redundant Library &amp; Gallery links stay removed inside the shared shell.</p>
+    <button type="button" class="quietLink" data-jump="library">← Return to Library</button>
+  </section>
+</main>
+
+<!-- Expanded Unified Search Panel -->
+<section id="searchPanel" class="searchPanel" hidden aria-label="Search results and exploration">
+  <div class="searchModes" role="tablist" aria-label="Search mode">
+    <button type="button" data-smode="query" class="on">Archive</button>
+    <button type="button" data-smode="timeline">Timeline</button>
+    <button type="button" data-smode="atlas">World map</button>
+  </div>
+  <div id="searchQueryView">
+    <div id="recentWrap" hidden>
+      <div class="secMicro"><span>Recent</span><button type="button" id="clearRecent" class="microBtn">Clear</button></div>
+      <div id="recentList" class="recentList"></div>
+    </div>
+    <div class="secMicro" id="searchCountRow"><span id="searchCount">1,371 works</span></div>
+    <div id="searchResults" class="searchResults"></div>
+  </div>
+  <div id="searchTimelineView" hidden>
+    <div class="secMicro"><span>Original publication era</span><button type="button" id="clearEra" class="microBtn" hidden>All eras</button></div>
+    <div id="eraRail" class="eraRail"></div>
+    <div id="eraResults" class="bookGrid compactGrid"></div>
+  </div>
+  <div id="searchAtlasView" hidden>
+    <div class="secMicro"><span>Select a place</span><button type="button" id="clearPlace" class="microBtn" hidden>All places</button></div>
+    <div id="atlasMap" class="atlasMap"></div>
+    <div id="placeList" class="placeList"></div>
+    <div id="atlasResults" class="bookGrid compactGrid"></div>
+  </div>
+</section>
+
+<!-- Miniature Passage Full-Screen Navigation Overlay -->
+<div id="passageOverlay" class="passageOverlay" hidden role="dialog" aria-modal="true" aria-label="Spaces">
+  <div class="pBackdrop" id="pBackdrop"></div>
+  <div class="pTop">
+    <span class="wordmark">cntknw</span>
+    <button type="button" class="iconBtn pClose" id="pClose" aria-label="Close navigation">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="pSpaces" id="pSpaces">
+    <button type="button" class="pCard" data-space="gallery">
+      <video muted loop playsinline preload="metadata" poster="/dist/assets/f2eb9624ac61c8466720.jpeg" src="/dist/assets/c85310792007ce71fc53.mp4"></video>
+      <span class="pScrim"></span>
+      <span class="pCopy"><strong>Gallery</strong><em>Look closer</em></span>
+    </button>
+    <button type="button" class="pCard current" data-space="library">
+      <video muted loop playsinline preload="metadata" poster="/dist/assets/39dff1542e5e82fafb71.jpeg" src="/dist/assets/e9b4abe3e219d87cb5d5.mp4"></video>
+      <span class="pScrim"></span>
+      <span class="pCopy"><strong>Library</strong><em>Find a voice</em></span>
+    </button>
+    <button type="button" class="pCard" data-space="study">
+      <video muted loop playsinline preload="metadata" poster="/dist/assets/29d8a4b19d3dea1a4447.jpeg" src="/dist/assets/8499d3a702686424b4da.mp4"></video>
+      <span class="pScrim"></span>
+      <span class="pCopy"><strong>Study</strong><em>Make a mark</em></span>
+    </button>
+  </div>
+  <div class="pFoot">
+    <button type="button" class="microBtn" id="toggleTrigger">Trigger: Portal ⇄</button>
+    <button type="button" class="microBtn" id="pHelp">Help</button>
+    <a class="microBtn" href="/">Compare</a>
+  </div>
+</div>
+
+<!-- Sheet Scrim -->
+<div id="sheetScrim" class="sheetScrim" hidden></div>
+
+<!-- Book Detail Bottom Sheet -->
+<aside id="bookSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Book details">
+  <div class="grabber" data-dismiss="bookSheet" aria-hidden="true"><span></span></div>
+  <div class="sheetBody" id="bookSheetBody"></div>
+</aside>
+
+<!-- Filters & Actions Bottom Sheet -->
+<aside id="filterSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Filters and actions">
+  <div class="grabber" data-dismiss="filterSheet" aria-hidden="true"><span></span></div>
+  <div class="sheetBody">
+    <div class="sheetTitle">Filter &amp; Library</div>
+    <div class="toggleRow">
+      <button type="button" id="togFav" class="toggleItem" aria-pressed="false"><span>★ Favourites</span><i></i></button>
+      <button type="button" id="togAudio" class="toggleItem" aria-pressed="false"><span>Audiobooks</span><i></i></button>
+    </div>
+    <div class="fieldStack">
+      <label class="selectRow"><span>Genre</span><select id="selGenre"></select></label>
+      <label class="selectRow"><span>Tag</span><select id="selTag"></select></label>
+      <label class="selectRow"><span>Dates</span><select id="selDate">
+        <option value="">All dates</option>
+        <option value="known">Dated</option>
+        <option value="unknown">Undated</option>
+      </select></label>
+      <label class="selectRow"><span>Sort by</span><select id="selSort">
+        <option value="">Curated order</option>
+        <option value="asc">Oldest first</option>
+        <option value="desc">Newest first</option>
+        <option value="title">Title A–Z</option>
+        <option value="author">Author A–Z</option>
+      </select></label>
+    </div>
+    <div class="sheetActions">
+      <button type="button" id="resetFilters" class="actionRow"><span>Reset filters</span><span>↺</span></button>
+      <button type="button" id="newShelfBtn" class="actionRow"><span>Create shelf</span><span>＋</span></button>
+      <button type="button" id="addBookBtn" class="actionRow"><span>Add book (PDF / TXT)</span><span>＋</span></button>
+      <button type="button" id="sheetHelpBtn" class="actionRow"><span>Help</span><span>?</span></button>
+    </div>
+    <div class="sheetFoot"><button type="button" class="primaryBtn" id="applyFilters">Done</button></div>
+  </div>
+</aside>
+
+<!-- Manage Shelves Bottom Sheet -->
+<aside id="shelfSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Manage shelves">
+  <div class="grabber" data-dismiss="shelfSheet" aria-hidden="true"><span></span></div>
+  <div class="sheetBody" id="shelfSheetBody"></div>
+</aside>
+
+<!-- Help / Toast Sheet -->
+<aside id="infoSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Information">
+  <div class="grabber" data-dismiss="infoSheet" aria-hidden="true"><span></span></div>
+  <div class="sheetBody" id="infoSheetBody"></div>
+</aside>
+
+<div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+window.collectionFiles={access:async()=>null};
+</script>
+<script src="/dist/covers.js"></script>
+<script src="proto.js"></script>
+</body>
+</html>
