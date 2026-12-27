@@ -72,3 +72,4 @@ body #view .style1 img{width:100%;height:100%;max-height:none;max-width:none;obj
 body dialog.artDesk[open]:has(iframe[style*="visible"]){padding:0!important;grid-template-rows:1fr!important}
 body .artDesk:has(iframe[style*="visible"]) .deskFallback{display:none!important}
 body .artDesk iframe[style*="visible"]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+body dialog.artDesk[open]{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;inset:0!important;margin:0!important;border:0;box-sizing:border-box}
