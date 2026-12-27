@@ -12,9 +12,9 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 #start svg{width:22px}#start:hover{background:#7d3d25}
 #switcher:not([hidden])~#start{display:none}
 #shade{background:#170e0640;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .18s}
-body.open #shade{opacity:1}
+body.open #shade{opacity:1;pointer-events:auto}
 #rail{top:50%;left:14px;transform:translate(-135%,-50%);transition:transform .32s cubic-bezier(.2,.83,.3,1);border-radius:44px;padding:9px;display:grid;gap:7px}
-body.open #rail{transform:translate(0,-50%)}
+body.open #rail{transform:translate(0,-50%)}body.open #rail:focus-within{transition:none}
 #rail button{position:relative;width:47px;height:47px;border-radius:50%;display:grid;place-items:center}
 #rail button.active{background:#f2e5cb;color:#39261b}
 #rail button:hover{background:#915433;color:#fff5d9}
@@ -52,7 +52,13 @@ svg{width:25px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:rou
 }
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
+
+#passage{display:none}
+@media(min-width:761px) and (hover:hover){
+ body:not(.open) #passage{z-index:5;display:grid;place-items:center;position:fixed;left:0;top:50%;transform:translateY(-50%);width:26px;height:64px;background:#241e19e8;border:1px solid #fff4;border-left:0;border-radius:0 8px 8px 0;color:#fff3dd;box-shadow:0 2px 9px #0002}
+ #passage svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.5}
+}
+</style><button id="passage" title="Switch spaces (Q)" aria-label="Switch spaces" aria-controls="rail"><svg viewBox="0 0 16 20"><path d="M2 4v12M7 5l5 5-5 5"/></svg></button>
 <div id=frames></div><div id=shade></div><div id=rail hidden></div><nav id=mobileTabs aria-label="Spaces"></nav>
 <div id=surface hidden><div id=orbit><svg viewBox="0 0 326 326"></svg><div id=hub>Cancel</div></div></div>
 <script>
@@ -95,7 +101,7 @@ function select(i){choice=i;ring.querySelectorAll('button').forEach((b,k)=>b.cla
 function move(e){
  x=e.clientX;y=e.clientY
 
- if(mode!=='E'){if(!opened&&x<15&&!e.buttons)show();else if(opened&&x>rail.offsetWidth+65)closeNav();return}
+ if(mode!=='E'){if(!opened&&x<15&&!e.buttons&&e.target.closest?.("#passage")==null)show();else if(opened&&x>rail.offsetWidth+65)closeNav();return}
  if(!opened)return
  let u=x-cx,v=y-cy,d=Math.hypot(u,v)
  select(d<60||d>180&&!held?-1:Math.floor((Math.atan2(u,-v)*180/Math.PI+420)%360/120))
@@ -127,12 +133,16 @@ window.routeSpace=url=>{
  if(i<0||u.origin!==location.origin)return
  go(i,u.href)
 }
+$('passage').onclick=()=>{show();rail.children[current].focus()}
+$('shade').onclick=closeNav
 bind(window);setMode()
 mobileTabs.innerHTML=names.map((n,i)=>'<button type="button" aria-label="'+n+'">'+icons[i]+'<span>'+n+'</span></button>').join('')
 ;[...mobileTabs.children].forEach((b,i)=>{b.onclick=()=>go(i)})
 window.addEventListener('hashchange',()=>{const i=({gallery:0,library:1,study:2})[location.hash.slice(1)];if(i!=null&&i!==current)go(i)})
 const startId=({gallery:0,library:1,study:2})[location.hash.slice(1)]??2
-go(startId,location.search?files[startId]+location.search:null)
+const initial=new URLSearchParams(location.search),anchor=initial.get('_section')
+initial.delete('_section')
+go(startId,location.search?files[startId]+(initial.size?'?'+initial:'')+(anchor?'#'+anchor:''):null)
 </script>
 
 

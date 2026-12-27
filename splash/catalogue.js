@@ -216,6 +216,10 @@ studyArt.onclick=()=>{
  frame.artwork=art
  frame.leaveStudy=()=>modal.close()
  modal.onclose=()=>modal.remove()
+ frame.addEventListener('load',()=>{
+  if(frame.style.visibility==='visible')modal.querySelector('.deskFallback').hidden=true
+  if(parent!==window&&parent.bind)parent.bind(frame.contentWindow)
+ })
  frame.src='Reader.html?artStudy=1'
  modal.showModal()
 }

@@ -204,3 +204,23 @@ body .libFly select:focus-visible{outline:2px solid #985f32}
  body.browse .vol strong{font-size:15px;overflow-wrap:anywhere}
  body.browse .vol em{font-size:13px;overflow-wrap:anywhere}
 }
+@media(min-width:761px){
+ body.browse>header{display:flex;align-items:center;justify-content:flex-start;gap:22px;min-height:74px;padding:0;margin-inline:3vw}
+ body.browse>header nav{position:static;transform:none;display:flex;gap:clamp(14px,2vw,32px);margin-right:auto}
+ body.browse>header nav button{font:italic 17px Georgia;white-space:nowrap}
+ body.browse>header .logo{margin-right:2vw}
+ body.browse header #tools{border:0;background:none;gap:16px;padding:0}
+ body.browse header #tools input{width:34px;height:36px;padding-left:32px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23efe6d4' stroke-width='1.6'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") 6px center/20px no-repeat;cursor:pointer;box-sizing:border-box;transition:width .18s}
+ body.browse header #tools input:is(:focus,:not(:placeholder-shown)){width:clamp(140px,16vw,270px);border-bottom:1px solid #fff5;cursor:text}
+ body.browse header #tools #timeline{padding:6px 0;border-radius:0;background:none;color:inherit;font:italic 16px Georgia}
+ body.browse header #tools #timeline:is(:hover,.active){background:none;color:#fff;text-decoration:underline;text-underline-offset:6px}
+ body.browse .toolbar{padding-block:14px}
+ #folio.artMode #rt{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #folio.artMode .rbar button{white-space:nowrap}
+}
+@media(min-width:761px) and (max-width:980px){
+ body.browse>header,body.browse header #tools{gap:10px}
+ body.browse>header .logo{margin:0}
+ body.browse>header:has(#tools input:is(:focus,:not(:placeholder-shown))) .logo{display:none}
+}
+@media(min-width:761px){html:has(#folio.artMode[open]),body:has(#folio.artMode[open]){overflow:hidden}}
