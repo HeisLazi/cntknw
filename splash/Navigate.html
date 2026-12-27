@@ -147,8 +147,7 @@ function move(e){
   return
  }
  if(mode!=='E'){
-  const right=x>(e.view?.document.documentElement.clientWidth||innerWidth)-12
-  if(!opened&&(x<15||right||e.target.closest?.('#passage'))&&!e.buttons&&e.pointerType!=='touch'&&matchMedia('(min-width:761px) and (hover:hover)').matches)show(right)
+  if(!opened&&(x<15||e.target.closest?.('#passage'))&&!e.buttons&&e.pointerType!=='touch'&&matchMedia('(min-width:761px) and (hover:hover)').matches)show()
   else if(opened&&(rail.classList.contains('right')?innerWidth-x:x)>rail.offsetWidth+65)closeNav()
   return}
  if(!opened)return

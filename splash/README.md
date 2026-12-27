@@ -38,4 +38,4 @@ In Read, A− and A+ adjust text from 80% to 200%. Select the percentage to rese
 Use Aa in Study Read to search and preview the Library typefaces. The browser remembers this font separately from book preferences and saved note formatting.
 
 On desktop, open the Passage and scroll the wheel to cycle through spaces. Middle-click, Space or Enter opens the selection. Escape cancels. With the menu closed, holding Q or the middle button still opens the radial menu.
-Hover over the left handle or either desktop edge for the floating Passage. Click the artwork in the top-right header to keep the menu open on the right. Help below the three spaces shows tips for the current workspace.
+Hover over the left handle or the left edge of the screen for the floating Passage. Click the artwork in the top-right header to keep the menu open on the right. Help below the three spaces shows tips for the current workspace.
