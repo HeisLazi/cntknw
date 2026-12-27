@@ -139,3 +139,8 @@ aside .row img{pointer-events:none}
 .B #plane article>:is(h2,p,cite,.prose,.kind){zoom:var(--read-scale);overflow-wrap:anywhere}
 .B #plane article .prose{max-width:100%;white-space:normal}
 @media(max-width:380px){#readSize{gap:0}#readSize button{min-width:33px}.B #archive small{display:none}}
+.B #plane article :is(h2,p,cite,.prose,.prose *){font-family:var(--read-face)!important}
+#readFace{font-size:19px;white-space:nowrap;min-width:34px}
+#readFace span{display:none}
+.desktop #readFace span{display:inline-block;font:italic 16px Georgia;margin-left:6px;max-width:21vw;text-overflow:ellipsis;overflow:hidden;vertical-align:middle}
+@media(max-width:350px){.B footer{gap:3px;padding-inline:8px}.B #archive i{display:none}}

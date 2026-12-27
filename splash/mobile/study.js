@@ -14,6 +14,29 @@ zoom.innerHTML='<button aria-label="Zoom out">−</button><output></output><butt
 get('#map').after(zoom)
 zoom.firstChild.onclick=()=>zoomAt(z/1.2,field.clientWidth/2,field.clientHeight/2)
 zoom.lastChild.onclick=()=>zoomAt(z*1.2,field.clientWidth/2,field.clientHeight/2)
+const faceKey='cntknw.study.readFace',faceButton=get('#readFace')
+let readFace
+function applyReadingFace(name){
+ readFace=typeLibrary.some(f=>f.name===name)?name:'Georgia'
+ const family=readFace==='monospace'?readFace:'"'+readFace+'", Georgia, serif'
+ studio.style.setProperty('--read-face',family)
+ faceButton.querySelector('span').textContent=readFace==='Palatino Linotype'?'Palatino':readFace
+ faceButton.title='Reading font · '+readFace
+}
+applyReadingFace(localStorage.getItem(faceKey))
+faceButton.onclick=()=>{
+ const top=field.getBoundingClientRect().top
+ const anchor=[...cards.values()].find(el=>el.getBoundingClientRect().bottom>top)
+ const sample=anchor?.querySelector('.prose,.excerpt,p,h2')?.textContent||get('h1').textContent
+ chooseFace(readFace,sample,name=>{
+ const offset=anchor?.getBoundingClientRect().top
+ applyReadingFace(name)
+ localStorage.setItem(faceKey,name)
+ const restore=()=>{if(reading&&anchor?.isConnected&&readFace===name)field.scrollTop+=anchor.getBoundingClientRect().top-offset}
+ restore()
+ document.fonts.ready.then(restore)
+ })
+}
 const sizeKey='cntknw.study.readSize'
 const sizeBar=get('#readSize'),[smaller,normal,larger]=sizeBar.querySelectorAll('button')
 let percent=Number(localStorage.getItem(sizeKey))||100
@@ -125,7 +148,7 @@ function layout(){
  studio.classList.toggle('pinned',desktop&&pinned)
  side.hidden=!desktop||!pinned
  zoom.hidden=!desktop||reading
- sizeBar.hidden=!reading
+ sizeBar.hidden=faceButton.hidden=!reading
  get('#archive').setAttribute('aria-expanded',String(!side.hidden))
  if(!side.hidden)archive(false,true)
  current=(desktop?'desktop:':'')+savedScope()+mode
