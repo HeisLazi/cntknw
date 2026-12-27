@@ -514,7 +514,7 @@ function setup(){
 
  const turns=document.createElement('div')
  turns.className='turnChoice'
- turns.innerHTML='<span>Page turning</span><div role="group" aria-label="Page turning"><button type="button">Swipe ↔</button><button type="button">Scroll ↕</button></div>'
+ turns.innerHTML='<span>Page turning</span><div role="group" aria-label="Page turning"><button type="button">Swipe</button><button type="button">Scroll</button></div>'
  $('prefs').querySelector('.actions').before(turns)
  function syncTurns(){
    turns.querySelectorAll('button').forEach((btn,i)=>{

@@ -111,7 +111,7 @@ new ResizeObserver(arrange).observe(document.documentElement)
  info.setAttribute('aria-label','Artwork details and actions')
  function expand(on){panel.hidden=!on;info.setAttribute('aria-expanded',String(on))}
  info.onclick=()=>expand(panel.hidden)
- const openDesk=node(dialog,'button','Study ↗','openDesk')
+ const openDesk=node(dialog,'button','Study','openDesk')
  openDesk.onclick=()=>{expand(false);studyArt.click()}
  const original=window.show
  let list=[],pos=0,z=1,x=0,y=0,base,swipe=0,zoomed=false,lastTap=null

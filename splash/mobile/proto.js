@@ -97,7 +97,7 @@ function syncHeader() {
   } else {
     pv.pause();
   }
-  $('toggleTrigger').textContent = state.trigger === 'portal' ? 'Trigger: Artwork portal ⇄' : 'Trigger: Menu icon ⇄';
+  $('toggleTrigger').textContent = state.trigger === 'portal' ? 'Artwork portal' : 'Menu icon';
 
   document.querySelectorAll('.libNav > button[data-sec]').forEach(b => {
     b.classList.toggle('on', b.dataset.sec === state.section);
@@ -127,7 +127,7 @@ function syncHeader() {
   $('activeFilters').hidden = !(isLib && state.section === 'archive' && hasFilter);
   if (hasFilter) {
     const bits = [];
-    if (f.fav) bits.push('★ Favourites');
+    if (f.fav) bits.push('Favourites');
     if (f.audio) bits.push('Audiobooks');
     if (f.genre) bits.push(f.genre);
     if (f.tag) bits.push(f.tag);
@@ -452,14 +452,14 @@ function openBookSheet(b) {
     </div>
     <button type="button" class="primaryBtn" id="bsRead">${pct ? `Continue reading · ${pct}%` : 'Read now'}</button>
     <div class="secondaryLinks">
-      <button type="button" id="bsFav">${isFav ? '★ Saved' : '☆ Save'}<span>${isFav ? 'Remove' : 'Add'}</span></button>
+      <button type="button" id="bsFav">${isFav ? 'Saved' : 'Save'}<span>${isFav ? 'Remove' : 'Add'}</span></button>
       <button type="button" id="bsListen">${hasAudio ? 'Listen' : 'Read aloud'}<span>${hasAudio ? 'LibriVox' : 'Device'}</span></button>
       <button type="button" id="bsShelves">Manage shelves<span>⋯</span></button>
       <button type="button" id="bsCover">Change cover<span>Edit</span></button>
       <button type="button" id="bsDownload">Download TXT<span>↓</span></button>
       <button type="button" id="bsClose">Close<span>×</span></button>
     </div>
-    ${related.length ? `<div class="bdConnected"><h3>Connected works</h3>${related.map(r => `<button type="button" class="connRow" data-rid="${r.id}"><div><strong>${esc(r.title)}</strong><small>${esc(r.author)}</small></div><span>↗</span></button>`).join('')}</div>` : ''}
+    ${related.length ? `<div class="bdConnected"><h3>Connected works</h3>${related.map(r => `<button type="button" class="connRow" data-rid="${r.id}"><div><strong>${esc(r.title)}</strong><small>${esc(r.author)}</small></div><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></button>`).join('')}</div>` : ''}
   `;
   $('bdTop').prepend(makeCover(b, true));
   paintCoversIn(body);
@@ -660,7 +660,7 @@ async function defineWord(word,row){
  (row?.a?'<blockquote>'+esc(row.a.text)+'<br><i>— '+esc(row.a.title)+'</i></blockquote>':'')+
  (data?.w?'<small><a href="https://en.wiktionary.org/wiki/'+encodeURIComponent(data.lemma)+'#English" target="_blank" rel="noopener">Wiktionary</a> via Kaikki · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></small>':'')
  const btn=$('saveEntry')
- const update=()=>{btn.disabled=wordRows().some(x=>x.id===id);btn.textContent=btn.disabled?'Saved ✓':'＋ Save'}
+ const update=()=>{btn.disabled=wordRows().some(x=>x.id===id);btn.textContent=btn.disabled?'Saved':'＋ Save'}
  update()
  btn.onclick=()=>{if(!btn.disabled){localStorage.setItem('cntknw.words.1',JSON.stringify([{word,data,id,note:''},...wordRows()]));update();savedIndex()}}
 }
