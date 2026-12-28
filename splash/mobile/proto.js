@@ -390,11 +390,11 @@ function renderArchive() {
   else renderAllBooks(customAllSubset);
 }
 
-function markRead(b,listen=false){
+function markRead(b,listen=false,textOnly=false){
  if(!b.local){window.open('https://www.gutenberg.org/ebooks/'+b.id,'_blank','noopener');return}
  closeSheets()
  const frame=document.createElement('iframe')
- frame.id='readerLayer';frame.title=b.title;frame.src='/study-reader.html?book='+b.id
+ frame.id='readerLayer';frame.title=b.title;frame.src='/study-reader.html?book='+b.id+(listen||textOnly?'&textOnly=1':'')
  const old=document.body.style.overflow
  document.body.style.overflow='hidden'
  frame.onload=()=>{
@@ -496,9 +496,12 @@ function openBookSheet(b) {
   $('bsDownload').onclick = () => location.assign('https://www.gutenberg.org/ebooks/'+b.id);
   if(b.imported){
    const pages=()=>pageReader(b.imported).catch(e=>toast(e.message))
-   if(b.imported.visual){$('bsRead').onclick=()=>{state.recentReads=[b.id,...state.recentReads.filter(i=>i!==b.id)].slice(0,10);persist();pages()};$('bsListen').remove()}
+   if(b.imported.visual){
+    if(!b.imported.pdf)$('bsRead').onclick=()=>{state.recentReads=[b.id,...state.recentReads.filter(i=>i!==b.id)].slice(0,10);persist();pages()}
+    $('bsListen').remove()
+   }
    const down=$('bsDownload')
-   if(b.imported.pdf&&!b.imported.visual){down.textContent='View original pages';down.onclick=pages}
+   if(b.imported.pdf&&!b.imported.visual){down.textContent='Text view';down.onclick=()=>markRead(b,false,true)}
    else down.remove()
   }
   $('bsClose').onclick = () => closeSheets();

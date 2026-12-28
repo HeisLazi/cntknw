@@ -540,7 +540,14 @@ if(!texts[id]){
  q('#star').onclick=toggleStar
  return
 }
-q('#read').onclick=async e=>{const item=lib.files[id-sourceCount];if(item?.visual){store.recent=[id,...(store.recent||[]).filter(i=>i!==id)];save();return pageReader(item).catch(e=>alert(e.message))}if(!await loadText(id,e.currentTarget)){openListening=false;return}store.recent=[id,...(store.recent||[]).filter(i=>i!==id)];save();full=false;viewer.showModal();show(pos)}
+q('#read').onclick=async e=>{
+ const item=lib.files[id-sourceCount],original=item?.pdf&&!e.textOnly&&!openListening&&!returnAnchor&&!new URLSearchParams(location.search).has('textOnly')
+ if(item?.visual&&!item.pdf){store.recent=[id,...(store.recent||[]).filter(i=>i!==id)];save();return pageReader(item).catch(e=>alert(e.message))}
+ if(!await loadText(id,e.currentTarget)){openListening=false;return}
+ if(item?.pdf&&!texts[id])texts[id]=item.name
+ store.recent=[id,...(store.recent||[]).filter(i=>i!==id)];save();full=false;viewer.showModal();show(pos)
+ if(original)pageReader(item,q('#paper')).catch(e=>alert(e.message))
+}
 if(n===36034)q('#download').textContent='↓ TXT · full anthology'
 q('#download').onclick=async e=>{if(!await loadText(id,e.currentTarget))return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texts[id]],{type:'text/plain;charset=utf-8'}));a.download=n<0?books[id][1]+'.txt':'pg'+(n===2680?55317:n)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 }
@@ -823,7 +830,17 @@ function journal(){
  remove.onclick=()=>{state.deleted={note,i};state.entries.splice(i,1);journal();persist()}
  row.append(kind,link,remove)
  link.hidden=viewer.classList.contains('artMode');link.textContent=parts[note.k][0]+' · p. '+(note.p+1)+' ↗'
- link.onclick=()=>goSource(note.k,note.p)
+ const pdfPage=()=>R('pdfPages')?.pageIndex
+ if(Number.isInteger(note.pdfPage))link.textContent='PDF · p. '+(note.pdfPage+1)+' ↗'
+ link.onclick=()=>{
+  const pdf=R('pdfPages')
+  if(Number.isInteger(note.pdfPage)){
+   if(pdf)return pdf.turn(note.pdfPage)
+   const item=lib.files[id-sourceCount]
+   if(item?.pdf)return pageReader(item,R('paper')).then(()=>R('pdfPages')?.turn(note.pdfPage)).catch(e=>alert(e.message))
+  }
+  pdf?.close();goSource(note.k,note.p)
+ }
  done.type='checkbox';done.checked=note.done;done.hidden=note.kind!=='Task';done.onchange=()=>{note.done=done.checked;persist()}
  kind.onchange=()=>{note.kind=kind.value;journal();persist();R('entries').children[i].querySelector('.writeArea').focus()}
  area.className='writeArea';area.contentEditable='true';area.setAttribute('role','textbox');area.setAttribute('aria-label','Journal entry')
@@ -831,7 +848,9 @@ function journal(){
  area.onfocus=()=>{activeEntry=area;toolbarState()}
  area.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}
  area.ondrop=e=>e.preventDefault()
- area.oninput=()=>{note.text=area.innerText;note.rich=cleanRich(area.innerHTML);persist()}
+ area.oninput=()=>{
+ if(!note.text&&Number.isInteger(pdfPage())){note.pdfPage=pdfPage();link.textContent='PDF · p. '+(note.pdfPage+1)+' ↗'}
+ note.text=area.innerText;note.rich=cleanRich(area.innerHTML);persist()}
  area.onkeydown=e=>{
  if(e.isComposing)return
  const mod=e.ctrlKey||e.metaKey
@@ -2583,7 +2602,7 @@ R('exportNotes').onclick=async()=>{if(boardMode){const list=visible().filter(o=>
  a.href=draw?boardImage():URL.createObjectURL(new Blob([[books[id][1],books[id][2],state.entries.map(o=>parts[o.k][0]+' · '+o.kind+' — '+o.text).join('\n'),...state.clips.map(([k,p,t])=>parts[k][0]+' — '+t)].join('\n\n')],{type:'text/plain'}));a.click();if(!draw)setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 R('prev').onclick=()=>move(-1);R('next').onclick=()=>move(1)
-viewer.onkeydown=e=>{if(cutDialog.open)return;if(e.target.matches('textarea,input,select,.writeArea'))return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}
+viewer.onkeydown=e=>{if(cutDialog.open)return;if(e.target.matches('textarea,input,select,.writeArea'))return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const pdf=R('pdfPages'),step=e.key==='ArrowLeft'?-1:1;if(pdf)pdf.turn(pdf.pageIndex+step);else move(step)}}
 viewer.oncancel=e=>{if(viewer.querySelector('.pop:not([hidden])')){e.preventDefault();closePop()}}
 R('exit').onclick=()=>viewer.close()
 viewer.addEventListener('close',()=>{audio.pause();persist();audio.removeAttribute('src');audio.load();closePop()})
@@ -3481,7 +3500,7 @@ draw=()=>{
   const imported=lib.files[id-sourceCount],number=books[id][0]
   q('.info small').textContent='On this device · '+(imported?.format||(imported?.pdf?'PDF':'TXT'))
   if(imported?.visual){q('#download')?.remove();}
-  if(imported?.pdf&&!imported.visual){const pages=document.createElement('button');pages.textContent='View pages';pages.onclick=()=>pageReader(imported).catch(e=>alert(e.message));q('.info .controls').append(pages)}
+  if(imported?.pdf&&!imported.visual){const text=document.createElement('button');text.textContent='Text view';text.onclick=()=>q('#read').onclick({currentTarget:text,textOnly:true});q('.info .controls').append(text)}
   if(imported?.pdf||imported?.format&&imported.format!=='TXT'){
    const original=document.createElement('button');original.textContent='Original '+(imported.format||'PDF')
    original.onclick=async()=>{const file=await collectionFiles.access('pdf:'+number),link=document.createElement('a');link.href=URL.createObjectURL(file);link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}

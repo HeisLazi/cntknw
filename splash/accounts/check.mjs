@@ -11,6 +11,7 @@ const cloud=async(path,body)=>{
  }
  if(path.includes('logout'))return null
  const key=path.split('/').at(-1)
+ if(body&&objects.has(key)&&key.endsWith('.bin'))throw Error('Object already stored')
  if(body)objects.set(key,body)
  else{assert(objects.has(key));return objects.get(key)}
 }
@@ -36,6 +37,22 @@ await b.signIn(user)
 assert.equal(b.store[key],a.store[key])
 assert.equal(await b.media[0][0][1].text(),'Book text')
 assert.deepEqual(b.media[1],a.media[1])
+// A phone import can reach the desktop before the journal is edited.
+const library='cntknw.library.shelves.1',reader='open-lib-v1',id=-12345678
+b.media[0].push([id,new Blob(['First chapter'],{type:'text/plain'})])
+b.media[0].push(['pdf:'+id,new Blob(['Book text'])])
+a.store[reader]=JSON.stringify({fav:[123]})
+await a.sync()
+b.store[library]=JSON.stringify({files:[{id,name:'Mobile sample',format:'PDF',pdf:true}],shelves:[],active:0})
+await b.sync();await a.sync()
+assert.equal(JSON.parse(a.store[library]).files[0].id,id)
+assert.equal(await a.media[0].find(([n])=>n===id)[1].text(),'First chapter')
+assert.equal(await a.media[0].find(([n])=>n==='pdf:'+id)[1].text(),'Book text')
+assert.deepEqual(JSON.parse(b.store[reader]).fav,[123])
+b.store[reader]=JSON.stringify({reading:{[id]:{memo:'phone test 42'}},pos:{[id]:0.25},fav:[]})
+await b.sync();await a.sync()
+assert.equal(JSON.parse(a.store[reader]).reading[id].memo,'phone test 42')
+assert.equal(await a.media[0].find(([n])=>n===id)[1].text(),'First chapter')
 a.store[key]='{"one":"A","second":"B"}'
 b.store[key]='{"one":"C"}'
 await a.sync();await b.sync();await a.sync()

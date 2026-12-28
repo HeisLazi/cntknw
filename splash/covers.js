@@ -309,7 +309,8 @@ function paint(img,id,edit=false){
  if(value&&value!=='original'){
  jacket(img,null);frame.classList.remove('jacketReady')
  resolve(value).then(url=>showLocal(url||original(id),!!url)).catch(()=>showLocal(original(id),false))
- }else showLocal(original(id),false)
+ }else if(n<0&&window.importJacket)window.importJacket(n).then(url=>showLocal(url,false))
+ else showLocal(original(id),false)
 }
 const lazyQueue=new WeakSet()
 const lazyObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{

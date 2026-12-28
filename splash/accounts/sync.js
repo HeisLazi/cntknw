@@ -101,7 +101,12 @@ async function pack(copy,base){
     const tag=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await part.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('')
     if(!old?.[1].chunks.includes(tag)){
      try{await api(root+folder()+tag+'.bin',part)}
-     catch(e){if(!/already exists|duplicate/i.test(e.message))throw e}
+     catch(e){
+      if(!/already exists|duplicate/i.test(e.message)){
+       const existing=await api(root+'authenticated/'+folder()+tag+'.bin').catch(()=>null)
+       if(existing?.size!==part.size)throw e
+      }
+     }
     }
     ref.chunks.push(tag)
    }
@@ -139,13 +144,23 @@ async function upload(data){
  await api(root+folder()+revision+'.gz',blob)
  return revision
 }
-export function merge(base,local,remote){
+export function merge(base,local,remote,field=''){
  if(equal(local,remote)||equal(remote,base))return local
  if(equal(local,base))return remote
+ if(['active','section','space','view','trigger','filters','recentSearches'].includes(field))return local
+ if(['recent','recentReads'].includes(field)&&Array.isArray(local)&&Array.isArray(remote))return [...new Set([...local,...remote])].slice(0,10)
+ if(field==='files'&&[base||[],local,remote].every(a=>Array.isArray(a)&&a.every(f=>typeof f?.id==='number'))){
+  const byId=items=>Object.fromEntries((items||[]).map(item=>[item.id,item]))
+  return Object.values(merge(byId(base),byId(local),byId(remote)))
+ }
+ if(field==='fav'&&[base||[],local,remote].every(Array.isArray)){
+  const old=new Set(base)
+  return [...new Set([...local,...remote])].filter(id=>!old.has(id)||local.includes(id)&&remote.includes(id))
+ }
  if([local,remote].every(x=>x&&typeof x==='object'&&!Array.isArray(x))&&(base===undefined||base&&typeof base==='object'&&!Array.isArray(base))){
   const out=Object.create(null)
   for(const key of new Set([...Object.keys(local),...Object.keys(remote)])){
-   const v=merge(base?.[key],local[key],remote[key])
+   const v=merge(base?.[key],local[key],remote[key],key)
    if(v!==undefined)out[key]=v
   }
   return out
@@ -210,6 +225,7 @@ async function step(force=false){
  const localCopy=dirty?await capture():null
  if(localCopy&&!equal(before,localCopy.values))return
  let data=dirty?await pack(localCopy,base.data):base.data
+ const localMedia=data.media
  let update=false,writeRemote=dirty
  if(rev!==base.revision){
   const remote=await getCopy(rev)
@@ -226,7 +242,7 @@ async function step(force=false){
   update=true
  }
  if(update){
-  const mediaChanged=!equal(data.media,base.data.media)
+  const mediaChanged=!equal(data.media,localMedia)
   const restored=mediaChanged?await unpack(data):null
   if(!equal(before,read()))throw Error('New changes on this device. Retrying shortly.')
   if(!force&&document.hasFocus()&&Date.now()-lastInput<6000)return
