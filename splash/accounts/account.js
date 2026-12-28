@@ -26,7 +26,7 @@ $('reveal').onclick=()=>{
  $('reveal').setAttribute('aria-label',show?'Hide password':'Show password')
 }
 const welcome=location.search.includes('welcome')||sessionStorage.getItem('cnt.welcome')==='yes'
-const home=matchMedia('(max-width:760px)').matches?'/mobile/':'/Navigate.html#library'
+const home=matchMedia('(max-width:760px)').matches?'/mobile/index.html':'/Navigate.html#library'
 function proceed(){
  localStorage.setItem('cnt.welcomed','1')
  sessionStorage.removeItem('cnt.welcome')
