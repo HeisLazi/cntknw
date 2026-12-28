@@ -142,5 +142,9 @@ for(const file of ['Navigate.html','Gallery.html','Reader.html','Study.html']){
 
 copyFileSync(new URL('accounts/account.js',root),new URL('account.js',dir))
 const frescoSrc=readFileSync(new URL('index.html',dir),'utf8').match(/id=nave-video[^>]*src="([^"]+)"/)[1]
-const passageSrc=readFileSync(new URL('Navigate.html',dir),'utf8').match(/clips=(\[[^\]]+\])/)[1]
-writeFileSync(new URL('Account.html',dir),read('accounts/Account.html').replace('__FRESCO__',frescoSrc).replace('__SCENES__',passageSrc))
+writeFileSync(new URL('Account.html',dir),read('accounts/Account.html').replace('__FRESCO__',frescoSrc))
+copyFileSync(new URL('accounts/sync.js',root),new URL('sync.js',dir))
+for(const name of ['Navigate.html','Reader.html','Gallery.html','Study.html','mobile/index.html','index.html']){
+ const path=new URL(name,dir)
+ writeFileSync(path,readFileSync(path,'utf8')+'<script type="module" src="/sync.js"></script>')
+}

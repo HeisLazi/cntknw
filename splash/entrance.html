@@ -279,7 +279,7 @@ body{overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border
 <div class=nave-shadow></div><h1 id=wordmark>cntknw</h1>
 <button id="enter" aria-label="Enter CNTKNW" style="position:absolute;inset:0;width:100%;height:100%;background:transparent;border:none;transform:none;outline-offset:-5px"></button>
 <span class="enterCue" aria-hidden="true">Tap to enter</span>
-<button id=playback class=playback aria-label="Pause scene">Ⅱ</button>
+<button hidden style="display:none" id=playback class=playback aria-label="Pause scene">Ⅱ</button>
 </section></main>
 <div id=veil></div>
 
@@ -330,6 +330,9 @@ function reset(){
  prepare();play()
 }
 async function enter(e){
+ if(!localStorage.getItem('cnt.welcomed')&&!localStorage.getItem('cnt.auth')&&navigator.onLine){
+  location.assign('/Account.html?welcome');return
+ }
  if(busy||inside)return
  begin();prefetch();busy=true;nav.hidden=true;go.disabled=true
 go.style.cursor='progress'

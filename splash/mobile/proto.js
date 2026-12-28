@@ -37,7 +37,45 @@ if(state.space==='study')state.space='library';
 if(['gallery','library'].includes(params.get('space')))state.space=params.get('space');
 if (params.get('trigger')) state.trigger = params.get('trigger') === 'menu' ? 'menu' : 'portal';
 
-const persist = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {} };
+// Desktop indexes rows, mobile uses book identifiers. Share one source of truth.
+const desktopIds=[...DATA.books.map(b=>b.id),...imports.map(b=>b.id)]
+const readStore=()=>JSON.parse(localStorage.getItem('open-lib-v1')||'{"fav":[],"pos":{}}')
+const readLib=()=>JSON.parse(localStorage.getItem(libraryKey)||'{"files":[],"shelves":[],"active":0,"sources":true}')
+const desktop=readStore(),library=readLib()
+const asIds=list=>(list||[]).map(i=>desktopIds[i]).filter(id=>byId.has(id))
+const united=(a,b)=>[...new Set([...a,...b])]
+if(!state.sharedLibrary){
+ state.fav=united(state.fav,asIds(desktop.fav))
+ state.recentReads=united(state.recentReads,asIds(desktop.recent)).slice(0,10)
+ for(const sh of library.shelves){
+  const existing=state.shelves.find(x=>x.name===sh.name)
+  if(existing)existing.ids=united(existing.ids,sh.ids)
+  else state.shelves.push({...sh,id:sh.id||'shared'+state.shelves.length})
+ }
+ state.sharedLibrary=true
+}else{
+ state.fav=asIds(desktop.fav)
+ state.recentReads=asIds(desktop.recent)
+ state.shelves=library.shelves.map((sh,i)=>({...sh,id:sh.id||'shared'+i}))
+}
+for(const [id,pos] of Object.entries(desktop.pos||{}))state.progress[id]=Math.round(pos*100)
+let lastLists=''
+function persist(){
+ try{
+  const lists=JSON.stringify([state.fav,state.recentReads,state.shelves])
+  if(lists!==lastLists){
+   const current=readStore(),lib=readLib()
+   const indexes=ids=>ids.map(id=>desktopIds.indexOf(id)).filter(i=>i>=0)
+   current.fav=indexes(state.fav);current.recent=indexes(state.recentReads)
+   lib.shelves=state.shelves
+   localStorage.setItem('open-lib-v1',JSON.stringify(current))
+   localStorage.setItem(libraryKey,JSON.stringify(lib))
+   lastLists=lists
+  }
+  localStorage.setItem(LS_KEY,JSON.stringify(state))
+ }catch{}
+}
+persist()
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 

@@ -48,7 +48,7 @@ console.log('Offline migration simulation and public build exclusions passed')
 const coversSrc=get('dist/covers.js'),coversCss=get('dist/covers.css'),swSrc=get('dist/sw.js')
 assert(!coversSrc.includes('gutenberg.org/cache/epub'),'Gutenberg cover fallback URL must be removed')
 assert(coversCss.includes('.editionJacket')&&coversCss.includes('.ePrint'))
-assert(swSrc.includes("shell='cnt-shell-type-21'")&&swSrc.includes("pack='cnt-reading-3'"))
+assert(swSrc.includes("shell='cnt-shell-type-22'")&&swSrc.includes("pack='cnt-reading-3'"))
 assert(html.includes('data-genre='))
 function makeEl(tag,ns='http://www.w3.org/1999/xhtml'){
  const classes=new Set(),attrs=new Map(),styles=new Map(),children=[]
@@ -210,6 +210,4 @@ for(const page of ['Navigate','Gallery','Reader','Study']) assert(get('dist/'+pa
 assert(get('dist/Reader.html').includes('inkOptions'))
 const accountPage=get('dist/Account.html')
 assert(accountPage.includes('id="painting"') && !accountPage.includes('__FRESCO__'))
-const scenes=JSON.parse(accountPage.match(/data-scenes='([^']+)'/)[1])
-assert.equal(scenes.length,3)
-for(const file of scenes)assert(get('dist/Navigate.html').includes(file))
+assert(accountPage.includes('id="guest"')&&!accountPage.includes('id="motion"'))

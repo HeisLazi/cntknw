@@ -1,27 +1,51 @@
-globalThis.FileReader=class{async readAsDataURL(blob){this.result='data:'+blob.type+';base64,'+Buffer.from(await blob.arrayBuffer()).toString('base64');this.onload()}}
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-const source=fs.readFileSync(new URL('account.js',import.meta.url),'utf8')
-const storage=new Map,media=[[],[]]
-const localStorage={setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k)}
-let saved
-const code=source.slice(source.indexOf('const keys='),source.indexOf('let session='))+source.slice(source.indexOf('async function snapshot'),source.indexOf('async function list'))
-const {upload,snapshot,openCopy}=Function('localStorage','files','request','session','location','matchMedia',code+';return {upload,snapshot,openCopy}')(
- localStorage,([name],rows)=>{const i=name==='cntknw.imports'?0:1;if(rows)media[i]=rows;return structuredClone(media[i])},
- (_,blob)=>blob?saved=blob:saved,{user:{id:'sample'}},{replace(){}},()=>({matches:false}))
-storage.set('open-lib-v1','{"pos":{"1":0.3}}')
-storage.set('cnt-study-projects-v1','{"notes":["example"]}')
-storage.set('cntknw.editor.art','private')
-media[0]=[[14,new Blob(['text'],{type:'text/plain'})]]
-media[1]=[['drawing','data:image/png;base64,YQ==']]
-const copy=await snapshot()
-assert(!JSON.stringify(copy).includes('private'))
-await upload(copy)
-storage.clear();media[0]=[];media[1]=[]
-storage.set('cntknw.words.1','["other device"]')
-await openCopy('a.gz')
-assert.deepEqual(await snapshot(),copy)
-assert.equal(await media[0][0][1].text(),'text')
-await openCopy('b.gz')
-assert.equal(storage.get('cntknw.words.1'),'["other device"]')
-console.log('Simulated two-device transfer and recovery passed')
+const source=fs.readFileSync(new URL('sync.js',import.meta.url),'utf8')
+const objects=new Map()
+let head=null
+const cloud=async(path,body)=>{
+ if(path.startsWith('/rest/v1/workspace_heads'))return head?[{revision:head}]:[]
+ if(path.includes('advance_workspace')){
+  if(head!==body.expected)return false
+  head=body.next_id;return true
+ }
+ if(path.includes('logout'))return null
+ const key=path.split('/').at(-1)
+ if(body)objects.set(key,body)
+ else{assert(objects.has(key));return objects.get(key)}
+}
+const user={user:{id:'sample',email:'test@example.invalid'}}
+function device(){
+ const store=Object.create(null),media=[[],[]],cache=new Map()
+ Object.defineProperties(store,{
+  getItem:{value:k=>store[k]??null},setItem:{value:(k,v)=>store[k]=String(v)},removeItem:{value:k=>delete store[k]}
+ })
+ const runtime=source.replaceAll('export ','').replace(/function files\([\s\S]*?const authKey/,'const authKey').replace(/async function api\([\s\S]*?keys.push/,'keys.push')
+ const app=Function('localStorage','navigator','api','cache','files','confirm','document','location',runtime+'\nreturn {signIn,signOut,sync,restore,merge}')(
+  store,{locks:{request:(_,fn)=>fn()}},cloud,(key,value)=>value===undefined?cache.get(key):cache.set(key,structuredClone(value)),
+  ([d],rows)=>{let i=d==='cntknw.imports'?0:1;if(rows)media[i]=rows;return structuredClone(media[i])},()=>true,{getElementById:()=>null},{reload(){}})
+ return {store,media,...app}
+}
+const a=device(),b=device(),key='cnt-study-projects-v1'
+a.store[key]='{"one":"A"}'
+a.media[0].push([12,new Blob(['Book text'])])
+a.media[1].push(['art','data:image/jpeg;base64,aQ=='])
+await a.signIn(user)
+b.store[key]='{"guest":true}'
+await b.signIn(user)
+assert.equal(b.store[key],a.store[key])
+assert.equal(await b.media[0][0][1].text(),'Book text')
+assert.deepEqual(b.media[1],a.media[1])
+a.store[key]='{"one":"A","second":"B"}'
+b.store[key]='{"one":"C"}'
+await a.sync();await b.sync();await a.sync()
+assert.deepEqual(JSON.parse(a.store[key]),{one:'C',second:'B'})
+assert.equal(a.store[key],b.store[key])
+a.store[key]='{"one":"A"}';b.store[key]='{"one":"B"}'
+await a.sync()
+await assert.rejects(b.sync(),/Both devices/)
+await b.restore(head)
+await b.signOut()
+assert.equal(b.store[key],'{"guest":true}')
+assert.equal(b.store['cnt.auth'],undefined)
+console.log('Cross-device sync, media, conflicts, restore and guest isolation passed')

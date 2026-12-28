@@ -1,0 +1,296 @@
+const url='https://rtzlgzxfidbqcrswwesn.supabase.co',apikey='sb_publishable_nxGte1l6Rb00fa2ie7ZcTg_SaUEp3SO'
+const keys=['open-lib-v1','cnt-study-projects-v1','cntknw.library.shelves.1','cntknw.art.files.1','cntknw.exhibition.v1','cntknw.covers.personal','cntknw.words.1','cntknw.proto.p1.v1']
+const databases=[['cntknw.imports','files'],['cntknw-board-art','images']]
+function files([name,table],rows){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(name,1)
+  req.onupgradeneeded=()=>req.result.createObjectStore(table)
+  req.onerror=()=>reject(req.error)
+  req.onsuccess=()=>{
+   const db=req.result,tx=db.transaction(table,rows?'readwrite':'readonly'),store=tx.objectStore(table)
+   const ids=store.getAllKeys(),values=store.getAll()
+   tx.onabort=()=>reject(tx.error)
+   tx.oncomplete=()=>resolve(ids.result.map((id,i)=>[id,values.result[i]]))
+   try{if(rows){store.clear();for(const [id,v] of rows)store.put(v,id)}}catch(e){tx.abort();reject(e)}
+   db.close()
+  }
+ })
+}
+
+const authKey='cnt.auth',owner='cnt.owner',root='/storage/v1/object/',bucket='workspaces/'
+export const session=()=>JSON.parse(localStorage.getItem(authKey)||'null')
+const lock=(name,fn)=>navigator.locks.request('cnt.'+name,fn)
+const json=x=>JSON.stringify(x)
+const equal=(x,y)=>json(x)===json(y)
+function remember(s){
+ localStorage.setItem(authKey,json({access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+s.expires_in,user:{id:s.user.id,email:s.user.email}}))
+}
+export async function request(path,body,token){
+ const binary=body instanceof Blob
+ const r=await fetch(url+path,{method:body?'POST':'GET',headers:{apikey,...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':binary?'application/octet-stream':'application/json'}:{})},body:binary?body:json(body)})
+ if(!r.ok){
+  const e=await r.json().catch(()=>({}))
+  throw Error(e.msg||e.message||e.error_description||'Could not connect. Try again.')
+ }
+ if(r.status===204)return null
+ return r.headers.get('content-type')?.includes('json')?r.json():r.blob()
+}
+async function api(path,body){
+ const s=session()
+ if(!s)throw Error('Sign in again.')
+ if(s.expires_at*1000<Date.now()+90000){
+  const updated=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh_token})
+  if(updated.user.id!==s.user.id)throw Error('Account changed.')
+  remember(updated)
+ }
+ return request(path,body,session().access_token)
+}
+function cache(key,value){
+ return new Promise((resolve,reject)=>{
+  const r=indexedDB.open('cnt.sync',1)
+  r.onupgradeneeded=()=>r.result.createObjectStore('copies')
+  r.onerror=()=>reject(r.error)
+  r.onsuccess=()=>{
+   const db=r.result,t=db.transaction('copies','readwrite'),b=t.objectStore('copies')
+   const op=value===undefined?b.get(key):value===null?b.delete(key):b.put(value,key)
+   t.oncomplete=()=>resolve(op.result)
+   t.onabort=()=>reject(t.error)
+   db.close()
+  }
+ })
+}
+keys.push('cntknw.workspace.theme','cntknw.study.readSize','cntknw.study.readFace','cntknw.gallery.blur')
+const tracked=k=>keys.includes(k)||k.startsWith('cntknw.page.')
+function read(){
+ const result={}
+ for(const k of Object.keys(localStorage).filter(tracked).sort()){
+  const raw=localStorage.getItem(k)
+  if(keys.indexOf(k)>=0&&keys.indexOf(k)<8)result[k]=JSON.parse(raw)
+  else result[k]=raw
+ }
+ return result
+}
+function write(values){
+ for(const k of Object.keys(localStorage).filter(tracked))if(!(k in values))localStorage.removeItem(k)
+ for(const [k,v] of Object.entries(values)){
+  if(!tracked(k))throw Error('Unknown record.')
+  localStorage.setItem(k,keys.indexOf(k)>=0&&keys.indexOf(k)<8?json(v):v)
+ }
+}
+async function capture(){
+ return {values:read(),media:await Promise.all(databases.map(d=>files(d)))}
+}
+async function replace(next){
+ const before=await capture()
+ const apply=async copy=>{
+  for(const [i,d] of databases.entries())await files(d,copy.media[i])
+  write(copy.values)
+ }
+ try{await apply(next)}catch(e){await apply(before);throw e}
+}
+const folder=()=>bucket+session().user.id+'/'
+async function pack(copy,base){
+ const manifest={values:copy.values,media:[[],[]]}
+ for(const [i,rows] of copy.media.entries()){
+  for(const [id,value] of rows){
+   const old=base?.media[i].find(x=>x[0]===id)
+   const text=typeof value==='string',blob=text?new Blob([value]):value
+   const ref={size:blob.size,type:blob.type,name:value.name,modified:value.lastModified,text,chunks:[]}
+   for(let at=0;at<blob.size;at+=8388608){
+    const part=blob.slice(at,at+8388608)
+    const tag=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await part.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('')
+    if(!old?.[1].chunks.includes(tag)){
+     try{await api(root+folder()+tag+'.bin',part)}
+     catch(e){if(!/already exists|duplicate/i.test(e.message))throw e}
+    }
+    ref.chunks.push(tag)
+   }
+   manifest.media[i].push([id,ref])
+  }
+ }
+ return manifest
+}
+async function unpack(manifest){
+ const copy={values:manifest.values,media:[[],[]]}
+ for(const [i,rows] of manifest.media.entries()){
+  for(const [id,ref] of rows){
+   const parts=[]
+   for(const tag of ref.chunks){
+    if(!/^[a-f0-9]{64}$/.test(tag))throw Error('Invalid file reference.')
+    parts.push(await api(root+'authenticated/'+folder()+tag+'.bin'))
+   }
+   const file=ref.name?new File(parts,ref.name,{type:ref.type,lastModified:ref.modified}):new Blob(parts,{type:ref.type})
+   if(file.size!==ref.size)throw Error('Incomplete file. Try again.')
+   copy.media[i].push([id,ref.text?await file.text():file])
+  }
+ }
+ return copy
+}
+async function getCopy(id){
+ if(!/^[a-f0-9-]{36}$/.test(id))throw Error('Invalid copy.')
+ const blob=await api(root+'authenticated/'+folder()+id+'.gz')
+ const data=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).json()
+ if(data.version!==2)throw Error('This copy uses an earlier format.')
+ return data
+}
+async function upload(data){
+ const revision=crypto.randomUUID()
+ const blob=await new Response(new Blob([json({...data,version:2})]).stream().pipeThrough(new CompressionStream('gzip'))).blob()
+ await api(root+folder()+revision+'.gz',blob)
+ return revision
+}
+export function merge(base,local,remote){
+ if(equal(local,remote)||equal(remote,base))return local
+ if(equal(local,base))return remote
+ if([local,remote].every(x=>x&&typeof x==='object'&&!Array.isArray(x))&&(base===undefined||base&&typeof base==='object'&&!Array.isArray(base))){
+  const out=Object.create(null)
+  for(const key of new Set([...Object.keys(local),...Object.keys(remote)])){
+   const v=merge(base?.[key],local[key],remote[key])
+   if(v!==undefined)out[key]=v
+  }
+  return out
+ }
+ throw Error('Both devices changed the same item. Open Account to choose a copy.')
+}
+async function head(){return (await api('/rest/v1/workspace_heads?select=revision'))[0]?.revision||null}
+const baseKey=()=>session().user.id
+async function commit(data,expected){
+ const revision=await upload(data)
+ if(!await api('/rest/v1/rpc/advance_workspace',{expected,next_id:revision}))throw Error('Another device just saved. Retrying shortly.')
+ await cache(baseKey(),{revision,data})
+}
+export async function signIn(s){
+ return lock('sync',async()=>{
+  const uid=s.user.id
+  if(localStorage.getItem(owner)&&localStorage.getItem(owner)!==uid)throw Error('Sign out before changing accounts.')
+  const guest=await capture()
+  if(!localStorage.getItem(owner))await cache('guest',guest)
+  remember(s)
+  try{
+   const rev=await head()
+   const pending=await cache('pending:'+uid)
+   if(pending){
+    await replace(pending)
+    await cache('pending:'+uid,null)
+   }else if(rev){
+    const remote=await getCopy(rev)
+    const restored=await unpack(remote)
+    await cache(uid,{revision:rev,data:remote})
+    await replace(restored)
+   }else{
+    const carry=!Object.keys(guest.values).length||confirm('Include the books, artwork and notes already on this device in your new account?')
+    const copy=carry?guest:{values:{},media:[[],[]]}
+    await commit(await pack(copy),null)
+    if(!carry)await replace(copy)
+   }
+   localStorage.setItem(owner,uid)
+   localStorage.setItem('cnt.welcomed','1')
+  }catch(e){localStorage.removeItem(authKey);throw e}
+ })
+}
+let lastCheck=0,dirtyAt=0,lastSeen='',problem=false
+const report=message=>{
+ const el=document.getElementById('syncState')
+ if(el)el.textContent=message
+ localStorage.setItem('cnt.sync.status',message)
+}
+async function step(force=false){
+ if(!session()||session().user.id!==localStorage.getItem(owner))return
+ const before=read(),stamp=json(before)
+ if(lastSeen!==stamp){lastSeen=stamp;dirtyAt=Date.now()}
+ if(!force&&Date.now()-dirtyAt<1700)return
+ if(!force&&lastSynced===stamp&&Date.now()-lastCheck<30000)return
+ const base=await cache(baseKey())
+ if(!base)throw Error('Sync history missing. Reopen Account.')
+ const dirty=!equal(before,base.data.values)
+ if(!force&&!dirty&&Date.now()-lastCheck<30000){lastSynced=stamp;return}
+ const rev=await head()
+ lastCheck=Date.now()
+ if(!rev)throw Error('No cloud copy found.')
+ const localCopy=dirty?await capture():null
+ if(localCopy&&!equal(before,localCopy.values))return
+ let data=dirty?await pack(localCopy,base.data):base.data
+ let update=false,writeRemote=dirty
+ if(rev!==base.revision){
+  const remote=await getCopy(rev)
+  if(dirty){
+   try{
+    const values=merge(base.data.values,before,remote.values)
+    const media=base.data.media.map((rows,i)=>Object.entries(merge(Object.fromEntries(rows),Object.fromEntries(data.media[i]),Object.fromEntries(remote.media[i]))).map(([k,v])=>[i===0&&/^-?\d+$/.test(k)?Number(k):k,v]))
+    data={values,media}
+   }catch(e){
+    await cache('conflict:'+baseKey(),true)
+    throw e
+   }
+  }else data=remote
+  update=true
+ }
+ if(update){
+  const mediaChanged=!equal(data.media,base.data.media)
+  const restored=mediaChanged?await unpack(data):null
+  if(!equal(before,read()))throw Error('New changes on this device. Retrying shortly.')
+  if(!force&&document.hasFocus()&&Date.now()-lastInput<6000)return
+  if(writeRemote)await commit(data,rev)
+  else await cache(baseKey(),{revision:rev,data})
+  if(!equal(before,read())){await cache(baseKey(),base);return}
+  try{
+   if(restored)await replace(restored)
+   else write(data.values)
+  }catch(e){write(before);await cache(baseKey(),base);throw e}
+  if(!document.getElementById('syncState'))location.reload()
+ }else if(dirty)await commit(data,rev)
+ await cache('conflict:'+baseKey(),null)
+ problem=false
+ lastSynced=json(data.values)
+ report('Synced')
+}
+export const sync=(force=true)=>lock('sync',()=>step(force))
+export const versions=()=>lock('sync',async()=>{
+ const items=await api(root+'list/workspaces',{prefix:session().user.id+'/',search:'.gz',limit:20,sortBy:{column:'created_at',order:'desc'}})
+ return items.filter(x=>/^[a-f0-9-]{36}\.gz$/.test(x.name))
+})
+export const restore=id=>lock('sync',async()=>{
+ const revision=await head(),remote=await getCopy(id),copy=await unpack(remote)
+ const old=await capture()
+ await upload(await pack(old))
+ await replace(copy)
+ try{await commit(remote,revision)}catch(e){await replace(old);throw e}
+})
+export const useLocal=()=>lock('sync',async()=>commit(await pack(await capture()),await head()))
+export const signOut=()=>lock('sync',async()=>{
+ try{await step(true)}catch(e){
+  if(!confirm('Sync is unfinished. Keep these changes on this device until you sign in again?'))throw e
+  await cache('pending:'+baseKey(),await capture())
+ }
+ const guest=await cache('guest')
+ if(!guest)throw Error('Guest workspace missing.')
+ await replace(guest)
+ try{await api('/auth/v1/logout?scope=local',{})}catch{}
+ localStorage.removeItem(authKey);localStorage.removeItem(owner)
+ await cache('guest',null)
+})
+let lastInput=0,lastSynced=null
+if(typeof window!=='undefined'&&window!==top){
+ for(const event of ['input','pointerdown','keydown'])window.addEventListener(event,()=>top.postMessage('cnt.activity',location.origin),true)
+}
+if(typeof window!=='undefined'&&window===top){
+ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='cnt.activity')lastInput=Date.now()})
+ window.addEventListener('storage',e=>{if(e.key===owner)location.reload()})
+ if(!document.getElementById('syncState')&&session()){
+  let running=false
+  const tick=(closing=false)=>{if(!navigator.onLine||document.hidden&&!closing||problem||running)return
+   running=true
+   sync(closing).catch(e=>{problem=/Both devices/.test(e.message);report(e.message)
+    if(problem&&!document.getElementById('syncAlert')){
+     const link=document.createElement('a');link.id='syncAlert';link.href='/Account.html';link.textContent='Review sync conflict →'
+     link.style.cssText='position:fixed;z-index:2147483647;bottom:20px;right:20px;background:#291e15;color:#f5e6cb;padding:14px'
+     document.body.append(link)
+    }
+   }).finally(()=>{running=false})
+  }
+  for(const event of ['pointerdown','keydown','input'])window.addEventListener(event,()=>lastInput=Date.now(),true)
+  window.addEventListener('online',()=>tick())
+  document.addEventListener('visibilitychange',()=>{lastCheck=0;tick(document.hidden)})
+  setInterval(tick,2500);tick()
+ }
+}
