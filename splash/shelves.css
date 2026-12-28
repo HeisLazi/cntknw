@@ -221,6 +221,31 @@ body .libFly select:focus-visible{outline:2px solid #985f32}
 @media(min-width:761px) and (max-width:980px){
  body.browse>header,body.browse header #tools{gap:10px}
  body.browse>header .logo{margin:0}
- body.browse>header:has(#tools input:is(:focus,:not(:placeholder-shown))) .logo{display:none}
+
 }
 @media(min-width:761px){html:has(#folio.artMode[open]),body:has(#folio.artMode[open]){overflow:hidden}}
+@media(min-width:761px){
+ body>header:has(#tools){display:flex;align-items:center;justify-content:flex-end;position:relative;margin-inline:3vw;gap:17px;padding:0;height:70px;min-height:70px;flex-wrap:nowrap}
+ body>header:has(#tools) .logo{margin-right:auto;display:block}
+ body>header:has(#tools) nav:has(#dictionaryNav){position:absolute;left:50%;transform:translateX(-50%);margin:0;gap:24px;display:flex;white-space:nowrap}
+ body>header:has(#tools) nav button{font:italic 18px Georgia}
+ body>header #tools{display:flex;gap:12px;align-items:center}
+ body>header #tools input{padding:0 0 0 30px;box-sizing:border-box;width:34px;height:36px;cursor:pointer;border:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23efe6d4' stroke-width='1.6'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") 6px center/20px no-repeat}
+ body>header #tools input:is(:focus,:not(:placeholder-shown)){width:clamp(145px,15vw,220px);cursor:text;border-bottom:1px solid #fff5}
+ body.browse header #tools:not(:focus-within):has(input:placeholder-shown) #timeline:not(.active){display:none}
+ body.browse .toolbar{justify-content:center;align-items:center;margin:0 0 19px;padding:11px 0;gap:20px;font:16px Georgia;border-bottom:0}
+ body.browse .toolbar #spoken{margin-left:0;border-left:1px solid #ffffff38;padding-left:20px}
+ body.browse .toolbar button{font-size:15px}
+}
+@media(min-width:761px) and (max-width:1240px){
+ body>header:has(#tools input:is(:focus,:not(:placeholder-shown))) nav:has(#dictionaryNav){position:static;transform:none;margin-right:auto;gap:14px}
+ body>header:has(#tools input:is(:focus,:not(:placeholder-shown))) nav button{font-size:16px}
+
+}
+
+@media(min-width:761px) and (max-width:900px){
+ body>header:has(#tools input:is(:focus,:not(:placeholder-shown))){gap:12px}
+ body>header:has(#tools input:is(:focus,:not(:placeholder-shown))) .logo{font-size:28px}
+ body.browse header #tools input:is(:focus,:not(:placeholder-shown)){width:138px}
+ body.browse header #tools #timeline{font-size:15px}
+}

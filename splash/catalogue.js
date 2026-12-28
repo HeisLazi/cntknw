@@ -105,6 +105,36 @@ function node(p,tag,title,cls){
 const boardsTab=node(select.parentNode,'button','Boards','boardsTab')
 select.before(boardsTab)
 const collection=document.querySelector('.gTabs span')
+const desktopMenu=location.pathname.endsWith('/Gallery.html')&&matchMedia('(min-width:761px)')
+let updateMenu=()=>{}
+if(desktopMenu){
+ const row=select.parentElement,head=row.closest('header'),create=$('create')
+ const views=node(head,'div','','galleryViews'),add=node(head,'button','+','galleryAdd')
+ const menu=node(document.body,'div','','galleryActions')
+ menu.id='galleryActions';menu.popover='auto';add.popoverTargetElement=menu
+ add.title='Add art or create a board';add.setAttribute('aria-label',add.title)
+ menu.addEventListener('beforetoggle',e=>{
+  if(e.newState==='open'){
+   const rect=add.getBoundingClientRect()
+   menu.style.top=rect.bottom+7+'px';menu.style.right=innerWidth-rect.right+'px'
+  }
+ })
+ menu.onclick=()=>menu.hidePopover()
+ const collectionTab=node(views,'button','All works','allTab')
+ collectionTab.onclick=()=>{state.active=0;switchView(false)}
+ function arrangeHeader(){
+  const wide=desktopMenu.matches
+  views.hidden=add.hidden=!wide
+  if(wide){views.append(select,boardsTab,browse);menu.append(addArt,create)}
+  else{if(menu.matches(':popover-open'))menu.hidePopover();row.append(boardsTab,select,browse,create,addArt)}
+ }
+ updateMenu=()=>{
+  collectionTab.hidden=!boardView||curatingArt
+  boardsTab.onclick=()=>switchView(desktopMenu.matches?true:!boardView)
+ }
+ desktopMenu.addEventListener('change',arrangeHeader)
+ arrangeHeader()
+}
 let boardView=location.hash==='#boards',dragArt,dragRow
 function switchView(on){
  boardView=on;browsing=false
@@ -119,7 +149,7 @@ function paintBoards(){
  select.hidden=visible;browse.hidden||=visible
  boardsTab.hidden=curatingArt
  boardsTab.setAttribute('aria-pressed',visible)
- document.body.classList.toggle('boardsOpen',visible)
+ document.body.classList.toggle('boardsOpen',visible);updateMenu()
  if(!visible)return
  const positions=new Map([...shelf.children].map(x=>[x.dataset.num,x.lastChild.scrollLeft]))
  shelf.replaceChildren()

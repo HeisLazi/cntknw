@@ -115,3 +115,32 @@ body{margin:0;background:#191714}main{margin:0 3vw 3vw}header,nav{display:flex;a
  #view .stepArt:hover{background:#100e0cb3}
  #view .stepArt:disabled{visibility:hidden}
 }
+@media(min-width:761px){
+ body>header{min-height:70px;gap:17px;position:sticky;justify-content:flex-end;margin-bottom:18px}
+ body>header .gLogo{margin-right:auto}
+ body>header .gRow strong{display:none}
+ .galleryViews{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:24px;white-space:nowrap}
+ .galleryViews :is(select,button){font:italic 18px Georgia;color:#c3b7a3;padding:6px 0;border:0;border-bottom:1px solid transparent;border-radius:0;background:transparent}
+ .galleryViews select{field-sizing:content;max-width:23vw;color:#f6e9cf;border-bottom-color:currentColor}
+ .galleryViews option{color:#f6e9cf;background:#191714;font:16px Georgia}
+ .galleryViews button[aria-pressed=true]{text-decoration:none;color:#f6e9cf;border-bottom-color:currentColor}
+ .galleryViews button:hover{color:#fff}
+ .galleryAdd{font:28px/1 Georgia;width:36px;height:40px;padding:0}
+ .galleryActions{position:fixed;inset:auto;margin:0;padding:6px;width:172px;background:#25221e;color:#f4e8d2;border:1px solid #ffebbf38;border-radius:9px;box-shadow:0 14px 38px #0006}
+ .galleryActions button{display:block;text-align:left;width:100%;padding:11px 8px;font:16px Georgia;border-radius:5px}
+ .galleryActions button:hover{background:#ffffff0e}
+ #boardPage{margin:0 3vw 4vw}
+ .artShelf{margin:24px 0;padding-bottom:23px;border-bottom:1px solid #ffffff20}
+ .artHead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+ .artHead button{padding:3px 0}
+ .artHead .artTitle{font:italic 26px Georgia;overflow-wrap:anywhere;text-align:left}
+ .artHead small,.boardGrip{color:#beaf99}
+ .artHead .viewBoard{margin-left:auto;white-space:nowrap;font:italic 15px Georgia}
+ .artRun{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:#f6e9cf44 transparent}
+ .artItem{flex:none;position:relative}
+ .artItem>button:first-child{padding:0;display:block}
+ .artItem img{width:auto;height:clamp(150px,16vw,265px);max-width:32vw;object-fit:cover}
+ .artRemove{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;background:#181510cc;color:white}
+ .boardGrip{cursor:grab}
+ .artShelf.over,.artShelf.above{border-top:1px solid #e0b48a}
+}
