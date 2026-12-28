@@ -118,7 +118,12 @@ await import('./release.mjs')
 await import('./offline-build.mjs')
 // Bundle Study with the existing offline document so boards also open without a network.
 const studyPage=new URL('Study.html',dir)
-const mobileStyle=read('mobile/study.css')
+const menuStyle=read('dropdowns.css')
+for(const file of ['Gallery.html','Reader.html','Study.html']){
+ const page=new URL(file,dir)
+ writeFileSync(page,readFileSync(page,'utf8')+'<style>'+menuStyle+'</style>')
+}
+const mobileStyle=read('mobile/study.css')+menuStyle
 const galleryCount=JSON.parse(read('Gallery.html').match(/const urls=(\[[^\]]+\])/)[1]).length
 const mobileLogic=read('mobile/study.js').replace('__GALLERY_COUNT__',String(galleryCount))
 const mobileMarkup=read('mobile/study.html')
