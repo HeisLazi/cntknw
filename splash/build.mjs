@@ -140,4 +140,7 @@ for(const file of ['Navigate.html','Gallery.html','Reader.html','Study.html']){
  writeFileSync(page,readFileSync(page,'utf8')+'<style>'+read('workspace.css')+(file==='Reader.html'?'@media(min-width:761px){'+sliderStyles+'}':'')+'</style><script>'+read('workspace.js')+'</script>')
 }
 
-for(const name of ['Account.html','account.js'])copyFileSync(new URL('accounts/'+name,root),new URL(name,dir))
+copyFileSync(new URL('accounts/account.js',root),new URL('account.js',dir))
+const frescoSrc=readFileSync(new URL('index.html',dir),'utf8').match(/id=nave-video[^>]*src="([^"]+)"/)[1]
+const passageSrc=readFileSync(new URL('Navigate.html',dir),'utf8').match(/clips=(\[[^\]]+\])/)[1]
+writeFileSync(new URL('Account.html',dir),read('accounts/Account.html').replace('__FRESCO__',frescoSrc).replace('__SCENES__',passageSrc))

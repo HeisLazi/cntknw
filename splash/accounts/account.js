@@ -102,7 +102,7 @@ async function list(){
 }
 $('login').onsubmit=e=>{
  e.preventDefault()
- const signup=e.submitter?.value==='signup'
+ const signup=registering
  run(async()=>{
   const s=await request('/auth/v1/'+(signup?'signup':'token?grant_type=password'),{email:$('email').value.trim(),password:$('password').value})
   $('password').value=''
@@ -116,3 +116,50 @@ $('refresh').onclick=()=>run(list)
 $('back').onclick=()=>location.replace(matchMedia('(max-width:760px)').matches?'/mobile/':'/Navigate.html#library')
 change(session)
 if(session)run(list)
+
+let registering=false
+$('toggle').onclick=()=>{
+ registering=!registering
+ $('heading').textContent=$('submitAuth').textContent=registering?'Create account':'Sign in'
+ $('toggle').textContent=registering?'Sign in':'Create account'
+ $('password').autocomplete=registering?'new-password':'current-password'
+ $('password').placeholder=registering?'Choose a password':'Enter your password'
+ $('password').value=''
+ if($('password').type==='text')$('reveal').click()
+ $('status').textContent=''
+}
+$('reveal').onclick=()=>{
+ const show=$('password').type==='password'
+ $('password').type=show?'text':'password'
+ $('reveal').setAttribute('aria-pressed',String(show))
+ $('reveal').setAttribute('aria-label',show?'Hide password':'Show password')
+}
+const painting=$('painting'),motion=$('motion'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const art=[painting.getAttribute('src'),...JSON.parse(painting.dataset.scenes)]
+let animate=!reduced.matches
+function playback(){
+ if(animate&&!document.hidden)painting.play().catch(()=>{})
+ else painting.pause()
+}
+function icon(){
+ motion.classList.toggle('paused',painting.paused)
+ motion.setAttribute('aria-label',painting.paused?'Play artwork':'Pause artwork')
+}
+painting.onplay=painting.onpause=icon
+motion.onclick=()=>{animate=painting.paused;playback()}
+document.addEventListener('visibilitychange',playback)
+reduced.onchange=()=>{animate=!reduced.matches;playback()}
+const names=['Fresco','Gallery','Library','Study']
+function selectArt(index){
+ if(painting.getAttribute('src')!==art[index])painting.src=art[index]
+ $('scene').textContent=names[index]
+ Array.from($('scenes').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)))
+ playback()
+}
+names.forEach((name,i)=>{
+ const button=document.createElement('button')
+ button.title=name;button.setAttribute('aria-label',name)
+ button.onclick=()=>selectArt(i)
+ $('scenes').append(button)
+})
+selectArt(0)

@@ -208,3 +208,8 @@ for(const page of ['Gallery','Reader','Study']) assert(get('dist/'+page+'.html')
 
 for(const page of ['Navigate','Gallery','Reader','Study']) assert(get('dist/'+page+'.html').includes('cntknw.workspace.theme'))
 assert(get('dist/Reader.html').includes('inkOptions'))
+const accountPage=get('dist/Account.html')
+assert(accountPage.includes('id="painting"') && !accountPage.includes('__FRESCO__'))
+const scenes=JSON.parse(accountPage.match(/data-scenes='([^']+)'/)[1])
+assert.equal(scenes.length,3)
+for(const file of scenes)assert(get('dist/Navigate.html').includes(file))

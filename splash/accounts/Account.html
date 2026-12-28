@@ -1,16 +1,92 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><title>Account · CNTKNW</title>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Account · CNTKNW</title>
 <style>
-*{box-sizing:border-box}body{background:#191714;color:#eee1c9;font:17px/1.5 Georgia;margin:0}main{max-width:490px;margin:auto;padding:6vh 24px}h1{font:italic 40px Georgia;margin:45px 0 0}p,small{color:#c9bcab}button,input{color:inherit;font:inherit;padding:10px 0;background:none;border:none}input{width:100%;border-bottom:1px solid #756456;margin-bottom:18px}button{cursor:pointer;color:#edbc97}button:hover{text-decoration:underline}button:disabled{opacity:.5}button.primary{background:#eddbc0;color:#261e17;padding:10px 22px;border-radius:4px;margin-right:18px}section,form,article{border-top:1px solid #ffffff24;margin-top:24px;padding-top:18px}article{display:flex;align-items:center;justify-content:space-between;gap:12px}#status{color:#e9af87}#emailLabel{overflow-wrap:anywhere}label{display:block;color:#c9bcab}small{display:block;margin-top:25px}
-</style>
-<main><button id=back>← Back</button><h1>Account</h1>
-<form id=login><p>Save your work here, then open it on your phone or computer.</p>
-<label>Email<input type=email required autocomplete=email id=email></label>
-<label>Password<input type=password required autocomplete=current-password id=password></label>
-<button class=primary>Sign in</button><button value=signup>Create account</button></form>
-<section hidden id=desk><span id=emailLabel></span> · <button id=logout>Sign out</button>
+@font-face{font-family:mark;src:url(/hall.woff2)}
+*{box-sizing:border-box}
+body{margin:0;display:grid;grid-template-columns:minmax(0,1.48fr) minmax(420px,1fr);background:#191714;color:#f4e7cf;font:17px/1.5 Georgia,serif;color-scheme:dark}
+button,input,a{font:inherit;color:inherit}
+button,a{cursor:pointer;border:0;background:none;padding:0;text-decoration:none}
+button:disabled{opacity:.55;cursor:progress}
+:focus-visible{outline:2px solid #edbc97;outline-offset:4px}
+figure{isolation:isolate;position:sticky;top:0;height:100vh;height:100svh;margin:0;overflow:hidden;background:#433329 url('/splash-share.jpg') center/cover;color:#fff4db}
+video,figure:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+figure:after{content:"";z-index:-1;background:linear-gradient(#140b04a8,transparent 48%,transparent 69%,#120b05b5)}
+#back{position:absolute;top:24px;left:28px;font-style:italic;text-shadow:0 1px 4px black;padding:5px}
+#brand{font:clamp(78px,10vw,184px)/1 mark,Georgia;text-align:center;margin:10vh auto 0;text-shadow:0 4px 18px #170c0499}
+figcaption{position:absolute;inset:auto 28px 24px;display:flex;align-items:center;gap:14px}
+#scenes{display:flex;align-items:center;gap:5px}
+#scenes button{width:34px;height:42px;display:grid;align-items:center}
+#scenes button:before{content:"";height:2px;background:currentColor;opacity:.42}
+#scenes button[aria-pressed=true]:before,#scenes button:hover:before{opacity:1}
+#scene{font-style:italic;text-shadow:0 1px 4px black}
+#motion{margin-left:auto;width:42px;height:42px;border-radius:50%;border:1px solid #fff7;display:grid;place-items:center;background:#19171438}
+#motion:before{content:"";width:5px;height:13px;border-inline:2px solid}
+#motion.paused:before{border:7px solid transparent;border-left:11px solid;width:0;height:0;transform:translateX(5px)}
+main{width:min(74%,390px);margin:auto;padding:54px 0}
+h1{font:italic clamp(42px,4.2vw,68px)/1.08 Georgia;letter-spacing:-.045em;margin:0 0 17px}
+p,small{color:#c8bba8}
+p{margin:0 0 34px;max-width:36ch}
+label{display:block;margin-top:22px;font-size:16px}
+.field{display:flex;border-bottom:1px solid #eeddb555;align-items:center}
+.field:focus-within{border-color:#efb68e}
+input{width:100%;min-width:0;padding:10px 0;border:0;background:none;outline:none!important;border-radius:0}
+input::placeholder{color:#988c7d}
+#reveal{padding:6px 2px 6px 14px;display:flex}
+svg{width:21px;height:21px;stroke:#ddcdb7;stroke-width:1.5;fill:none}
+#reveal[aria-pressed=false] path:last-child{display:none}
+.primary{display:flex;justify-content:space-between;align-items:center;background:#efdfc3;color:#251d15;border-radius:4px;width:100%;padding:13px 19px;margin:32px 0 16px}
+.primary:hover{background:#fff0d4}
+.primary:after{content:"→";font-size:22px;line-height:1}
+#toggle,#logout,#refresh,article button{color:#edbc97;font-style:italic}
+#toggle:hover,#logout:hover,#refresh:hover,article button:hover,#back:hover{text-decoration:underline}
+#toggle{display:block;margin:0 auto;padding:5px}
+#status{margin:15px 0 0;color:#f4b38e}
+#status:empty{display:none}
+#emailLabel{overflow-wrap:anywhere}
+#desk p{margin-top:24px}
+article{border-top:1px solid #ffffff24;margin-top:18px;padding-top:15px;display:flex;justify-content:space-between;gap:12px}
+small{display:block;margin-top:24px}
+@media(max-width:760px){
+ body{display:block}
+ figure{height:clamp(196px,34svh,340px);position:relative}
+ #back{top:10px;left:14px;font-size:15px}
+ #brand{margin:0;padding-top:6svh;font-size:clamp(64px,17vw,100px)}
+ figcaption{inset:auto 14px 6px;gap:10px;font-size:15px}
+ #motion{width:36px;height:36px}
+ #scenes button{width:22px}
+ main{width:min(86%,420px);padding:30px 0 max(32px,env(safe-area-inset-bottom))}
+ h1{font-size:39px;margin-bottom:10px}
+ p{font-size:16px;margin-bottom:20px}
+ label{margin-top:14px}
+ .primary{margin:24px 0 10px}
+}
+@media(max-height:500px) and (orientation:landscape){body{display:grid;grid-template-columns:40% 60%}figure{position:sticky;height:100svh}#brand{padding-top:20svh;font-size:12vw}#scene{display:none}}
+</style></head><body>
+<figure>
+<video id="painting" muted playsinline loop preload="metadata" src="__FRESCO__" data-scenes='__SCENES__'></video>
+<button id="back">← Back</button>
+<div id="brand">cntknw</div>
+<figcaption><div id="scenes" role="group" aria-label="Artwork"></div><span id="scene"></span>
+<button id="motion" class="paused" aria-label="Play artwork"></button></figcaption>
+</figure>
+<main>
+<form id="login">
+<h1 id="heading">Sign in</h1>
+<p>Save your work here, then open it on your phone or computer.</p>
+<label for="email">Email</label>
+<div class="field"><input type="email" required autocomplete="email" id="email" placeholder="you@example.com"></div>
+<label for="password">Password</label>
+<div class="field"><input type="password" required autocomplete="current-password" id="password" placeholder="Enter your password">
+<button type="button" id="reveal" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg></button></div>
+<button class="primary" id="submitAuth">Sign in</button>
+<button type="button" id="toggle">Create account</button>
+</form>
+<section hidden id=desk><h1>Account</h1><span id=emailLabel></span> · <button id=logout>Sign out</button>
 <p>Save a copy of your notes, boards, reading progress and imported files. Earlier copies stay available.</p>
 <button class=primary id=save>Save to account</button><button id=refresh>Refresh</button>
 <div id=versions></div>
-<small>Opening a copy replaces work on this device. We save your current work first. Signing out leaves local work on this device.</small></section>
-<p role=status id=status></p><small>Use a personal device. Close other CNTKNW tabs before opening a copy.</small></main>
-<script type=module src="/account.js"></script></html>
+<small>Opening a copy replaces work on this device. We save your current work first. Signing out leaves local work on this device.</small>
+<small>Use a personal device. Close other CNTKNW tabs before opening a copy.</small></section><p role=status id=status></p></main>
+<script type=module src="/account.js"></script></body></html>
