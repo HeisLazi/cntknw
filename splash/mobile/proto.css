@@ -1009,6 +1009,12 @@ body[data-trigger=menu] #navRow .libNav {gap:clamp(18px,6vw,30px)}
 #subBar .viewTabs button.on{color:var(--ink)}
 #subBar .viewTabs button+button:before{content:"/";color:var(--dim);margin:0 16px;opacity:.6}
 #subBar #filterOpen{position:absolute;right:calc(var(--gutter) - 12px);margin:0;width:44px;height:44px}
+#subBar #quickImport{position:absolute;left:var(--gutter);min-height:44px;min-width:44px;padding:0;text-align:left;color:var(--accent);font:italic 16px var(--serif)}
+#subBar #quickImport:disabled{opacity:.65}
+@media(max-width:370px){
+ #subBar .viewTabs button+button:before{margin:0 8px}
+ #subBar .viewTabs button,#subBar #quickImport{font-size:15px}
+}
 #collectionsPane{padding-top:0}
 #deskPane{padding:0}
 .readingHero{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:26px var(--gutter);border-bottom:1px solid var(--line)}

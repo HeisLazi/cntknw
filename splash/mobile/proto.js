@@ -569,11 +569,19 @@ $('newShelfBtn').onclick = () => {
     toast(`Created “${name.trim()}”`);
   }
 };
-$('addBookBtn').onclick = () => pickBooks($('addBookBtn'),items=>{
- const lib=JSON.parse(localStorage.getItem(libraryKey)||'{"files":[],"shelves":[],"active":2,"sources":true}')
+function addBooks(){
+ const button=$('addBookBtn')
+ pickBooks(button,items=>{
+ const lib=readLib()
  lib.files.push(...items);localStorage.setItem(libraryKey,JSON.stringify(lib))
  state.view='all';state.section='archive';state.filters={fav:false,audio:false,genre:'',tag:'',date:'',sort:''};persist();location.reload()
-})
+ })
+}
+$('quickImport').onclick=$('addBookBtn').onclick=addBooks
+new MutationObserver(()=>{
+ $('quickImport').disabled=$('addBookBtn').disabled
+ $('quickImport').textContent=$('addBookBtn').disabled?'Adding…':'+ Add'
+}).observe($('addBookBtn'),{attributes:true,attributeFilter:['disabled']})
 $('applyFilters').onclick = () => closeSheets();
 function openHelp() {
   $('infoSheetBody').innerHTML = `<div class="sheetTitle">Library</div><p style="color:#c9bba3;font-size:15px;line-height:1.55">Open the menu at the top right to switch between Gallery, Library and Study. Search for books by title, author, topic, year or place. To add your own books or change covers, open the full Library from Filters.</p><div class="sheetFoot"><button type="button" class="primaryBtn" id="helpDone">Close</button></div>`;

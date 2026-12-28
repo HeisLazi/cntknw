@@ -499,6 +499,7 @@ for(const [n,title,name,genre,year,locations] of records){
  images.push('data:image/svg+xml;base64,'+btoa(svg+'</g></svg>'))
 }
 const bookKey='cntknw.library.shelves.1',lib=JSON.parse(localStorage.getItem(bookKey)||'null')||{files:[],shelves:[],active:0}
+if(lib.active===2&&!lib.files.some(f=>!f.removed))lib.active=0
 const sourceCount=books.length
 const laziBooks=new Set(JSON.parse(localStorage.getItem('cntknw.editor.books')||'[]'))
 if(!lib.sources){if(lib.active===1)lib.active=-1;lib.sources=true;localStorage.setItem(bookKey,JSON.stringify(lib))}
@@ -3464,7 +3465,7 @@ grid.parentElement.addEventListener('click',e=>{
 const unshelved=draw
 draw=()=>{
  unshelved();updateShelves();bookJackets.bind(grid)
- if(id==null&&!desk&&lib.active>0){const msg=document.createElement('p');msg.textContent=lib.active===1&&!laziBooks.size?'No books selected yet.':lib.active===2?'Add a PDF or TXT book to start your collection.':'No matching books. Open All books and use Manage shelves on a book to save it here.';grid.replaceChildren(msg)}
+ if(id==null&&!desk&&lib.active>0){const msg=document.createElement('p');msg.textContent=lib.active===1&&!laziBooks.size?'No books selected yet.':lib.active===2?'Add a TXT, PDF, EPUB, CBZ or ZIP file to start your collection.':'No matching books. Open All books and use Manage shelves on a book to save it here.';grid.replaceChildren(msg)}
  if(id==null||!q('.info .controls'))return
  const btn=document.createElement('button')
  const coverAction=document.createElement('button');coverAction.textContent='Change cover';coverAction.onclick=()=>bookJackets.choose(books[id][0],books[id][1],false,null,books[id][2],books[id][3])
