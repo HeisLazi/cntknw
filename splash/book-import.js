@@ -49,3 +49,56 @@ window.prepareBook=async function(file,progress){
  return new Blob([paras.join('\n\n')],{type:'text/plain'})
  }finally{await job.destroy()}
 }
+
+// Reuse one local document and recognition worker while reading successive scans.
+;(()=>{
+ let active,job,worker,notify,timer,queue=Promise.resolve()
+ async function documentFor(id){
+  if(active!==id||!job){
+   job?.destroy()
+   const pdf=await import('./pdf/pdf.js')
+   pdf.GlobalWorkerOptions.workerSrc='/pdf/worker.js'
+   const file=await collectionFiles.access('pdf:'+id)
+   active=id
+   job=pdf.getDocument({data:await file.arrayBuffer(),isEvalSupported:false})
+  }
+  return job.promise
+ }
+ function enqueue(action){
+  const result=queue.then(async()=>{
+   clearTimeout(timer)
+   try{return await action()}
+   finally{timer=setTimeout(()=>{worker?.terminate();worker=null;job?.destroy();job=null},60000)}
+  })
+  queue=result.catch(()=>{})
+  return result
+ }
+ window.pdfLength=id=>enqueue(async()=> (await documentFor(id)).numPages)
+ window.readPDFText=(id,k,progress)=>enqueue(async()=>{
+  notify=progress;progress('Preparing page '+k+'…')
+  const page=await (await documentFor(id)).getPage(k)
+  const canvas=document.createElement('canvas')
+  try{
+   const {items}=await page.getTextContent()
+   const text=items.map(t=>t.str||'').join(' ').replace(/\s+/g,' ').trim()
+   if(text.length>90)return text
+   const base=page.getViewport({scale:1})
+   const viewport=page.getViewport({scale:Math.min(2000/base.height,1650/base.width)})
+   canvas.width=viewport.width;canvas.height=viewport.height
+   await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise
+   if(!worker){
+    progress('Loading English reader…')
+    const {default:T}=await import('./pdf/ocr/tesseract.esm.min.js')
+    const root=location.origin+'/pdf/ocr/'
+    worker=await new Promise((resolve,reject)=>{
+     const timeout=setTimeout(()=>reject(Error('Recognition timed out')),45000)
+     T.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')notify?.('Reading page · '+Math.round(100*m.progress)+'%')},workerBlobURL:false,workerPath:root+'local.js',corePath:root+'tesseract-core-lstm.wasm.js',langPath:root.slice(0,-1),errorHandler:reject})
+      .then(resolve,reject).finally(()=>clearTimeout(timeout))
+    })
+   }
+   progress('Reading page '+k+'…')
+   const result=await worker.recognize(canvas)
+   return result.data.text.trim().replace(/([a-z])-\n([a-z])/g,'$1$2').replace(/([^\n])\n(?=[^\n])/g,'$1 ')||text
+  }finally{page.cleanup();canvas.width=canvas.height=0}
+ })
+})()

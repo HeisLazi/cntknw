@@ -180,7 +180,7 @@ function renderEdition(img,id){
  f.style.setProperty('--paper',spec.paper)
  f.style.setProperty('--ink',spec.ink)
  const titleText=f.querySelector('span')?.textContent||''
- const authorText=f.dataset.author||f.querySelector('i')?.textContent||''
+ const authorText=f.dataset.author??f.querySelector('i')?.textContent??''
  let titleSize=14,authorSize=6.6,shiftY=0
  if(!spec.pinned){
   const maxW=83
@@ -227,7 +227,7 @@ async function resolve(value){
  if(!memo.has(value.file))memo.set(value.file,collectionFiles.access(value.file).then(blob=>blob?URL.createObjectURL(blob):''))
  return memo.get(value.file)
  }
- return /^(assets|public-art)\/[\w.-]+$/.test(value.src)?value.src:''
+ return /^(assets|public-art)\/[\w.-]+$/.test(value.src)?(typeof location!=='undefined'&&location.pathname.startsWith('/mobile/')?'/':'')+value.src:''
 }
 
 function jacket(img,value){
@@ -241,7 +241,7 @@ function jacket(img,value){
  const print=document.createElement('div'),heading=document.createElement('div'),author=document.createElement('div')
  print.className='jPrint';print.setAttribute('aria-hidden','true')
  heading.textContent=f.querySelector('span')?.textContent||''
- author.textContent=f.dataset.author||f.querySelector('i')?.textContent||''
+ author.textContent=f.dataset.author??f.querySelector('i')?.textContent??''
  print.append(heading,author);f.append(print)
  const fit=(el,max,limit)=>{
  const c=measureCtx()
@@ -444,7 +444,7 @@ async function choose(id,title,edit,done,by,genre){
  const list=(load(editor)[id]??publishedJackets[id])
  q('.jDefault').hidden=edit||!list||!load('cntknw.editor.books',[]).includes(+id)
  const uploads=load('cntknw.art.files.1',[]).map(f=>({file:f.key,name:f.name}))
- const gallery=artData??=await fetch('cover-art.json').then(r=>r.json()).catch(()=>[])
+ const gallery=artData??=await fetch('/cover-art.json').then(r=>r.json()).catch(()=>[])
  const permitted=load('cntknw.editor.art',null)
  const works=gallery.filter(([i])=>edit||i>=100000||!permitted||permitted.includes(i)).map(([i,src,name])=>({src,name:i<100000?'Artwork '+(i+1):name,public:i>=100000}))
  function preview(v,src){

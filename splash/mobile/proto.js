@@ -99,7 +99,7 @@ function toast(msg) {
 
 function makeCover(b, eager = false) {
   const div = document.createElement('div');
-  div.className = 'cover';
+  div.className = 'cover';if(b.local)div.dataset.author=''
   if (b.genre) div.dataset.genre = b.genre;
   const img = document.createElement('img');
   img.alt = '';
@@ -477,6 +477,7 @@ function openBookSheet(b) {
     <div class="secondaryLinks">
       <button type="button" id="bsFav">${isFav ? 'Saved' : 'Save'}<span>${isFav ? 'Remove' : 'Add'}</span></button>
       <button type="button" id="bsListen">${hasAudio ? 'Listen' : 'Read aloud'}<span>${hasAudio ? 'LibriVox' : 'Device'}</span></button>
+      <button type="button" id="bsCover">Change cover</button>
       <button type="button" id="bsShelves">Manage shelves<span>⋯</span></button>
       <button type="button" id="bsDownload">Download from Project Gutenberg<span>→</span></button>
       <button type="button" id="bsClose">Close<span>×</span></button>
@@ -492,6 +493,9 @@ function openBookSheet(b) {
     toast(isFav ? 'Removed from Favourites' : 'Saved to Favourites');
   };
   $('bsListen').onclick = () => markRead(b,true);
+  $('bsCover').onclick = () => bookJackets.choose(b.id,b.title,false,()=>{
+    renderArchive(); if(state.section==='desk')renderDesk();openBookSheet(b)
+  },b.local?'':b.author,b.genre);
   $('bsShelves').onclick = () => openShelfSheet(b);
   $('bsDownload').onclick = () => location.assign('https://www.gutenberg.org/ebooks/'+b.id);
   if(b.imported){
@@ -501,7 +505,7 @@ function openBookSheet(b) {
     $('bsListen').remove()
    }
    const down=$('bsDownload')
-   if(b.imported.pdf&&!b.imported.visual){down.textContent='Text view';down.onclick=()=>markRead(b,false,true)}
+   if(b.imported.pdf){down.textContent='Text view';down.onclick=()=>markRead(b,false,true)}
    else down.remove()
   }
   $('bsClose').onclick = () => closeSheets();

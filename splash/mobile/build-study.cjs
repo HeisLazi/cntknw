@@ -105,7 +105,7 @@ patch('function turn(to){',`let mobileReady=false
      let edge=direction<0?pane.firstElementChild:pane.lastElementChild
      let k=Number(edge.dataset.chapter)
      const frag=document.createDocumentFragment()
-     while(Math.abs(k+direction-chapter)<=5&&parts[k+direction]){
+     while(!(state.pdfCount&&k+direction===0)&&Math.abs(k+direction-chapter)<=5&&parts[k+direction]){
        k+=direction
        const neighbour=document.createElement('article')
        neighbour.dataset.chapter=k
@@ -128,6 +128,7 @@ patch('function turn(to){',`let mobileReady=false
    article.replaceChildren(...Array.from(target.childNodes))
    target.replaceWith(article)
    article.dataset.chapter=chapter=k
+   if(state.pdfCount&&k){localStorage.setItem('cntknw.page.'+n,k-1);if(!state.pdfText?.[k])fillChapter(article,k)}
    pinnedLine=null
    R('partLabel').textContent=parts[k][0]
    extend()
@@ -220,8 +221,8 @@ const startChapter=s.indexOf('let [label,start]=parts[k]')
 const endChapter=s.indexOf("R('partLabel').textContent=label",startChapter)
 if(startChapter<0||endChapter<0)throw Error('chapter renderer missing')
 const render=s.slice(startChapter,endChapter)
-s=s.slice(0,startChapter)+"fillChapter(article,k);viewer.refreshChapters?.();const label=parts[k][0];"+s.slice(endChapter)
-patch('function chapterView(k,to=0,sound=false){','function fillChapter(article,k){'+render+'}\nfunction chapterView(k,to=0,sound=false){')
+s=s.slice(0,startChapter)+"fillChapter(article,k,to,sound);viewer.refreshChapters?.();const label=parts[k][0];"+s.slice(endChapter)
+patch('function chapterView(k,to=0,sound=false){','function fillChapter(article,k,to=0,sound=false){'+render+'}\nfunction chapterView(k,to=0,sound=false){')
 patch('article.style.fontFamily=name',"article.style.fontFamily=name;R('textPane')?.querySelectorAll('article').forEach(el=>el.style.fontFamily=name)")
 // Keep the audio marker aligned while the mobile reading pane moves.
 const voice=fs.readFileSync('../dist/device-reader.js','utf8')

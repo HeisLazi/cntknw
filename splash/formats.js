@@ -235,11 +235,16 @@ window.pageReader=async (book,host)=>{
   dialog.querySelector('i').remove()
   dialog.querySelector('footer').style.cssText='display:flex;justify-content:center;align-items:center;gap:8px;padding:3px'
   range.style.cssText='flex:1;min-width:20px;max-width:340px;accent-color:#bf875c'
-  close.textContent='Text view';close.hidden=book.visual
+  close.textContent='Read as text'
   fit.style.marginLeft='auto'
   host.style.position='relative'
   const cleanup=()=>{dialog.onclose();dialog.remove();folio.removeEventListener('close',cleanup)}
-  dialog.close=cleanup;close.onclick=cleanup
+  dialog.close=cleanup
+  close.onclick=()=>{
+   const k=pos+1
+   cleanup()
+   folio.pdfTextPage(k,doc.count)
+  }
   folio.addEventListener('close',cleanup)
   host.append(dialog)
  }else{document.body.append(dialog);dialog.showModal()}
