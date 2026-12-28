@@ -49,8 +49,8 @@ async function list(){
 async function check(){
  try{await sync()}
  catch(e){
-  $('syncState').textContent=e.message
-  if(!/Both devices/.test(e.message))throw e
+  if(!/Both devices/.test(e.message))return
+  $('syncState').textContent='Two copies have different edits. Choose which to keep.'
   const local=document.createElement('button')
   local.textContent='Use this device’s copy'
   local.onclick=()=>{if(confirm('Make this version current on all devices? The previous version stays in Previous copies.'))run(async()=>{await useLocal();location.reload()})}
@@ -59,7 +59,7 @@ async function check(){
  }
  await list()
 }
-$('refresh').onclick=()=>run(check)
+
 $('logout').onclick=()=>run(async()=>{await signOut();location.replace('/Account.html')})
 const callback=location.origin+'/Account.html'
 $('login').onsubmit=e=>{
@@ -98,7 +98,7 @@ $('emailLabel').textContent=current?.user.email||''
 const code=new URLSearchParams(location.search).get('code')
 const hash=new URLSearchParams(location.hash.slice(1))
 if(code||hash.size)history.replaceState(null,'','/Account.html')
-if(current)run(check)
+if(current)check().catch(()=>{})
 else if(code)run(async()=>{
  const code_verifier=sessionStorage.getItem('cnt.verifier')
  sessionStorage.removeItem('cnt.verifier')

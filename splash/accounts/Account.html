@@ -53,7 +53,7 @@ small{display:block;margin-top:24px}
 @media(max-height:500px) and (orientation:landscape){body{display:grid;grid-template-columns:40% 60%}figure{position:sticky;height:100svh}#brand{padding-top:20svh;font-size:12vw}}
 #guest{display:block;margin:22px auto 0;padding:10px;color:#c8bba8;font-size:16px}
 #guest:hover{text-decoration:underline}
-#syncState{margin:16px 0;color:#d3c5af}
+#syncState:empty{display:none}#syncState{margin:16px 0;color:#d3c5af}
 #alternatives button{width:100%;border:1px solid #ead7b74d;padding:10px;margin-top:10px;border-radius:4px}
 </style></head><body>
 <figure>
@@ -75,7 +75,7 @@ small{display:block;margin-top:24px}
 <button type="button" id="toggle">Create account</button>
 <div id="alternatives"></div><button type="button" id="guest">Continue without an account</button></form>
 <section hidden id=desk><h1>Account</h1><span id=emailLabel></span> · <button id=logout>Sign out</button>
-<p id="syncState" role="status">Checking for changes…</p>
-<button class="primary" id="continue">Continue</button><button id="refresh">Sync now</button>
+<p id="syncState" role="status"></p>
+<button class="primary" id="continue">Continue</button>
 <details><summary>Previous copies</summary><div id="versions"></div></details></section><p role=status id=status></p></main>
 <script type=module src="/account.js"></script></body></html>

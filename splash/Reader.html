@@ -988,6 +988,7 @@ function turn(to){
  R('mark').setAttribute('aria-pressed',!!state.marks[chapter+':'+page])
  persist()
 }
+viewer.addEventListener('close',()=>window.cancelPDFLookahead())
 function pdfSections(count){
  parts=[[books[id][1],0,0,blocks.length],...Array.from({length:count},(_,i)=>['PDF · '+(i+1),blocks.length,blocks.length,blocks.length])]
 }
@@ -1002,16 +1003,26 @@ function chapterView(k,to=0,sound=false){device.halt();
  let frag=document.createDocumentFragment()
  if(n<0&&blocks[start]===label&&start+1<(end??blocks.length))start++
  const scan=k>0&&lib.files[id-sourceCount]?.pdf
- const pageText=scan&&state.pdfText?.[k]
+ const pageText=scan?(state.pdfText?.[k]??window.preparedPDFText(n,k)):null
+ if(scan&&!viewer.originalPDF&&k===chapter&&pageText!=null){
+  state.pdfText??={};state.pdfText[k]=pageText
+  const current=state,book=n
+  window.prepareNextPDFPages(book,k,state.pdfCount,state.pdfText,
+   ()=>viewer.open&&!viewer.originalPDF&&state===current&&chapter===k,
+   (i,text)=>viewer.paintPreparedPage?.(i,text))
+ }
+ if(scan&&pageText===''){
+  const empty=document.createElement('p');empty.textContent='No words found on this page. Continue to the next page.';article.append(empty)
+ }
  if(scan&&!viewer.originalPDF&&k===chapter)localStorage.setItem('cntknw.page.'+n,k-1)
- if(scan&&!pageText&&!viewer.originalPDF&&k===chapter){
+ if(scan&&pageText==null&&!viewer.originalPDF&&k===chapter){
   const msg=document.createElement('p')
   msg.textContent='Reading page '+k+'…'
   article.append(msg)
   const current=state
   window.readPDFText(n,k,t=>msg.textContent=t).then(text=>{
    if(current!==state||!viewer.open||chapter!==k)return
-   if(!text){msg.textContent='No words found on this page. Continue to the next page.';return}
+   if(!text)viewer.readScan=false
    state.pdfText??={};state.pdfText[k]=text
    chapterView(k,to,sound);if(viewer.readScan){viewer.readScan=false;device.start()}
   }).catch(()=>{msg.textContent='Could not read this page. Open the PDF and try again.'})

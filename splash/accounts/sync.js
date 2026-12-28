@@ -144,9 +144,11 @@ async function upload(data){
  await api(root+folder()+revision+'.gz',blob)
  return revision
 }
-export function merge(base,local,remote,field=''){
+export function merge(base,local,remote,field='',parent=''){
  if(equal(local,remote)||equal(remote,base))return local
  if(equal(local,base))return remote
+ const progress=['pos','progress'].includes(parent)||['page','chapter','pages','pdfCount','mode','open','boardOpen'].includes(field)
+ if((progress||field.startsWith('cntknw.page.'))&&local!=null&&remote!=null&&typeof local!=='object'&&typeof remote!=='object')return local
  if(['active','section','space','view','trigger','filters','recentSearches'].includes(field))return local
  if(['recent','recentReads'].includes(field)&&Array.isArray(local)&&Array.isArray(remote))return [...new Set([...local,...remote])].slice(0,10)
  if(field==='files'&&[base||[],local,remote].every(a=>Array.isArray(a)&&a.every(f=>typeof f?.id==='number'))){
@@ -160,7 +162,7 @@ export function merge(base,local,remote,field=''){
  if([local,remote].every(x=>x&&typeof x==='object'&&!Array.isArray(x))&&(base===undefined||base&&typeof base==='object'&&!Array.isArray(base))){
   const out=Object.create(null)
   for(const key of new Set([...Object.keys(local),...Object.keys(remote)])){
-   const v=merge(base?.[key],local[key],remote[key],key)
+   const v=merge(base?.[key],local[key],remote[key],key,field)
    if(v!==undefined)out[key]=v
   }
   return out
@@ -206,8 +208,15 @@ export async function signIn(s){
 let lastCheck=0,dirtyAt=0,lastSeen='',problem=false
 const report=message=>{
  const el=document.getElementById('syncState')
- if(el)el.textContent=message
+ if(el)el.textContent=message==='Synced'?'':message
  localStorage.setItem('cnt.sync.status',message)
+}
+function reading(root=document){
+ if(root.querySelector?.('#folio[open],#readerLayer,[contenteditable=true]:focus'))return true
+ for(const frame of root.querySelectorAll?.('iframe')||[]){
+  if(frame.contentDocument&&reading(frame.contentDocument))return true
+ }
+ return false
 }
 async function step(force=false){
  if(!session()||session().user.id!==localStorage.getItem(owner))return
@@ -225,7 +234,7 @@ async function step(force=false){
  const localCopy=dirty?await capture():null
  if(localCopy&&!equal(before,localCopy.values))return
  let data=dirty?await pack(localCopy,base.data):base.data
- const localMedia=data.media
+ const localData=data,localMedia=data.media
  let update=false,writeRemote=dirty
  if(rev!==base.revision){
   const remote=await getCopy(rev)
@@ -239,16 +248,26 @@ async function step(force=false){
     throw e
    }
   }else data=remote
-  update=true
+  update=!equal(data,localData)
+  if(!update&&!dirty)await cache(baseKey(),{revision:rev,data})
  }
  if(update){
+  // Publish independent edits, but defer changing a live reader until it closes.
+  if(reading()){
+   if(writeRemote){
+    await commit(data,rev)
+    await cache(baseKey(),{revision:rev,data:localData})
+   }
+   lastSynced=stamp
+   return
+  }
   const mediaChanged=!equal(data.media,localMedia)
   const restored=mediaChanged?await unpack(data):null
   if(!equal(before,read()))throw Error('New changes on this device. Retrying shortly.')
-  if(!force&&document.hasFocus()&&Date.now()-lastInput<6000)return
+  if(reading()||!force&&document.hasFocus()&&Date.now()-lastInput<6000)return
   if(writeRemote)await commit(data,rev)
   else await cache(baseKey(),{revision:rev,data})
-  if(!equal(before,read())){await cache(baseKey(),base);return}
+  if(reading()||!equal(before,read())){await cache(baseKey(),base);return}
   try{
    if(restored)await replace(restored)
    else write(data.values)
@@ -275,7 +294,6 @@ export const restore=id=>lock('sync',async()=>{
 export const useLocal=()=>lock('sync',async()=>commit(await pack(await capture()),await head()))
 export const signOut=()=>lock('sync',async()=>{
  try{await step(true)}catch(e){
-  if(!confirm('Sync is unfinished. Keep these changes on this device until you sign in again?'))throw e
   await cache('pending:'+baseKey(),await capture())
  }
  const guest=await cache('guest')
@@ -298,7 +316,7 @@ if(typeof window!=='undefined'&&window===top){
    running=true
    sync(closing).catch(e=>{problem=/Both devices/.test(e.message);report(e.message)
     if(problem&&!document.getElementById('syncAlert')){
-     const link=document.createElement('a');link.id='syncAlert';link.href='/Account.html';link.textContent='Review sync conflict →'
+     const link=document.createElement('a');link.id='syncAlert';link.href='/Account.html';link.textContent='Review two different edits'
      link.style.cssText='position:fixed;z-index:2147483647;bottom:20px;right:20px;background:#291e15;color:#f5e6cb;padding:14px'
      document.body.append(link)
     }

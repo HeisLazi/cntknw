@@ -21,11 +21,12 @@ function device(){
  Object.defineProperties(store,{
   getItem:{value:k=>store[k]??null},setItem:{value:(k,v)=>store[k]=String(v)},removeItem:{value:k=>delete store[k]}
  })
+ const doc={getElementById:()=>null,querySelector:()=>doc.reading}
  const runtime=source.replaceAll('export ','').replace(/function files\([\s\S]*?const authKey/,'const authKey').replace(/async function api\([\s\S]*?keys.push/,'keys.push')
  const app=Function('localStorage','navigator','api','cache','files','confirm','document','location',runtime+'\nreturn {signIn,signOut,sync,restore,merge}')(
   store,{locks:{request:(_,fn)=>fn()}},cloud,(key,value)=>value===undefined?cache.get(key):cache.set(key,structuredClone(value)),
-  ([d],rows)=>{let i=d==='cntknw.imports'?0:1;if(rows)media[i]=rows;return structuredClone(media[i])},()=>true,{getElementById:()=>null},{reload(){}})
- return {store,media,...app}
+  ([d],rows)=>{let i=d==='cntknw.imports'?0:1;if(rows)media[i]=rows;return structuredClone(media[i])},()=>true,doc,{reload(){}})
+ return {store,media,doc,...app}
 }
 const a=device(),b=device(),key='cnt-study-projects-v1'
 a.store[key]='{"one":"A"}'
@@ -53,6 +54,20 @@ b.store[reader]=JSON.stringify({reading:{[id]:{memo:'phone test 42'}},pos:{[id]:
 await b.sync();await a.sync()
 assert.equal(JSON.parse(a.store[reader]).reading[id].memo,'phone test 42')
 assert.equal(await a.media[0].find(([n])=>n===id)[1].text(),'First chapter')
+// An incoming edit must not replace an active reader or prevent uploads.
+b.doc.reading=true
+a.store[key]='{"one":"A","remote":1}'
+await a.sync()
+b.store[key]='{"one":"A","local":2}'
+await b.sync()
+assert.equal(JSON.parse(b.store[key]).remote,undefined)
+await a.sync()
+assert.equal(JSON.parse(a.store[key]).local,2)
+b.doc.reading=false
+await b.sync()
+assert.equal(JSON.parse(b.store[key]).remote,1)
+a.store[key]=b.store[key]='{"one":"A"}'
+await a.sync();await b.sync()
 a.store[key]='{"one":"A","second":"B"}'
 b.store[key]='{"one":"C"}'
 await a.sync();await b.sync();await a.sync()

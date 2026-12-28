@@ -74,7 +74,7 @@ window.prepareBook=async function(file,progress){
   return result
  }
  window.pdfLength=id=>enqueue(async()=> (await documentFor(id)).numPages)
- window.readPDFText=(id,k,progress)=>enqueue(async()=>{
+ const recognize=(id,k,progress)=>enqueue(async()=>{
   notify=progress;progress('Preparing page '+k+'…')
   const page=await (await documentFor(id)).getPage(k)
   const canvas=document.createElement('canvas')
@@ -101,4 +101,39 @@ window.prepareBook=async function(file,progress){
    return result.data.text.trim().replace(/([a-z])-\n([a-z])/g,'$1$2').replace(/([^\n])\n(?=[^\n])/g,'$1 ')||text
   }finally{page.cleanup();canvas.width=canvas.height=0}
  })
+ // Only one recognition task is queued ahead. A jump supersedes the old window.
+ const pending=new Map(),ready=new Map()
+ const key=(id,k)=>id+':'+k
+ let generation=0
+ window.cancelPDFLookahead=()=>{generation++;ready.clear()}
+ window.preparedPDFText=(id,k)=>ready.get(key(id,k))
+ window.readPDFText=(id,k,progress)=>{
+  const tag=key(id,k)
+  if(ready.has(tag))return Promise.resolve(ready.get(tag))
+  let entry=pending.get(tag)
+  if(!entry){
+   entry={}
+   pending.set(tag,entry)
+   entry.task=recognize(id,k,t=>entry.progress?.(t)).then(text=>{
+    ready.set(tag,text)
+    while(ready.size>6)ready.delete(ready.keys().next().value)
+    return text
+   }).finally(()=>pending.delete(tag))
+  }
+  if(progress)entry.progress=progress
+  return entry.task
+ }
+ window.prepareNextPDFPages=async(id,k,count,known,valid,paint)=>{
+  const token=++generation
+  const current=()=>generation===token&&valid()
+  for(let i=k+1;i<=Math.min(k+3,count);i++){
+   if(!current())break
+   if(known?.[i]!=null)continue
+   try{
+    const text=await window.readPDFText(id,i)
+    if(!current())break
+    paint(i,text)
+   }catch{/* A foreground visit will retry this page. */}
+  }
+ }
 })()

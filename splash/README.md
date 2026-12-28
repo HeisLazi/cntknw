@@ -49,10 +49,16 @@ The build embeds workspace.css and workspace.js in the desktop pages. Passage an
 
 Desktop Add book and mobile Library filters → Add books use formats.js and book-import.js. TXT cleanup runs when opening the book, including earlier imports. EPUB uses the spine and extracts text only. PDF keeps the original plus selectable text when available. CBZ and image ZIP archives use natural page order. Scans open as images without OCR. Encrypted files, CBR and Kindle formats are unsupported. Page-view position stays on the device. Run node check-imports.mjs alongside node verify.mjs.
 
+### Scanned PDFs
+
+Read as text uses local English recognition when the page lacks usable text. The reader prepares up to three following PDF pages in sequence, shares in-flight scans with page turns, and holds six recent results in memory. Only visited pages enter reading history. Closing the reader or jumping elsewhere stops scheduling the previous batch. The browser can suspend background work.
+
 ### Accounts and sync preview
+
+Routine updates run automatically. An open reader defers applying incoming changes until it closes. Independent edits can still upload. Account keeps previous copies and recovery controls for conflicting edits.
 
 The first online splash click opens Account.html?welcome. Guests keep local work and can opt into an account later. Returning visits skip this prompt. The sign-in background uses the fresco with reduced-motion support.
 
 Supabase schema lives in accounts/workspaces.sql and accounts/sync.sql. Apply only once, in that order. Use the publishable key in accounts/sync.js. Do not put provider secrets in this repo. Configure the production Site URL and allow the exact /Account.html callback for each origin in Supabase. Configure email delivery before public signup. Google and Apple are displayed only when enabled in the provider settings.
 
-Automatic sync checks local changes after a short idle period and checks the remote revision every 30 seconds while visible and on return. Account → Sync now forces a check. Guest data stays separate on each device. The first device can seed an empty account. Other devices keep guest work for sign-out. Concurrent changes to the same field or list require choosing a copy. Versions and files in private storage currently have no automatic expiry. Large libraries can consume storage and device memory. Test with two real signed-in browsers, including offline edits, account switching and expired sessions, before release. Run node accounts/check.mjs for the simulated transfer tests.
+Automatic sync checks local changes after a short idle period and checks the remote revision every 30 seconds while visible and on return. Guest data stays separate on each device. The first device can seed an empty account. Other devices keep guest work for sign-out. Concurrent changes to the same field or list require choosing a copy. Versions and files in private storage currently have no automatic expiry. Large libraries can consume storage and device memory. Test with two real signed-in browsers, including offline edits, account switching and expired sessions, before release. Run node accounts/check.mjs for the simulated transfer tests.

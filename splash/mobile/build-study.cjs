@@ -95,6 +95,11 @@ patch('function turn(to){',`let mobileReady=false
  expected=pane.scrollTop
  }
  viewer.refreshChapters=refreshChapters
+ viewer.paintPreparedPage=(k,text)=>{
+  if(!flowing()||k<=chapter)return
+  const neighbour=pane.querySelector('article[data-chapter="'+k+'"]')
+  if(neighbour&&neighbour!==article)fillChapter(neighbour,k)
+ }
  function refreshChapters(){
    for(const child of [...pane.children])if(child!==article)child.remove()
    article.dataset.chapter=chapter
