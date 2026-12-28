@@ -44,3 +44,7 @@ In the desktop Gallery viewer, use the wheel or left and right arrows to move wi
 ### Desktop workspace
 
 The build embeds workspace.css and workspace.js in the desktop pages. Passage and artwork Study share Ink and Ivory through the local cntknw.workspace.theme preference. The Board brush picker groups stroke samples separately from stroke settings. Desktop sliders reuse the mobile reader styles.
+
+### Local book imports
+
+Desktop Add book and mobile Library filters → Add books use formats.js and book-import.js. TXT cleanup runs when opening the book, including earlier imports. EPUB uses the spine and extracts text only. PDF keeps the original plus selectable text when available. CBZ and image ZIP archives use natural page order. Scans open as images without OCR. Encrypted files, CBR and Kindle formats are unsupported. Page-view position stays on the device. Run node check-imports.mjs alongside node verify.mjs.

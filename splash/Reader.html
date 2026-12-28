@@ -460,13 +460,13 @@ progress{accent-color:#8f5739}
 @media(max-width:1100px){#folio #inkbar{justify-content:flex-start;gap:6px 12px}#folio #inkbar button,#folio #inkbar select{font-size:13px}#sketch{--swatch:15px}}
 #folio #nibs input[type=checkbox]{width:15px;height:15px}#folio #inkbar select{max-width:92px}#folio #inkbar #symmetry{width:92px}#folio #nibs{top:8px}#spread.study:not([data-mode=focus]) #inkbar{gap:4px 6px}#spread.study:not([data-mode=focus]) #inkbar select{width:78px}#spread.study:not([data-mode=focus]) #inkbar label{font-size:13px}#folio #nibList button:hover{background:#98806628}
 </style>
-<script src="book-import.js"></script><script src="device-reader.js"></script><script src=imports.js></script><link rel="stylesheet" href="covers.css"><script src="covers.js"></script><script>
+<script src="formats.js"></script><script src="book-import.js"></script><script src="device-reader.js"></script><script src=imports.js></script><link rel="stylesheet" href="covers.css"><script src="covers.js"></script><script>
 const cueTable={},cueFiles={"174":"assets/3fccf9bec8df9efe73c9.json","2680":"assets/334ed28c0ada3686f795.json"},files=["assets/38f36b510417177aa87a.txt","assets/0933283a19a4daaef0d4.txt","assets/0ad812a88fee71684977.txt","assets/01b38ea4c710a84bc18d.txt","assets/2b97b7f8aad508649481.txt","assets/3f6bb9d6f78e0293b56a.txt","assets/8417469e3ab664749f7b.txt","assets/b43448a88391591f9cf8.txt","assets/3d2e397122881d7737a4.txt","assets/20c7788eeae2fe3a0efd.txt","assets/0854ebabe235d46c8e5e.txt","assets/c5be0e49f68f0876be48.txt"],sizes=[465814,141933,252019,174311,448885,772386,366624,163495,1244165,52571,682920,467432],texts=files.map(()=>true),pendingBooks=new Map()
 async function loadText(i,button){
  if(typeof texts[i]==='string')return true
  let label=button.textContent;button.disabled=true;button.textContent='Loading…'
  try{
- if(books[i][0]<0){texts[i]=await (await collectionFiles.access(books[i][0])).text();button.textContent=label;return id===i}
+ if(books[i][0]<0){const file=lib.files[i-sourceCount],blob=await collectionFiles.access(books[i][0]);texts[i]=file.pdf||file.format==='EPUB'?await blob.text():cleanBookText(await decodeText(blob));button.textContent=label;return id===i}
  if(!pendingBooks.has(i))pendingBooks.set(i,fetch(files[i]).then(r=>{if(!r.ok)throw Error();return r.text()}))
  let key=books[i][0]
  const [body,cues]=await Promise.all([pendingBooks.get(i),cueFiles[key]?fetch(cueFiles[key]).then(r=>r.json()):null])
@@ -539,7 +539,7 @@ if(!texts[id]){
  q('#star').onclick=toggleStar
  return
 }
-q('#read').onclick=async e=>{if(!await loadText(id,e.currentTarget)){openListening=false;return}store.recent=[id,...(store.recent||[]).filter(i=>i!==id)];save();full=false;viewer.showModal();show(pos)}
+q('#read').onclick=async e=>{const item=lib.files[id-sourceCount];if(item?.visual){store.recent=[id,...(store.recent||[]).filter(i=>i!==id)];save();return pageReader(item).catch(e=>alert(e.message))}if(!await loadText(id,e.currentTarget)){openListening=false;return}store.recent=[id,...(store.recent||[]).filter(i=>i!==id)];save();full=false;viewer.showModal();show(pos)}
 if(n===36034)q('#download').textContent='↓ TXT · full anthology'
 q('#download').onclick=async e=>{if(!await loadText(id,e.currentTarget))return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texts[id]],{type:'text/plain;charset=utf-8'}));a.download=n<0?books[id][1]+'.txt':'pg'+(n===2680?55317:n)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 }
@@ -959,8 +959,10 @@ function chapterView(k,to=0,sound=false){device.halt();
  let [label,start]=parts[k],end=parts[k][3]??parts[k+1]?.[2]
  article.replaceChildren();let h=document.createElement('h1');h.textContent=label;article.append(h)
  let frag=document.createDocumentFragment()
+ if(n<0&&blocks[start]===label&&start+1<(end??blocks.length))start++
  for(let line of blocks.slice(start,end)){
  let p=document.createElement('p')
+ if(n<0){p.style.marginBlockEnd='.48em';p.style.textIndent='0';p.textContent=line;frag.append(p);continue}
  line.replace(/\s+/g,' ').split(/_([^_]+)_/g).forEach((t,i)=>{if(i%2){let em=document.createElement('em');em.textContent=t;p.append(em)}else p.append(t)})
  frag.append(p)}
  article.append(frag);R('partLabel').textContent=label
@@ -2586,10 +2588,10 @@ R('exit').onclick=()=>viewer.close()
 viewer.addEventListener('close',()=>{audio.pause();persist();audio.removeAttribute('src');audio.load();closePop()})
 addEventListener('resize',()=>{if(viewer.open){clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(viewer.open){layout();paint()}},80)}})
 return ()=>{
- n=books[id][0];parts=titles[n]||[[books[id][1],0,0]];store.reading??={};state=store.reading[n===2680?55317:n]??={memo:'',clips:[],lines:[],marks:{}}
- let raw=texts[id].replace(/\r/g,'').split(/\*\*\* START[^\n]*\*\*\*/i).at(-1).split(/\*\*\* END[^\n]*\*\*\*/i)[0].trim()
+ n=books[id][0];parts=lib.files[id-sourceCount]?.chapters||titles[n]||[[books[id][1],0,0]];store.reading??={};state=store.reading[n===2680?55317:n]??={memo:'',clips:[],lines:[],marks:{}}
+ let raw=n<0?texts[id].trim():texts[id].replace(/\r/g,'').split(/\*\*\* START[^\n]*\*\*\*/i).at(-1).split(/\*\*\* END[^\n]*\*\*\*/i)[0].trim()
  if(n===1342)raw=raw.slice(raw.indexOf('Chapter I.]')).replace('Chapter I.]','CHAPTER I.')
- blocks=raw.replace(/\[Illustration[^\]]*\]/gi,'').split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean)
+ blocks=(n<0?raw:raw.replace(/\[Illustration[^\]]*\]/gi,'')).split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean)
  playlist=(tracks[n]||[]).map((t,i)=>[...t,n===1497?Number(t[0].match(/Bk (\d+)/)?.[1]||0):n===1998&&i>=58?i-1:n===2680&&i>12||i>=parts.length?null:i])
  chapter=state.chapter||0;let p=state.page||0
  viewer.style.setProperty('--rs',(store.font||20)+'px');viewer.dataset.theme=store.theme||'cream';R('rt').textContent=books[id][1];R('bookLabel').textContent=books[id][2]+(n===2680?' · G. W. Chrystal':'');if(['#study'].includes(location.hash)){state.open=true;state.mode='focus';state.board=true}state.entries??=state.memo?[{kind:'Note',k:chapter,p,text:state.memo}]:[];spread.dataset.mode=state.mode||'compare';R('workMode').value=spread.dataset.mode
@@ -3052,7 +3054,7 @@ function shelfOptions(){
 }
 shelfOptions()
 const plus=document.createElement('button')
-plus.textContent='＋ Add book';plus.title='Import a PDF or TXT book from this device'
+plus.textContent='＋ Add book';plus.title='Import TXT, PDF, EPUB, CBZ or ZIP'
 const createShelf=document.createElement('button')
 createShelf.textContent='＋ Shelf'
 const row=document.createElement('div')
@@ -3153,18 +3155,13 @@ function chooseShelf(book,origin){
  manage.showModal()
 }
 createShelf.onclick=()=>chooseShelf()
-plus.onclick=()=>collectionFiles.pick('.pdf,.txt,text/plain,application/pdf',async files=>{
- for(const f of files){
-  const originalLabel=plus.textContent
-  let prepared
-  try{plus.disabled=true;prepared=await prepareBook(f,msg=>plus.textContent=msg)}finally{plus.disabled=false;plus.textContent=originalLabel}
-  const n=-Date.now()-lib.files.length
-  await collectionFiles.access(n,prepared);if(prepared!==f)await collectionFiles.access("pdf:"+n,f)
-  lib.files.push({id:n,pdf:prepared!==f,name:f.name.slice(0,-4).replace(/[<>&"']/g,'').slice(0,120)||'Untitled',size:f.size})
-  if(lib.active>2)lib.shelves[lib.active-3].ids.push(n)
+plus.onclick=()=>pickBooks(plus,added=>{
+ for(const item of added){
+  lib.files.push(item)
+  if(lib.active>2)lib.shelves[lib.active-3].ids.push(item.id)
   else lib.active=2
-  storeLib()
  }
+ storeLib()
  history.replaceState(null,'','Reader.html#archive');location.reload()
 })
 const strip=q('.toolbar'),shelvesBtn=document.createElement('button'),refineBtn=document.createElement('button')
@@ -3473,7 +3470,7 @@ draw=()=>{
  const coverAction=document.createElement('button');coverAction.textContent='Change cover';coverAction.onclick=()=>bookJackets.choose(books[id][0],books[id][1],false,null,books[id][2],books[id][3])
  q('.info .controls').append(coverAction)
  btn.textContent='Manage shelves';btn.onclick=()=>chooseShelf(books[id]);q('.info .controls').append(btn)
- if(texts[id]&&!narration[books[id][0]]){
+ if(!lib.files[id-sourceCount]?.visual&&texts[id]&&!narration[books[id][0]]){
  const speak=document.createElement('button')
  speak.textContent='▷ Read aloud';speak.onclick=()=>{openListening=true;q('#read').click()}
  q('#read')?.after(speak)
@@ -3481,9 +3478,11 @@ draw=()=>{
  if(id<sourceCount&&laziBooks.has(books[id][0]))q('.info small').append(' · Lazi’s List')
  if(id>=sourceCount){
   const imported=lib.files[id-sourceCount],number=books[id][0]
-  q('.info small').textContent=imported?.pdf?'On this device · PDF · Reflowed text':'On this device · TXT'
-  if(imported?.pdf){
-   const original=document.createElement('button');original.textContent='Original PDF'
+  q('.info small').textContent='On this device · '+(imported?.format||(imported?.pdf?'PDF':'TXT'))
+  if(imported?.visual){q('#download')?.remove();}
+  if(imported?.pdf&&!imported.visual){const pages=document.createElement('button');pages.textContent='View pages';pages.onclick=()=>pageReader(imported).catch(e=>alert(e.message));q('.info .controls').append(pages)}
+  if(imported?.pdf||imported?.format&&imported.format!=='TXT'){
+   const original=document.createElement('button');original.textContent='Original '+(imported.format||'PDF')
    original.onclick=async()=>{const file=await collectionFiles.access('pdf:'+number),link=document.createElement('a');link.href=URL.createObjectURL(file);link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}
    q('.info .controls').append(original)
   }

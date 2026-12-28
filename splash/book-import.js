@@ -1,14 +1,15 @@
 // PDF.js extracts text locally. Keep the source as a separate recoverable file.
 window.prepareBook=async function(file,progress){
+ if(/\.(epub|cbz|zip)$/i.test(file.name))return prepareArchive(file)
  const isPDF=/\.pdf$/i.test(file.name)
- if(!isPDF&&!/\.txt$/i.test(file.name))throw Error('Choose a PDF or TXT file.')
+ if(!isPDF&&!/\.txt$/i.test(file.name))throw Error('Choose a TXT, PDF, EPUB, CBZ or ZIP file.')
  if(!isPDF){
- const raw=await file.text()
- if(!raw.trim()||raw.startsWith('%PDF-'))throw Error('Choose a non-empty TXT or the original PDF.')
+ const raw=await decodeText(file)
+ if(!raw.trim()||raw.includes('\0')||raw.startsWith('%PDF-'))throw Error('Choose a non-empty TXT or the original PDF.')
  return file
  }
  const pdf=await import('./pdf/pdf.js')
- pdf.GlobalWorkerOptions.workerSrc=new URL('pdf/worker.js',location.href).href
+ pdf.GlobalWorkerOptions.workerSrc='/pdf/worker.js'
  const job=pdf.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,useSystemFonts:true})
  try{
  const doc=await job.promise, pages=[],frequency=new Map()
@@ -44,7 +45,7 @@ window.prepareBook=async function(file,progress){
  prev={...l,heading}
  }
  }
- if(!paras.length)throw Error('No selectable text found. Scanned PDFs need OCR before import.')
+ if(!paras.length)return Object.assign(new Blob([]),{visual:true})
  return new Blob([paras.join('\n\n')],{type:'text/plain'})
  }finally{await job.destroy()}
 }

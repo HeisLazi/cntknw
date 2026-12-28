@@ -10,7 +10,9 @@ const st = document.createElement('style');
 st.textContent = DATA.markRule;
 document.head.append(st);
 
-const books = DATA.books;
+const libraryKey='cntknw.library.shelves.1'
+const imports=JSON.parse(localStorage.getItem(libraryKey)||'{}').files||[]
+const books = [...imports.filter(f=>!f.removed).reverse().map(f=>({id:f.id,title:f.name,author:'On this device',genre:'Imported',tags:[f.format||(f.pdf?'PDF':'TXT')],places:[],local:true,imported:f})),...DATA.books];
 const byId = new Map(books.map(b => [b.id, b]));
 const audioSet = new Set(DATA.audioIds);
 const params = new URLSearchParams(location.search);
@@ -162,6 +164,8 @@ function getFilteredBooks(base = books) {
 
 function buildShelves() {
   const shelves = [];
+  const local=books.filter(b=>b.imported).map(b=>b.id)
+  if(local.length)shelves.push({key:'imports',title:'On this device',ids:local})
   if (state.recentReads.length) {
     shelves.push({ key: 'continue', title: 'Continue Reading', ids: state.recentReads.filter(id => byId.has(id)), dynamic: true });
   }
@@ -173,7 +177,7 @@ function buildShelves() {
     { key: 'sacred', title: 'Sacred texts', ids: DATA.themed.sacred },
     { key: 'philosophy', title: 'Philosophy', ids: DATA.themed.philosophy },
     { key: 'africa', title: 'Africa & the diaspora', ids: DATA.themed.africa },
-    { key: 'pg', title: 'Project Gutenberg', ids: books.map(b => b.id), limit: 18 }
+    { key: 'pg', title: 'Project Gutenberg', ids: DATA.books.map(b => b.id), limit: 18 }
   );
   if (state.shelfOrder?.length) {
     const rank = k => { const i = state.shelfOrder.indexOf(k); return i < 0 ? 999 : i; };
@@ -214,7 +218,7 @@ function renderCollections() {
       allLimit = 40;
       if (sh.key === 'sacred') state.filters.genre = '';
       if (sh.key === 'philosophy') state.filters.genre = 'Philosophy';
-      syncFiltersUI(); syncHeader(); renderAllBooks(sh.key === 'pg' ? books : items);
+      syncFiltersUI(); syncHeader(); renderAllBooks(sh.key === 'pg' ? DATA.books : items);
       window.scrollTo(0, 0);
     };
     title.onclick = openAll;
@@ -452,6 +456,13 @@ function openBookSheet(b) {
   $('bsListen').onclick = () => markRead(b,true);
   $('bsShelves').onclick = () => openShelfSheet(b);
   $('bsDownload').onclick = () => location.assign('https://www.gutenberg.org/ebooks/'+b.id);
+  if(b.imported){
+   const pages=()=>pageReader(b.imported).catch(e=>toast(e.message))
+   if(b.imported.visual){$('bsRead').onclick=()=>{state.recentReads=[b.id,...state.recentReads.filter(i=>i!==b.id)].slice(0,10);persist();pages()};$('bsListen').remove()}
+   const down=$('bsDownload')
+   if(b.imported.pdf&&!b.imported.visual){down.textContent='View original pages';down.onclick=pages}
+   else down.remove()
+  }
   $('bsClose').onclick = () => closeSheets();
   body.querySelectorAll('[data-rid]').forEach(btn => {
     btn.onclick = () => openBookSheet(byId.get(Number(btn.dataset.rid)));
@@ -520,7 +531,11 @@ $('newShelfBtn').onclick = () => {
     toast(`Created “${name.trim()}”`);
   }
 };
-$('addBookBtn').onclick = () => { closeSheets(); location.assign('/Reader.html#collections'); };
+$('addBookBtn').onclick = () => pickBooks($('addBookBtn'),items=>{
+ const lib=JSON.parse(localStorage.getItem(libraryKey)||'{"files":[],"shelves":[],"active":2,"sources":true}')
+ lib.files.push(...items);localStorage.setItem(libraryKey,JSON.stringify(lib))
+ state.view='all';state.section='archive';state.filters={fav:false,audio:false,genre:'',tag:'',date:'',sort:''};persist();location.reload()
+})
 $('applyFilters').onclick = () => closeSheets();
 function openHelp() {
   $('infoSheetBody').innerHTML = `<div class="sheetTitle">Library</div><p style="color:#c9bba3;font-size:15px;line-height:1.55">Open the menu at the top right to switch between Gallery, Library and Study. Search for books by title, author, topic, year or place. To add your own books or change covers, open the full Library from Filters.</p><div class="sheetFoot"><button type="button" class="primaryBtn" id="helpDone">Close</button></div>`;
