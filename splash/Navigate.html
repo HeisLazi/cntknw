@@ -122,6 +122,9 @@ function setMode(){
 const appearance=document.createElement('div')
 appearance.id='appearance';document.body.append(appearance)
 const tips=document.createElement('button')
+const account=document.createElement('a')
+account.href='/Account.html';account.textContent='Account'
+account.style.cssText='display:block;color:#efdfc4;text-align:center;font:italic 16px Georgia;padding:5px;text-decoration:none'
 tips.id='tips';tips.textContent='Help'
 tips.onclick=()=>{
  const doc=frames[current]?.contentDocument
@@ -131,7 +134,7 @@ tips.onclick=()=>{
 function show(right=false){
  if(opened)return
  rail.classList.toggle('right',right);opened=true;document.body.classList.add('open')
- if(mode!=='E'){rail.append(appearance,tips);[...rail.querySelectorAll(':scope > button:not(#tips)')].forEach((b,i)=>b.classList.toggle('active',i===current));return}
+ if(mode!=='E'){rail.append(appearance,account,tips);[...rail.querySelectorAll(':scope > button:not(#tips)')].forEach((b,i)=>b.classList.toggle('active',i===current));return}
  surface.hidden=false;cx=Math.min(innerWidth-177,Math.max(177,x));cy=Math.min(innerHeight-177,Math.max(177,y));ring.style.left=cx+'px';ring.style.top=cy+'px'
  ring.querySelectorAll('button').forEach(b=>b.remove())
  const pt=(a,r)=>[163+Math.sin(a*Math.PI/180)*r,163-Math.cos(a*Math.PI/180)*r]
@@ -177,11 +180,11 @@ function bind(w){
   const step=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:e.key==='Tab'?(e.shiftKey?-1:1):0
   if(e.key==='Tab'){
    e.preventDefault();e.stopImmediatePropagation()
-   const stops=[rail.children[picked<0?current:picked],...appearance.children,tips]
+   const stops=[rail.children[picked<0?current:picked],...appearance.children,account,tips]
    stops[(stops.indexOf(e.target)+step+stops.length)%stops.length].focus()
    return
   }
-  if((e.target===tips||appearance.contains(e.target))&&!step)return
+  if((e.target===account||e.target===tips||appearance.contains(e.target))&&!step)return
   if(step||e.key==='Enter'||e.code==='Space'||e.key===' '){
    e.preventDefault();e.stopImmediatePropagation()
    const i=picked<0?current:picked

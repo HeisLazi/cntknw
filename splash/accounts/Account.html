@@ -1,0 +1,16 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><title>Account · CNTKNW</title>
+<style>
+*{box-sizing:border-box}body{background:#191714;color:#eee1c9;font:17px/1.5 Georgia;margin:0}main{max-width:490px;margin:auto;padding:6vh 24px}h1{font:italic 40px Georgia;margin:45px 0 0}p,small{color:#c9bcab}button,input{color:inherit;font:inherit;padding:10px 0;background:none;border:none}input{width:100%;border-bottom:1px solid #756456;margin-bottom:18px}button{cursor:pointer;color:#edbc97}button:hover{text-decoration:underline}button:disabled{opacity:.5}button.primary{background:#eddbc0;color:#261e17;padding:10px 22px;border-radius:4px;margin-right:18px}section,form,article{border-top:1px solid #ffffff24;margin-top:24px;padding-top:18px}article{display:flex;align-items:center;justify-content:space-between;gap:12px}#status{color:#e9af87}#emailLabel{overflow-wrap:anywhere}label{display:block;color:#c9bcab}small{display:block;margin-top:25px}
+</style>
+<main><button id=back>← Back</button><h1>Account</h1>
+<form id=login><p>Save your work here, then open it on your phone or computer.</p>
+<label>Email<input type=email required autocomplete=email id=email></label>
+<label>Password<input type=password required autocomplete=current-password id=password></label>
+<button class=primary>Sign in</button><button value=signup>Create account</button></form>
+<section hidden id=desk><span id=emailLabel></span> · <button id=logout>Sign out</button>
+<p>Save a copy of your notes, boards, reading progress and imported files. Earlier copies stay available.</p>
+<button class=primary id=save>Save to account</button><button id=refresh>Refresh</button>
+<div id=versions></div>
+<small>Opening a copy replaces work on this device. We save your current work first. Signing out leaves local work on this device.</small></section>
+<p role=status id=status></p><small>Use a personal device. Close other CNTKNW tabs before opening a copy.</small></main>
+<script type=module src="/account.js"></script></html>

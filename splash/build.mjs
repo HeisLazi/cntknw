@@ -139,3 +139,5 @@ for(const file of ['Navigate.html','Gallery.html','Reader.html','Study.html']){
  const page=new URL(file,dir)
  writeFileSync(page,readFileSync(page,'utf8')+'<style>'+read('workspace.css')+(file==='Reader.html'?'@media(min-width:761px){'+sliderStyles+'}':'')+'</style><script>'+read('workspace.js')+'</script>')
 }
+
+for(const name of ['Account.html','account.js'])copyFileSync(new URL('accounts/'+name,root),new URL(name,dir))
