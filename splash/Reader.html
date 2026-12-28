@@ -1024,7 +1024,9 @@ R('source').onclick=()=>q('#download')?.click()
 R('source').textContent='Download TXT'
 R('begin').onclick=()=>{chapterView(0);choose(0)}
 for(let [key,d] of [['up',2],['down',-2]])R(key).onclick=()=>{let m=marker();store.font=Math.max(15,Math.min(31,(store.font||20)+d));viewer.style.setProperty('--rs',store.font+'px');layout(m)}
-for(let b of viewer.querySelectorAll('[data-theme]'))b.onclick=()=>{viewer.dataset.theme=store.theme=b.dataset.theme;paint();persist()}
+function applyPaper(value){viewer.dataset.theme=store.theme=value;paint()}
+window.addEventListener('workspaceTheme',e=>applyPaper(e.detail))
+for(let b of viewer.querySelectorAll('[data-theme]'))b.onclick=()=>{if(window.setWorkspaceTheme&&matchMedia('(min-width:761px)').matches)window.setWorkspaceTheme(b.dataset.theme);else applyPaper(b.dataset.theme);persist()}
 function study(on){state.open=on;
  let m=marker();spread.classList.toggle('study',on);R('studyOpen').textContent=on?'❐　Spread':'✎　Study';layout(m);paint();if(on){if(spread.dataset.mode!=='focus'&&canvas.clientWidth>0&&canvas.clientWidth<740&&!lp.hidden)stackOpen(false);if(!state.entries.length)state.entries.push({kind:'Note',text:'',k:chapter,p:page});journal();if(boardMode)cardsOnBoard()}if(spread.classList.contains('study')&&spread.dataset.mode==='focus')R('lit').hidden=true
 }
@@ -1864,7 +1866,7 @@ function stampMenu(menu){
  R('designer').hidden=true
  for(let b of stamps){
  let row=document.createElement('div'),btn=document.createElement('button'),edit=document.createElement('button')
- row.style.display='flex';btn.textContent=b.name;btn.style.color=b.color;btn.onclick=()=>useStamp(b);edit.textContent='Edit';edit.style.width='auto';edit.onclick=()=>designer(b);row.append(btn,edit);menu.append(row)
+ row.style.display='flex';btn.textContent=b.name;btn.style.color=b.color;btn.style.setProperty('--stamp-tone',b.color);btn.onclick=()=>useStamp(b);edit.textContent='Edit';edit.style.width='auto';edit.onclick=()=>designer(b);row.append(btn,edit);menu.append(row)
  }
 }
 function vanishing(){
@@ -3642,7 +3644,7 @@ dialog.specimen[open]{display:flex;flex-direction:column}
  stage.id='artStage';image.src=art.src;image.alt=art.name;image.draggable=false
  stage.append(image);paper.append(stage)
  const addArtToBoard=document.createElement('button')
- addArtToBoard.textContent='＋ Add to board'
+ addArtToBoard.id='addArtwork';addArtToBoard.textContent='＋ Add to board'
  q('#rt').after(addArtToBoard)
  addArtToBoard.onclick=async()=>{
  addArtToBoard.disabled=true
@@ -3715,7 +3717,7 @@ dialog.specimen[open]{display:flex;flex-direction:column}
  const targets=viewer.annotationTargets()
  const next=JSON.stringify(targets.map(t=>[t.r,t.name]))
  if(toggleLinks){
- toggleLinks.textContent=(showing?'Hide':'Show')+' annotations · '+targets.length
+ toggleLinks.className='marksTool';toggleLinks.setAttribute('aria-label',(showing?'Hide':'Show')+' annotations · '+targets.length);toggleLinks.textContent='Marks '+targets.length
  toggleLinks.setAttribute('aria-pressed',String(showing))
  }
  if(!force&&next===signature)return
@@ -3764,7 +3766,7 @@ dialog.specimen[open]{display:flex;flex-direction:column}
  drawOutline();controls()
  }
  function controls(){
- tools.replaceChildren()
+ tools.dataset.shape=shape||'';tools.replaceChildren()
  if(!shape){
  toggleLinks=button('Show annotations',()=>{
  showing=!showing;saved.showRegions=showing;save()
@@ -3772,8 +3774,8 @@ dialog.specimen[open]{display:flex;flex-direction:column}
  refreshLinks(true);controls()
  })
  refreshLinks(true)
- button('◯  Circle',()=>selectShape('circle'))
- button('▭  Rectangle',()=>selectShape('rectangle'))
+ button('Circle',()=>selectShape('circle')).className='circleTool'
+ button('Rectangle',()=>selectShape('rectangle')).className='rectTool'
  if(region)button('Clear',()=>selectShape(null))
  }else{
  if(region&&!anchor){

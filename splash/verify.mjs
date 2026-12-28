@@ -48,7 +48,7 @@ console.log('Offline migration simulation and public build exclusions passed')
 const coversSrc=get('dist/covers.js'),coversCss=get('dist/covers.css'),swSrc=get('dist/sw.js')
 assert(!coversSrc.includes('gutenberg.org/cache/epub'),'Gutenberg cover fallback URL must be removed')
 assert(coversCss.includes('.editionJacket')&&coversCss.includes('.ePrint'))
-assert(swSrc.includes("shell='cnt-shell-type-19'")&&swSrc.includes("pack='cnt-reading-3'"))
+assert(swSrc.includes("shell='cnt-shell-type-20'")&&swSrc.includes("pack='cnt-reading-3'"))
 assert(html.includes('data-genre='))
 function makeEl(tag,ns='http://www.w3.org/1999/xhtml'){
  const classes=new Set(),attrs=new Map(),styles=new Map(),children=[]
@@ -205,3 +205,6 @@ assert(get('dist/Study.html').includes('chooseFace(readFace,sample') && get('dis
 assert(get('dist/Navigate.html').includes('window.openPassage') && get('dist/offline.js').includes('spacePortal') && get('dist/Navigate.html').includes('x<15||e.target.closest') && !get('dist/Navigate.html').includes('show(right)'))
 assert(get('dist/catalogue.js').includes('cntknw.gallery.blur') && get('dist/catalogue.js').includes('show(i,b.ids)') && get('dist/mobile/art-grid.html').includes('show(i,b.ids)'))
 for(const page of ['Gallery','Reader','Study']) assert(get('dist/'+page+'.html').includes('::picker(select)'))
+
+for(const page of ['Navigate','Gallery','Reader','Study']) assert(get('dist/'+page+'.html').includes('cntknw.workspace.theme'))
+assert(get('dist/Reader.html').includes('inkOptions'))

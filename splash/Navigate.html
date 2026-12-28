@@ -100,7 +100,7 @@ let picked=-1,delta=0,lastWheel=0
 function highlight(i){
  picked=(i+names.length)%names.length
  rail.classList.add('choosing')
- ;[...rail.querySelectorAll('button:not(#tips)')].forEach((b,j)=>{
+ ;[...rail.querySelectorAll(':scope > button:not(#tips)')].forEach((b,j)=>{
   b.classList.toggle('picked',j===picked)
   const video=b.querySelector('video')
   if(j===picked){b.focus({preventScroll:true});video?.play().catch(()=>{})}
@@ -117,8 +117,10 @@ function setMode(){
  closeNav()
  rail.hidden=mode==='E';rail.className=mode==='D'?'film':''
  rail.innerHTML=names.map((n,i)=>'<button aria-label="'+n+'">'+(mode==='D'?'<video muted loop playsinline preload=auto src="'+clips[i]+'"></video>':icons[i])+'<span>'+n+'</span></button>').join('')
- ;[...rail.querySelectorAll('button:not(#tips)')].forEach((b,i)=>{b.onclick=()=>go(i);let v=b.querySelector('video');if(v){b.onmouseenter=()=>{if(picked<0)v.play().catch(()=>{})};b.onmouseleave=()=>{if(picked!==i)v.pause()}}})
+ ;[...rail.querySelectorAll(':scope > button:not(#tips)')].forEach((b,i)=>{b.onclick=()=>go(i);let v=b.querySelector('video');if(v){b.onmouseenter=()=>{if(picked<0)v.play().catch(()=>{})};b.onmouseleave=()=>{if(picked!==i)v.pause()}}})
 }
+const appearance=document.createElement('div')
+appearance.id='appearance';document.body.append(appearance)
 const tips=document.createElement('button')
 tips.id='tips';tips.textContent='Help'
 tips.onclick=()=>{
@@ -129,7 +131,7 @@ tips.onclick=()=>{
 function show(right=false){
  if(opened)return
  rail.classList.toggle('right',right);opened=true;document.body.classList.add('open')
- if(mode!=='E'){rail.append(tips);[...rail.querySelectorAll('button:not(#tips)')].forEach((b,i)=>b.classList.toggle('active',i===current));return}
+ if(mode!=='E'){rail.append(appearance,tips);[...rail.querySelectorAll(':scope > button:not(#tips)')].forEach((b,i)=>b.classList.toggle('active',i===current));return}
  surface.hidden=false;cx=Math.min(innerWidth-177,Math.max(177,x));cy=Math.min(innerHeight-177,Math.max(177,y));ring.style.left=cx+'px';ring.style.top=cy+'px'
  ring.querySelectorAll('button').forEach(b=>b.remove())
  const pt=(a,r)=>[163+Math.sin(a*Math.PI/180)*r,163-Math.cos(a*Math.PI/180)*r]
@@ -142,8 +144,8 @@ function move(e){
  x=e.clientX;y=e.clientY
 
  if(mode!=='E'&&picked>=0){
-  const b=e.target.closest?.('#rail button:not(#tips)')
-  if(b&&b!==rail.children[picked]&&(e.movementX||e.movementY))highlight([...rail.querySelectorAll('button:not(#tips)')].indexOf(b))
+  const b=e.target.closest?.('#rail > button:not(#tips)')
+  if(b&&b!==rail.children[picked]&&(e.movementX||e.movementY))highlight([...rail.querySelectorAll(':scope > button:not(#tips)')].indexOf(b))
   return
  }
  if(mode!=='E'){
@@ -175,10 +177,11 @@ function bind(w){
   const step=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:e.key==='Tab'?(e.shiftKey?-1:1):0
   if(e.key==='Tab'){
    e.preventDefault();e.stopImmediatePropagation()
-   if(e.target===tips)highlight(picked<0?current:picked);else tips.focus()
+   const stops=[rail.children[picked<0?current:picked],...appearance.children,tips]
+   stops[(stops.indexOf(e.target)+step+stops.length)%stops.length].focus()
    return
   }
-  if(e.target===tips&&!step)return
+  if((e.target===tips||appearance.contains(e.target))&&!step)return
   if(step||e.key==='Enter'||e.code==='Space'||e.key===' '){
    e.preventDefault();e.stopImmediatePropagation()
    const i=picked<0?current:picked

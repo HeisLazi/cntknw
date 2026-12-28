@@ -16,11 +16,7 @@ function pageStudy(){
 }
 const reader=fs.readFileSync('../dist/mobile/study-reader.html','utf8')
  .replaceAll('crypto.randomUUID()', 'Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,"0")).join("")')
- .replace('tools.replaceChildren()', 'tools.dataset.shape=shape||"";tools.replaceChildren()')
  .replace("tools.append(el);return el", "tools.append(el);return el")
- .replace("button('◯  Circle',()=>selectShape('circle'))","button('Circle',()=>selectShape('circle')).className='circleTool'")
- .replace("button('▭  Rectangle',()=>selectShape('rectangle'))","button('Rectangle',()=>selectShape('rectangle')).className='rectTool'")
- .replace("toggleLinks.textContent=(showing?'Hide':'Show')+' annotations · '+targets.length", "toggleLinks.className='marksTool';toggleLinks.setAttribute('aria-label',(showing?'Hide':'Show')+' annotations · '+targets.length);toggleLinks.textContent='Marks '+targets.length")
  .replace('<script defer src="offline.js"></script>','')
  .replace('stage.onpointerdown=e=>{\n if(e.button!==0||!image.naturalWidth',()=>fs.readFileSync('art-touch.js','utf8')+'\n stage.onpointerdown=e=>{\n if(e.button!==0||!image.naturalWidth')
 fs.writeFileSync('../dist/mobile/art-reader.html',reader+'<link rel="stylesheet" href="/mobile-reader.css"><link rel="stylesheet" href="/art-study.css"><script src="/mobile-reader.js"></script>')

@@ -133,3 +133,9 @@ writeFileSync(studyPage,readFileSync(studyPage,'utf8').replace('</title>','</tit
 // Keep the experimental phone layouts on a separate route.
 const {execFileSync}=await import('node:child_process')
 execFileSync(process.execPath,['build.cjs'],{cwd:new URL('mobile/',root),stdio:'inherit'})
+
+const sliderStyles=read('mobile/mobile-reader.css').match(/body #folio #spread #sketch input\[type=range\]\{[\s\S]*?input\[type=range\]:focus-visible\{[^}]+\}/)[0]
+for(const file of ['Navigate.html','Gallery.html','Reader.html','Study.html']){
+ const page=new URL(file,dir)
+ writeFileSync(page,readFileSync(page,'utf8')+'<style>'+read('workspace.css')+(file==='Reader.html'?'@media(min-width:761px){'+sliderStyles+'}':'')+'</style><script>'+read('workspace.js')+'</script>')
+}

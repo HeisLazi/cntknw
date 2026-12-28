@@ -40,3 +40,7 @@ Use Aa in Study Read to search and preview the Library typefaces. The browser re
 On desktop, open the Passage and scroll the wheel to cycle through spaces. Middle-click, Space or Enter opens the selection. Escape cancels. With the menu closed, holding Q or the middle button still opens the radial menu.
 Hover over the left handle or the left edge of the screen for the floating Passage. Click the artwork in the top-right header to keep the menu open on the right. Help below the three spaces shows tips for the current workspace.
 In the desktop Gallery viewer, use the wheel or left and right arrows to move within the current collection or board. The blurred background setting is shared with mobile in the same browser.
+
+### Desktop workspace
+
+The build embeds workspace.css and workspace.js in the desktop pages. Passage and artwork Study share Ink and Ivory through the local cntknw.workspace.theme preference. The Board brush picker groups stroke samples separately from stroke settings. Desktop sliders reuse the mobile reader styles.
