@@ -151,3 +151,15 @@ aside .row img{pointer-events:none}
 :host-context(html[data-ui=dark]) .desktop.C main{--bg:#302921;background:repeating-linear-gradient(89deg,#ffffff04 0 1px,transparent 1px 4px),radial-gradient(ellipse at 30% 18%,#493e32,#221f1b)}
 :host-context(html[data-ui=dark]) .desktop.C article{color:#30261e}
 :host-context(html[data-ui=dark]) .desktop.B article{border-color:#fff2}
+.studio.A main,.studio.A #heading,.studio.A #boards,.studio.A #reset{color:#f4eddf;opacity:1}
+.studio #pass{font:italic 16px Georgia;min-height:42px}
+.studio #pass img{display:none}
+.studio h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.04;overflow-wrap:anywhere;pointer-events:auto;cursor:pointer}
+.studio:not(.desktop) h1{font-size:clamp(21px,6vw,27px)}
+.destination,dialog .row{overflow-wrap:anywhere}
+#linkNotice:not(:empty){position:absolute;z-index:10;bottom:74px;left:50%;transform:translateX(-50%);background:#f4eddf;color:#312720;border-radius:22px;padding:10px 16px;white-space:nowrap;box-shadow:0 2px 16px #0004}
+#linkNotice button{text-decoration:underline;margin-left:12px}
+.linkCount{display:block;position:relative;padding:8px 6px 3px;font:italic 14px Georgia;text-decoration:underline;text-underline-offset:3px}
+.studio article:focus-visible{outline:3px solid #dc844a;outline-offset:4px}
+#threads path{filter:drop-shadow(0 0 2px #23190966)}
+.options a{color:inherit;align-self:center}

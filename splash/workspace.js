@@ -13,10 +13,19 @@
  }
  if(art){
   const title=find('#rt')
-  title.title=title.textContent
+  title.title=window.frameElement?.artwork?.credit||title.textContent
+  if(!location.pathname.endsWith('art-reader.html')){
+   const credit=document.createElement('dialog')
+   credit.style.cssText='box-sizing:border-box;height:fit-content;max-height:85dvh;inset:0;margin:auto;width:min(430px,90vw);background:#27231e;color:#f3e7d0;padding:24px;border:0;font:18px/1.5 Georgia;overflow-wrap:anywhere'
+   credit.textContent=title.title
+   const close=document.createElement('button');close.textContent='Close';close.style.cssText='display:block;margin-top:16px;color:inherit';close.onclick=()=>credit.close()
+   credit.append(close);document.body.append(credit)
+   title.tabIndex=0;title.setAttribute('role','button');title.onclick=()=>credit.showModal()
+   title.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();title.click()}}
+  }
   title.textContent=title.textContent.split(' (')[0].split(', also known as')[0]
   find('.rbar').append(picker)
-  find('#addArtwork').title='Add the full artwork to your board'
+  find('#addArtwork').title='Add the full artwork to your sketchboard'
   find('#artZoom button').setAttribute('aria-label','Zoom out')
   find('#artZoom button:nth-of-type(2)').setAttribute('aria-label','Zoom in')
  }

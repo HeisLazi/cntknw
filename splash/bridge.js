@@ -53,13 +53,18 @@ window.paintArtThumb=async el=>{
 const key='cnt-study-projects-v1',read=()=>JSON.parse(localStorage.getItem(key)||'null')||{items:[],folders:[],pos:{},folder:-1}
 window.studyRead=read
 window.toProject=(entry,journal)=>{
+if(!document.getElementById('destinationStyle')){
+ const style=document.createElement('style');style.id='destinationStyle'
+ style.textContent='body dialog#sendStudy{box-sizing:border-box;width:min(440px,calc(100vw - 32px));padding:clamp(16px,5vw,28px);max-height:90dvh;overflow:auto}body #sendStudy :is(form,select,input,output,div){box-sizing:border-box;min-width:0;width:100%;max-width:100%}body #sendStudy :is(h2,p,output){overflow-wrap:anywhere}body #sendStudy label{display:block;font:italic 16px Georgia;margin:12px 0 6px}body #sendStudy output:not(:empty){display:block;font:17px/1.35 Georgia;margin-bottom:16px}body #sendStudy div{gap:8px;flex-wrap:wrap}'
+ document.head.append(style)
+}
 const d=document.createElement('dialog');d.id='sendStudy';document.body.append(d)
-d.innerHTML='<form><small>STUDY　 /　 '+entry.t.toUpperCase()+'</small><h2>Add to Nodus</h2><p></p><select aria-label="Nodus"></select><input maxlength=70 placeholder="New Nodus name" hidden><div><button type=button>Cancel</button><button>Save to Study</button></div></form>'
+d.innerHTML='<form><small>STUDY　 /　 '+entry.t.toUpperCase()+'</small><h2>Save to Study</h2><p></p><label for="destinationBoard">Study board (Nodus)</label><select id="destinationBoard"></select><output></output><input aria-label="New study board name" maxlength=70 placeholder="New study board name" hidden><div><button type=button>Cancel</button><button>Save to Study</button></div></form>'
 let form=d.firstChild,menu=d.querySelector('select'),input=d.querySelector('input'),data=read()
 d.querySelector('p').textContent=entry.d.slice(0,230)
 data.folders.forEach((f,i)=>menu.add(new Option(f.n,i)))
-menu.add(new Option('＋ New Nodus','new'));menu.value=data.folder>=0?data.folder:'new'
-menu.onchange=()=>{input.required=menu.value==='new';input.hidden=!input.required};menu.onchange()
+menu.add(new Option('＋ New study board','new'));menu.value=data.folder>=0?data.folder:'new'
+menu.onchange=()=>{input.required=menu.value==='new';input.hidden=!input.required;d.querySelector('output').textContent=input.required?'':menu.selectedOptions[0]?.text||''};menu.onchange()
 d.querySelector('button').onclick=()=>d.close()
 if(journal){let b=document.createElement('button');b.type='button';b.textContent='Clip to reader journal';b.onclick=()=>{d.close();journal()};form.append(b)}
 d.onclose=()=>d.remove();d.addEventListener('keydown',e=>e.stopPropagation())
@@ -71,8 +76,13 @@ if(entry.anchor){let a=entry.anchor;entry.refs=[put({n:a.title,t:'Book',src:'Lib
 let i=put(entry,entry.tag||JSON.stringify(entry.anchor||entry.image))
 if(!s.folders[f].ids.includes(i))s.folders[f].ids.unshift(i)
 s.folder=f;try{localStorage.setItem(key,JSON.stringify(s))}catch{alert('Storage full. The item could not be saved.');return}
-window.dispatchEvent(new Event('studySaved'));form.innerHTML='<small>SAVED TO STUDY</small><h2></h2><div><button type=button>Continue</button><button type=button>Open Nodus ↗</button></div>'
-form.querySelector('h2').textContent=s.folders[f].n;form.querySelector('button').onclick=()=>d.close();form.querySelector('button:last-child').onclick=()=>window.frameElement?.openStudyProject?window.frameElement.openStudyProject(i):parent.routeSpace?parent.routeSpace('Study.html?item='+i):location.assign('Study.html?item='+i)
+window.dispatchEvent(new Event('studySaved'));form.innerHTML='<small>SAVED TO STUDY</small><h2></h2><div><button type=button>Continue</button><button type=button>Open study board ↗</button></div>'
+form.querySelector('h2').textContent=s.folders[f].n;form.querySelector('button').onclick=()=>d.close();form.querySelector('button:last-child').onclick=()=>{
+ const url='/Study.html?nodus='+f+'&item='+i
+ d.close()
+ if(top.routeSpace){window.frameElement?.leaveStudy?.();top.routeSpace(url)}
+ else top.location.assign(url)
+}
 }
 d.showModal()
 }

@@ -118,7 +118,7 @@ function checks(ids,selected){
 picked=new Set(selected)
 queueMicrotask(()=>{
 const root=D.querySelector('.pick');if(!ids.length){root.hidden=true;return}
-root.innerHTML='<div class=searchline><input id=findSource placeholder="Search titles, quotes, authors or notes…" aria-label="Search sources"><select id=sortSources><option>Recent</option><option>Title</option><option>Oldest</option></select></div><div class=selectors><select id=typesSource><option value="">All types</option></select><select id=folderSource><option value="">All Nodi</option></select><button type=button id=stars>★ Favourites</button><button type=button id=only></button></div><div id=matches></div><div id=pager><button type=button id=prior>←</button><small id=total></small><button type=button id=after>→</button></div>'
+root.innerHTML='<div class=searchline><input id=findSource placeholder="Search titles, quotes, authors or notes…" aria-label="Search sources"><label class="sourceFilter">Sort by<select id=sortSources><option>Recent</option><option>Title</option><option>Oldest</option></select></label></div><div class=selectors><label class="sourceFilter">Item type<select id=typesSource><option value="">All types</option></select></label><label class="sourceFilter">Study board<select id=folderSource><option value="">All study boards</option></select></label><button type=button id=stars>★ Favourites</button><button type=button id=only></button></div><div id=matches></div><div id=pager><button type=button id=prior>←</button><small id=total></small><button type=button id=after>→</button></div>'
 for(let t of new Set(ids.map(i=>items[i].t)))$('typesSource').add(new Option(t,t))
 s.folders.forEach((f,k)=>$('folderSource').add(new Option(f.n,k)))
 let page=0,only=false,stars=false
@@ -765,3 +765,4 @@ dialog.specimen[open]{display:flex;flex-direction:column}
  body.mix .specimen .specimenRow{grid-template-columns:1fr;gap:6px}
 }
 </style>
+<style>#detail .sourceFilter{display:grid;min-width:0;gap:4px;font:italic 14px Georgia;color:inherit}#detail .sourceFilter select{width:100%;min-width:0;max-width:100%}#detail .selectors{flex-wrap:wrap;align-items:end}#detail .searchline{align-items:end}</style>

@@ -4,7 +4,7 @@ const state=JSON.parse(localStorage.getItem(key)||'null')||{active:0,list:[{name
 const current=()=>state.list[state.active], marks=[]
 let pendingPin=null
 const form=document.createElement('dialog')
-form.innerHTML='<form method=dialog><p>Name your board</p><input required maxlength=42 placeholder="Board name"> <button>Create</button> <button formnovalidate value="cancel">Cancel</button></form>'
+form.innerHTML='<form method=dialog><p>Name your board</p><input required maxlength=42 placeholder="Collection name"> <button>Create</button> <button formnovalidate value="cancel">Cancel</button></form>'
 document.body.append(form)
 $('create').onclick=()=>{form.returnValue='';form.querySelector('input').value='';form.showModal()}
 form.onclose=()=>{
@@ -69,7 +69,7 @@ window.artCredit=i=>{
  credit.textContent=x?[x.title,x.artist,x.date,x.credit].filter(Boolean).join(' · '):artLabel(i)
  if(x){
   const a=document.createElement('a');a.textContent='The Met · Public domain ↗';a.href=x.url;a.target='_blank';a.rel='noopener';a.style.cssText='display:block;color:inherit'
-  credit.append(a)
+  credit.append(' · ',a)
  }
  if(likes.ids.includes(i))credit.append(' · Lazi’s List')
 }
@@ -95,14 +95,14 @@ select.after(browse)
 browse.onclick=()=>{browsing=!browsing;render()}
 
 const selected=i=>!!target()?.ids.includes(i)
-window.refreshPin=()=>{$('pin').textContent=(selected(window.inspecting)?'Remove from ':'＋ Add to ')+(target()?.name||'new board')}
+window.refreshPin=()=>{$('pin').textContent=(selected(window.inspecting)?'Remove from ':'＋ Add to ')+(target()?.name||'new gallery collection')}
 $('pin').onclick=()=>toggle(window.inspecting)
 const wall=document.querySelector('main'),shelf=document.createElement('div')
 shelf.id='boardPage';wall.before(shelf)
 function node(p,tag,title,cls){
  const el=document.createElement(tag);el.textContent=title||'';if(cls)el.className=cls;p.append(el);return el
 }
-const boardsTab=node(select.parentNode,'button','Boards','boardsTab')
+const boardsTab=node(select.parentNode,'button','Collections','boardsTab')
 select.before(boardsTab)
 const collection=document.querySelector('.gTabs span')
 const desktopMenu=location.pathname.endsWith('/Gallery.html')&&matchMedia('(min-width:761px)')
@@ -112,7 +112,7 @@ if(desktopMenu){
  const views=node(head,'div','','galleryViews'),add=node(head,'button','+','galleryAdd')
  const menu=node(document.body,'div','','galleryActions')
  menu.id='galleryActions';menu.popover='auto';add.popoverTargetElement=menu
- add.title='Add art or create a board';add.setAttribute('aria-label',add.title)
+ add.title='Add art or create a collection';add.setAttribute('aria-label',add.title)
  menu.addEventListener('beforetoggle',e=>{
   if(e.newState==='open'){
    const rect=add.getBoundingClientRect()
@@ -162,7 +162,7 @@ function paintBoards(){
  const index=state.list.indexOf(b)
  const block=node(shelf,'section','','artShelf'),head=node(block,'div','','artHead')
  block.dataset.num=index
- const grip=node(head,'button','⠿','boardGrip');grip.draggable=true;grip.title='Drag to reorder boards'
+ const grip=node(head,'button','⠿','boardGrip');grip.draggable=true;grip.title='Drag to reorder collections'
  grip.ondragstart=e=>{dragRow=b;e.dataTransfer.setData('text/plain',b.name)}
  grip.ondragend=clearDrop
  const title=node(head,'button',b.name,'artTitle')
@@ -175,12 +175,12 @@ function paintBoards(){
  const modal=node(document.body,'dialog','','boardOptions')
  modal.onclose=()=>modal.remove()
  node(modal,'h2',b.name)
- const field=node(modal,'input');field.value=b.name;field.maxLength=42;field.setAttribute('aria-label','Board name')
- node(modal,'button','Rename board').onclick=()=>{if(field.value.trim()){b.name=field.value.trim();modal.close();render()}}
- node(modal,'button','Delete board').onclick=()=>{
+ const field=node(modal,'input');field.value=b.name;field.maxLength=42;field.setAttribute('aria-label','Collection name')
+ node(modal,'button','Rename collection').onclick=()=>{if(field.value.trim()){b.name=field.value.trim();modal.close();render()}}
+ node(modal,'button','Delete collection').onclick=()=>{
  modal.replaceChildren();node(modal,'p','Delete “'+b.name+'”? The artworks stay in your collection.')
  node(modal,'button','Cancel').onclick=()=>modal.close()
- node(modal,'button','Delete board').onclick=()=>{
+ node(modal,'button','Delete collection').onclick=()=>{
  state.list.splice(index,1);state.active=0;state.order=groups.filter(x=>x!==b).map(x=>state.list.indexOf(x));modal.close();render()
  }
  }
@@ -235,6 +235,13 @@ function paintBoards(){
 function clearHints(){shelf.querySelectorAll('.above,.below,.dropping,.beforeArt,.afterArt').forEach(n=>n.classList.remove('above','below','dropping','beforeArt','afterArt'))}
 function clearDrop(){dragRow=dragArt=null;clearHints()}
 const studyArt=node($('view').querySelector('footer'),'button','Study ↗','studyArt')
+const viewerDialog=$('view')
+if(parent.openPassage){
+ const spaces=node(viewerDialog,'button','Spaces','viewerSpaces')
+ spaces.style.cssText='position:absolute;left:50%;transform:translateX(-50%);top:8px;z-index:9;background:#191613dd;color:#fff5dc;border-radius:24px;padding:10px 17px;font:italic 16px Georgia'
+ spaces.onclick=()=>parent.openPassage()
+ new MutationObserver(()=>parent.document.body.classList.toggle('artViewing',viewerDialog.open)).observe(viewerDialog,{attributes:true,attributeFilter:['open']})
+}
 studyArt.onclick=()=>{
  const i=window.inspecting
  const modal=node(document.body,'dialog','','artDesk')
@@ -242,10 +249,28 @@ studyArt.onclick=()=>{
  const frame=node(modal,'iframe');frame.title='Artwork study';frame.style.visibility='hidden'
  const art={name:artLabel(i),src:urls[i],id:uploads[i-originalCount]?.key||String(i)}
  art.link=detailRoute
- frame.openStudyProject=i=>{const url='Study.html?item='+i;if(parent.routeSpace)parent.routeSpace(url);else location.assign(url)}
+ const info=museumById.get(i)
+ art.credit=info?[info.title,info.artist,info.date,info.credit].filter(Boolean).join(' · '):art.name
+ const pending=node(modal,'div','','artPending')
+ pending.style.cssText='position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:#191713;color:#eee3cb;text-align:center;padding:25px;z-index:3'
+ const preview=node(pending,'img');preview.alt=art.name;preview.src=art.src
+ preview.style.cssText='max-width:80vw;max-height:53vh;object-fit:contain'
+ const status=node(pending,'div','Opening '+art.name+'…');status.setAttribute('role','status')
+ const back=modal.querySelector('.deskFallback')
+ back.style.cssText='position:absolute;z-index:5;top:8px;left:8px;padding:10px;color:#fff'
+ const retry=node(pending,'button','Retry');retry.hidden=true;retry.style.cssText='font:italic 18px Georgia;color:inherit;padding:12px;text-decoration:underline'
+ retry.onclick=()=>{modal.close();studyArt.click()}
+ function recover(){retry.hidden=false;status.textContent=frame.dataset.workspace?'The artwork is taking longer to load.':'Study is taking longer to open.'}
+ const timer=setTimeout(recover,9000)
+ frame.studyReady=image=>{
+  frame.dataset.workspace='ready'
+  const reveal=()=>{if(!modal.open)return;clearTimeout(timer);frame.dataset.image='ready';pending.remove();back.hidden=true;frame.style.visibility='visible'}
+  if(image.complete&&image.naturalWidth)reveal()
+  else{image.addEventListener('load',reveal,{once:true});image.addEventListener('error',recover,{once:true});if(image.complete)recover()}
+ }
  frame.artwork=art
  frame.leaveStudy=()=>modal.close()
- modal.onclose=()=>modal.remove()
+ modal.onclose=()=>{clearTimeout(timer);modal.remove()}
  frame.addEventListener('load',()=>{
   if(frame.style.visibility==='visible')modal.querySelector('.deskFallback').hidden=true
   if(parent!==window&&parent.bind)parent.bind(frame.contentWindow)
@@ -277,7 +302,7 @@ function render(){
  localStorage.setItem(key,JSON.stringify(state))
  select.replaceChildren(...[all,likes,publicArt,personal,...state.list.filter(b=>b!==all&&!b.curated)].filter(b=>b===current()||!b.curated||b.ids.length).map(b=>new Option(b.name+' · '+b.ids.length,state.list.indexOf(b),false,b===current())))
  browse.hidden=!state.active||!!current().curated
- browse.textContent=browsing?'View board':'＋ Curate'
+ browse.textContent=browsing?'View collection':'＋ Curate'
  const shown=new Set(curatingArt?[...initial,...publicArt.ids,...personal.ids]:browsing&&!current().curated?all.ids:current().ids)
  if(curatingArt)select.replaceChildren(new Option('Lazi’s List · '+likes.ids.length))
  for(const key of Object.keys(marks)){
@@ -292,10 +317,10 @@ function render(){
  continue
  }
  m.style.cssText=''
- m.setAttribute('aria-label',(selected(i)?'Remove from ':'Add to ')+(target()?.name||'new board'))
+ m.setAttribute('aria-label',(selected(i)?'Remove from ':'Add to ')+(target()?.name||'new gallery collection'))
  m.textContent=selected(i)?'✓':'+'
  m.setAttribute('aria-pressed',selected(i))
- m.title=(selected(i)?'Remove from ':'Add to ')+(target()?.name||'new board')
+ m.title=(selected(i)?'Remove from ':'Add to ')+(target()?.name||'new gallery collection')
  }
  if(!browsing&&!curatingArt)for(const i of current().ids)if(marks[i])wall.append(marks[i].parentElement)
  paintBoards()

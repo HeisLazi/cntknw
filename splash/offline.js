@@ -4,9 +4,9 @@ navigator.serviceWorker.register('./sw.js').catch(()=>{})
 })()
 ;(()=>{
 const pages={
- Study:['Study','A Nodus is a board for one idea. Forma shows all your boards together.','Create a Nodus, then drag quotes, notes or artwork details from your archive onto it.','Choose Connect and click two cards to link them. Repeat to remove the link.'],
- Reader:['Library','Select a passage to highlight it, annotate it or add it to a Nodus in Study.','Select one word and choose Define to save it with its sentence. Open Dictionary to find your saved words.','Choose Save offline in Dictionary while connected to keep the built-in books and dictionary on this device.'],
- Gallery:['Gallery','Use the plus on an artwork to save it to a board. Open Boards to arrange your collection.','Open an artwork and choose Study to mark a detail, write a note or draw on the canvas.','Save details to a Nodus to connect them with your reading.']
+ Study:['Study','A Nodus is a study board for one idea. Forma shows all your boards together.','Create a Nodus, then drag quotes, notes or artwork details from your archive onto it.','Choose Connect and click two cards to link them. Repeat to remove the link.'],
+ Reader:['Library','Select a passage to highlight it, annotate it or add it to a study board (Nodus).','Select one word and choose Define to save it with its sentence. Open Dictionary to find your saved words.','Choose Save offline in Dictionary while connected to keep the built-in books and dictionary on this device.'],
+ Gallery:['Gallery','Use the plus on an artwork to save it to a collection. Open Collections to arrange your collection.','Open an artwork and choose Study to mark a detail, write a note or draw on the canvas.','Save details to a Nodus to connect them with your reading.']
 }
 const page=location.pathname.split('/').pop().split('.')[0],tips=pages[page]
 if(!tips)return
@@ -18,13 +18,14 @@ b.style.cssText='display:inline-grid;place-items:center;flex:none;justify-self:e
 container.append(b)
 if(parent!==window&&parent.openPassage){
  const portal=document.createElement('button')
- portal.type='button';portal.title='Switch spaces (Q)';portal.setAttribute('aria-label','Open menu')
+ portal.type='button';portal.title='Switch spaces (Q)';portal.setAttribute('aria-label','Spaces')
  portal.className='spacePortal'
- portal.innerHTML='<img alt="" width="49" height="37" src="assets/29d8a4b19d3dea1a4447.jpeg">'
+ portal.innerHTML='<span>Spaces</span><img alt="" width="49" height="37" src="assets/29d8a4b19d3dea1a4447.jpeg">'
  portal.onclick=()=>parent.openPassage()
  container.append(portal)
  const style=document.createElement('style')
  style.textContent='.spacePortal{display:none!important}@media(min-width:761px) and (hover:hover){body>header button[aria-label="Help"]{display:none!important}body>header button.spacePortal{display:block!important;flex:none;order:99;padding:0;border:0;background:none;cursor:pointer;margin:0;width:49px;height:37px}.spacePortal img{display:block;width:100%;height:100%;object-fit:cover;box-shadow:0 2px 5px #3214}.spacePortal:hover img{filter:brightness(1.12)}}'
+ style.textContent+='.spacePortal{position:relative}.spacePortal span{display:block!important;margin:0;color:inherit;font:italic 15px Georgia}@media(min-width:761px) and (hover:hover){.spacePortal span{position:absolute;inset:0;display:grid;place-items:center;background:#10090088;color:#fff;font-size:14px;text-shadow:0 1px 4px black}}@media(max-width:760px),(hover:none) and (pointer:coarse){body>header button.spacePortal{display:block!important;order:2;margin-left:auto;min-height:40px;background:none;color:inherit;border:0;padding:0}.spacePortal img,body>header button[aria-label="Help"]{display:none!important}}'
  document.head.append(style)
 }
 const d=document.createElement('dialog')

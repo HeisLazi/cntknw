@@ -87,12 +87,12 @@ progress{accent-color:#8f5739}
 <style>.browse #ways #shelfRow button{font:15px Georgia}#ways #shelfRow{margin-left:auto}.browse #ways #shelfRow+small{margin-left:0}#shelfRow{display:flex;align-items:center;gap:9px;font:14px Georgia;white-space:nowrap}#shelfRow select{max-width:190px;width:auto;color:inherit;background:transparent;border:1px solid #98897566;border-radius:20px;padding:6px 11px;font:inherit}#shelfRow option{color:black}#manageShelf{position:fixed;inset:0;margin:auto;max-width:90vw;width:370px;height:fit-content;max-height:75vh;overflow:auto;padding:24px;border:none;border-radius:14px;background:#f6edd8;color:#2a221d;font:16px Georgia}#manageShelf:not([open]){display:none}#manageShelf[open]{display:block}#manageShelf button,#manageShelf input{display:block;padding:10px;color:inherit;background:none;border:1px solid #ad9f87;border-radius:8px;width:100%;margin-top:9px;text-align:left;font:inherit}#manageShelf::backdrop{background:#16110e80}@media(max-width:1050px){#shelfRow{font-size:12px;gap:3px}#shelfRow select{max-width:100px}header{flex-wrap:wrap}}</style><header><div class=logo>cntknw</div><nav><button id=desk>Reading desk</button><button class=active id=archive>Archive</button><button id="dictionaryNav">Dictionary</button></nav><div id=tools><input type=search placeholder="Quick search　 /" aria-label="Search titles, authors or themes"><button id=timeline>Timeline　↗</button></div></header>
 <main><section class=panel><div class=bar><span id=heading>The archive</span><small id=count></small></div><div class=toolbar><button id=all>All books</button><button id=saved>★ Favourites</button><button id=spoken aria-pressed=false>♫ Audio</button><select aria-label="Collection"><option>All collections</option></select><select id=topic aria-label="Subject tag"><option value="">All tags</option></select><select id=dated aria-label="Publication dates"><option value="">All dates</option><option value="known">Dated</option><option value="unknown">Undated</option></select><select id=order aria-label="Sort books"><option value="">Sort by</option><option value="asc">Oldest first</option><option value="desc">Newest first</option><option value="title">Title A–Z</option><option value="author">Author A–Z</option></select><button id=removeYear></button><button id=layout>▦　Grid</button></div><div id=grid class=lines></div></section><aside class=panel><button id=dismiss>← Back to archive</button><div class=info></div></aside></main>
 <dialog id=folio>
-<div id=lit hidden></div><div class=rbar><button id=exit>← Library</button><button id=tocOpen>☰　Contents</button><div id=rt></div><button id="wordBook">Dictionary</button><button id=styleOpen>Aa</button><button id=mark title="Bookmark page" aria-label="Bookmark page"><svg width="15" height="20" viewBox="0 0 16 21"><path d="M2 1H14V19L8 15L2 19Z" stroke="currentColor" stroke-width="1.4"/></svg></button><button id=studyOpen>✎　Study</button></div>
+<div id=lit hidden></div><div class=rbar><button id=exit>← Library</button><button id=tocOpen>☰　Contents</button><div id=rt></div><button id="wordBook">Dictionary</button><button id=styleOpen>Aa</button><button id=mark title="Bookmark page" aria-label="Bookmark page"><svg width="15" height="20" viewBox="0 0 16 21"><path d="M2 1H14V19L8 15L2 19Z" stroke="currentColor" stroke-width="1.4"/></svg></button><button id=studyOpen>Study this book</button></div>
 <div id=spread>
 <div id=paper><div class=running><span id=bookLabel></span><span id=partLabel></span></div>
 <article tabindex=0></article>
 <div id=turns><button id=prev aria-label="Previous page">←</button><span id=pageLabel></span><button id=next aria-label="Next page">→</button></div></div>
-<div id=studio><div id=stabs><button id=notesTab>Journal</button><button id=drawTab>Board</button><select id=workMode aria-label="Study layout"><option value=compare>Compare</option><option value=split>Split</option><option value=focus>Focus</option></select><button id=flip title="Move Study to the other side">⇄ Swap</button><button id=shut aria-label="Close Study">×</button></div>
+<div id=studio><div id=stabs><button id=notesTab>Journal</button><button id=drawTab>Sketchboard</button><select id=workMode aria-label="Study layout"><option value=compare>Compare</option><option value=split>Split</option><option value=focus>Focus</option></select><button id=flip title="Move Study to the other side">⇄ Swap</button><button id=shut aria-label="Close Study">×</button></div>
 <div id=workBody><div id=format role=toolbar aria-label="Text formatting">
 <button data-cmd=bold title="Bold · Ctrl+B"><b>B</b></button><button data-cmd=italic title="Italic · Ctrl+I"><i>I</i></button><button data-cmd=underline title="Underline · Ctrl+U"><u>U</u></button><button data-cmd=strikeThrough title="Strikethrough"><s>S</s></button><button data-cmd=hiliteColor title="Highlight">Mark</button><button data-cmd=fontName title="Inline code">&lt;/&gt;</button><button data-cmd=removeFormat title="Clear formatting">Clear</button></div><div id=notebook><div id=clips></div><div id=entries></div><button id=restoreNote hidden>Undo removal</button><button id=addNote>＋ Write a note</button></div>
 </div><div id=sketch>
@@ -126,7 +126,7 @@ progress{accent-color:#8f5739}
 <div id=stackList role=list aria-label="Layers in front to back order"></div>
 <div id=stackFoot></div>
 </div>
-<canvas id=drawing tabindex=0 aria-label="Study board. Scroll to zoom, hold space and drag to pan."></canvas>
+<canvas id=drawing tabindex=0 aria-label="Sketchboard. Scroll to zoom, hold space and drag to pan."></canvas>
 <div id=railTools></div>
 <div id=zoomBar><button id=lessZoom aria-label="Zoom out">−</button><button id=zoomLevel title="Actual size">100%</button><button id=moreZoom aria-label="Zoom in">+</button><button id=fitMap title="Fit all objects (F)">Fit</button></div>
 <div id=tray hidden></div>
@@ -904,7 +904,7 @@ function journal(){
  }}
  if(note.detail&&viewer.detailThumb){
  link.hidden=false;viewer.detailThumb(link,note.detail)
- const send=document.createElement('button');send.className='sendDetail';send.textContent='＋ Nodus'
+ const send=document.createElement('button');send.className='sendDetail';send.textContent='＋ Study board'
  send.onclick=()=>viewer.sendRegion(note,'Journal');row.insertBefore(send,remove)
  area.addEventListener('click',()=>{if(!getSelection().toString())viewer.showDetail(note.detail)})
  }
@@ -939,7 +939,7 @@ viewer.annotationTargets=()=>{
  })
  B.items.forEach((o,i)=>{
  if(!o.detail||o.orphan)return
- result.push({id:o.id,r:o.detail,name:'Board · Layer '+(i+1),board:true,open(){
+ result.push({id:o.id,r:o.detail,name:'Sketchboard · Layer '+(i+1),board:true,open(){
  tab(true);autoFit=false
  if(o.hidden)o.hidden=false
  setTool('Select');sel.clear();sel.add(o.id)
@@ -1165,7 +1165,7 @@ function applyPaper(value){viewer.dataset.theme=store.theme=value;paint()}
 window.addEventListener('workspaceTheme',e=>applyPaper(e.detail))
 for(let b of viewer.querySelectorAll('[data-theme]'))b.onclick=()=>{if(window.setWorkspaceTheme&&matchMedia('(min-width:761px)').matches)window.setWorkspaceTheme(b.dataset.theme);else applyPaper(b.dataset.theme);persist()}
 function study(on){state.open=on;
- let m=marker();spread.classList.toggle('study',on);R('studyOpen').textContent=on?'❐　Spread':'✎　Study';layout(m);paint();if(on){if(spread.dataset.mode!=='focus'&&canvas.clientWidth>0&&canvas.clientWidth<740&&!lp.hidden)stackOpen(false);if(!state.entries.length)state.entries.push({kind:'Note',text:'',k:chapter,p:page});journal();if(boardMode)cardsOnBoard()}if(spread.classList.contains('study')&&spread.dataset.mode==='focus')R('lit').hidden=true
+ let m=marker();spread.classList.toggle('study',on);R('studyOpen').textContent=on?'❐　Spread':'Study this book';layout(m);paint();if(on){if(spread.dataset.mode!=='focus'&&canvas.clientWidth>0&&canvas.clientWidth<740&&!lp.hidden)stackOpen(false);if(!state.entries.length)state.entries.push({kind:'Note',text:'',k:chapter,p:page});journal();if(boardMode)cardsOnBoard()}if(spread.classList.contains('study')&&spread.dataset.mode==='focus')R('lit').hidden=true
 }
 R('studyOpen').onclick=()=>study(!spread.classList.contains('study'))
 R('flip').onclick=()=>{spread.classList.toggle('left');makeLines();store.left=spread.classList.contains('left');persist()}
@@ -1222,11 +1222,11 @@ function selectedText(){
 article.addEventListener('mouseup',selectedText);window.addEventListener('studySaved',()=>{if(captureRange)markText(captureRange)})
 article.addEventListener('keyup',selectedText)
 article.addEventListener('touchend',()=>setTimeout(selectedText,120))
-R('clip').textContent='＋ Add to Nodus'
+R('clip').textContent='Send to study board'
 R('clip').onclick=()=>{if(!captureRange)return;let a=captureRange;closePop()
 window.toProject({n:a.text.slice(0,45)+(a.text.length>45?'…':''),t:'Quote',src:a.title+' · '+parts[a.chapter][0],d:a.text,anchor:a},clipJournal)}
 const clip=R('clip'),projectClick=clip.onclick
-clip.outerHTML='<div id="clip" hidden><button id="saveLight">Highlight</button><button id="annotate">Annotate</button><button id="defineWord" hidden>Define</button><button id="sendQuote">＋ Nodus</button></div>'
+clip.outerHTML='<div id="clip" hidden><button id="saveLight">Highlight</button><button id="annotate">Annotate</button><button id="defineWord" hidden>Define</button><button id="sendQuote" aria-label="Send to study board">＋ Study board</button></div>'
 const marksButton=document.createElement('button')
 marksButton.textContent='Highlights';marksButton.id='showHighlights'
 R('styleOpen').before(marksButton)
@@ -1297,7 +1297,7 @@ function showList(only){
  if(!list.length)d.insertAdjacentHTML('beforeend','<p>Select a passage to highlight it or add a note.</p>')
  for(let a of list){
  let group=document.createElement('section')
- group.innerHTML='<small></small><blockquote></blockquote><p></p><div><button>Go to text</button><button>Annotate</button><button>＋ Nodus</button><button>Remove</button></div>'
+ group.innerHTML='<small></small><blockquote></blockquote><p></p><div><button>Go to text</button><button>Annotate</button><button>＋ Study board</button><button>Remove</button></div>'
  group.querySelector('small').textContent=parts[a.chapter][0]
  group.querySelector('blockquote').textContent=a.text
  group.querySelector('p').textContent=a.note||''
@@ -2429,7 +2429,7 @@ if(window.frameElement?.artwork){
  const jump=viewer.detailJump=document.createElement('button')
  jump.hidden=true;jump.textContent='View detail ↗';jump.id='detailJump'
  jump.onclick=()=>{const o=activePhoto();if(o?.detail)viewer.showDetail(o.detail)}
- const send=document.createElement('button');send.id='sendBoardDetail';send.textContent='＋ Nodus'
+ const send=document.createElement('button');send.id='sendBoardDetail';send.textContent='＋ Study board'
  send.onclick=()=>{const o=activePhoto();if(o?.detail)viewer.sendRegion(o,'Board')}
  R('drawTab').after(jump,send)
 }
@@ -2736,7 +2736,7 @@ return ()=>{
  if(lib.files[id-sourceCount]?.pdf&&state.pdfCount)pdfSections(state.pdfCount)
  chapter=state.chapter||0;let p=state.page||0
  viewer.style.setProperty('--rs',(store.font||20)+'px');viewer.dataset.theme=store.theme||'cream';R('rt').textContent=books[id][1];R('bookLabel').textContent=books[id][2]+(n===2680?' · G. W. Chrystal':'');if(['#study'].includes(location.hash)){state.open=true;state.mode='focus';state.board=true}state.entries??=state.memo?[{kind:'Note',k:chapter,p,text:state.memo}]:[];spread.dataset.mode=state.mode||'compare';R('workMode').value=spread.dataset.mode
- spread.classList.remove('study');spread.classList.toggle('left',!!store.left);R('studyOpen').textContent='✎　Study'
+ spread.classList.remove('study');spread.classList.toggle('left',!!store.left);R('studyOpen').textContent='Study this book'
  initMap();clips();tab(!!state.board);chapterView(chapter,p);if(state.open)study(true);if(location.hash==='#study')mode('focus')
  article.focus({preventScroll:true});let [i,t]=state.voice||[-1,0];if(playlist[i]?.[3]!==chapter){i=playlist.findIndex(x=>x[3]===chapter);t=0}
  choose(i,openListening,t);openListening=false;if(viewer.readScan&&state.pdfText?.[chapter]){viewer.readScan=false;device.start()}if(returnAnchor){restoreExact(returnAnchor);returnAnchor=null}
@@ -3803,12 +3803,12 @@ dialog.specimen[open]{display:flex;flex-direction:column}
  if(saved.mode==='focus')saved.mode='compare'
  viewer.classList.add('artMode')
  viewer.showModal();show()
- frame.style.visibility="visible"
+
  const paper=q('#paper'),stage=document.createElement('div'),image=new Image()
  stage.id='artStage';image.src=art.src;image.alt=art.name;image.draggable=false
  stage.append(image);paper.append(stage)
  const addArtToBoard=document.createElement('button')
- addArtToBoard.id='addArtwork';addArtToBoard.textContent='＋ Add to board'
+ addArtToBoard.id='addArtwork';addArtToBoard.textContent='＋ Sketchboard'
  q('#rt').after(addArtToBoard)
  addArtToBoard.onclick=async()=>{
  addArtToBoard.disabled=true
@@ -4022,6 +4022,7 @@ dialog.specimen[open]{display:flex;flex-direction:column}
  new ResizeObserver(update).observe(stage)
  q('#exit').textContent='← Gallery'
  viewer.addEventListener('close',()=>frame.leaveStudy())
+ if(frame.studyReady)frame.studyReady(image);else frame.style.visibility='visible'
  update()
 }})()</script>
 <script src="lexicon.js"></script>

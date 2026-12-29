@@ -109,6 +109,30 @@ function card(el,i){
 function transform(){zoom.querySelector('output').textContent=Math.round(z*100)+'%';plane.style.transform=reading?'none':'translate('+x+'px,'+y+'px) scale('+z+')'}
 function resetView(){x=y=0;z=1;field.scrollTop=0;transform()}
 function remember(){if(current)views.set(current,{x,y,z,scroll:field.scrollTop})}
+const notice=document.createElement('div')
+notice.id='linkNotice';notice.setAttribute('role','status');studio.append(notice)
+function related(i){
+ const links=new Set()
+ for(const pair of s.connections?.[savedScope()]||[])if(pair.includes(i))links.add(pair.find(j=>j!==i))
+ if(!overview)for(const j of ids)if(items[i].refs?.includes(j)||items[j].refs?.includes(i))links.add(j)
+ return [...links].filter(j=>cards.has(j)&&j!==i)
+}
+function showLinks(i){
+ const links=related(i)
+ sheet('Connections','<p>'+esc((overview?s.folders:items)[i].n)+'</p>')
+ for(const j of links)action((overview?s.folders:items)[j].n,()=>{focusCard(j);cards.get(j).focus({preventScroll:true})},dialog,'row')
+}
+function counts(){
+ for(const [i,el] of cards){
+  el.querySelector('.linkCount')?.remove()
+  const n=related(i).length
+  if(!n)continue
+  const b=document.createElement('span');b.className='linkCount';b.textContent=n+(n===1?' connection':' connections')
+  b.onpointerdown=e=>e.stopPropagation()
+  b.onclick=e=>{e.stopPropagation();showLinks(i)}
+  el.append(b)
+ }
+}
 function connect(){
  get('#threads')?.remove()
  if(reading)return
@@ -123,11 +147,12 @@ function connect(){
  }
  for(const pair of s.connections?.[savedScope()]||[])line(...pair)
  if(!overview)for(const i of ids)for(const j of items[i].refs||[])line(i,j)
- if(paths.length)plane.insertAdjacentHTML('afterbegin','<svg id="threads" aria-hidden="true" width="2000" height="2000" viewBox="-900 -900 2000 2000" fill="none" stroke="'+(map?'#dcae76':'#893e26')+'" stroke-width="2">'+paths.join('')+'</svg>')
+ if(paths.length)plane.insertAdjacentHTML('afterbegin','<svg id="threads" aria-hidden="true" width="2000" height="2000" viewBox="-900 -900 2000 2000" fill="none" stroke="'+(map?'#dcae76':'#893e26')+'" stroke-width="3">'+paths.join('')+'</svg>')
 }
 function labels(){
- get('#boards').textContent=overview?'Study  /  Boards':'Forma  /  '+(folder()?'Nodus '+String(s.folder+1).padStart(2,'0'):'Archive')
+ get('#boards').textContent=overview?'All study boards':'Forma  /  '+(folder()?'Nodus '+String(s.folder+1).padStart(2,'0'):'Archive')
  get('h1').textContent=linking?(from===null?'Choose a card':'Choose another card'):overview?'Forma':folder()?.n||'All work'
+ get('h1').title=get('h1').textContent
  get('#linkCards').textContent=linking?'Cancel':'Connect'
  get('#linkCards').hidden=reading||ids.length<2
  get('#linkCards').setAttribute('aria-pressed',String(linking))
@@ -171,7 +196,13 @@ function layout(){
  if(!reading&&table){const hero=order.findIndex(i=>overview?s.folders[i].ids.some(k=>visual(items[k])):visual(items[i]));if(hero>0)order.unshift(order.splice(hero,1)[0])}
  order.forEach((i,n)=>{
  const el=document.createElement('article');card(el,i);el.dataset.i=i;el.tabIndex=0;el.setAttribute('role','button')
- el.onkeydown=e=>{if(e.key==='Enter')activate(i)}
+ el.onkeydown=e=>{
+  e.stopPropagation()
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(i)}
+  if(e.key.toLowerCase()==='l'&&related(i).length){e.preventDefault();showLinks(i)}
+ }
+ el.setAttribute('aria-keyshortcuts','L')
+ el.setAttribute('aria-description','Press L to list connections')
  plane.append(el);cards.set(i,el)
  if(reading){el.onclick=()=>activate(i);return}
  const wide=table&&n===0&&(el.className==='art'||order.length===1)
@@ -185,7 +216,7 @@ function layout(){
  bottom[col]=Math.max(bottom[col],p.y+el.offsetHeight+40)
  if(!desktop&&wide)bottom[1]=bottom[0]-16
  })
- loadCrops(plane);connect()
+ if(notice.scope!==savedScope())notice.replaceChildren();counts();loadCrops(plane);connect()
  if(prior){({x,y,z}=prior);transform();field.scrollTop=prior.scroll}
 }
 function activate(i){
@@ -195,7 +226,11 @@ function activate(i){
  const pairs=(s.connections??={})[savedScope()]??=[]
  const idx=pairs.findIndex(p=>p.includes(i)&&p.includes(from))
  if(idx<0)pairs.push([from,i].sort((a,b)=>a-b));else pairs.splice(idx,1)
- save();connect()
+ save();counts();connect()
+ const a=from,removed=idx>=0
+ notice.scope=savedScope();notice.textContent=removed?'Connection removed ':'Connected '
+ action('Undo',()=>{const k=pairs.findIndex(p=>p.includes(a)&&p.includes(i));if(removed&&k<0)pairs.push([a,i]);else if(!removed&&k>=0)pairs.splice(k,1);save();counts();connect();notice.textContent='Undone'},notice,'')
+ clearTimeout(notice.timer);notice.timer=setTimeout(()=>notice.replaceChildren(),10000)
  }
  endLinks();return
  }
@@ -317,9 +352,9 @@ function archive(focus,docked=false){
  results();if(docked)side.scrollTop=before.scroll;if(focus)search.focus()
 }
 function boards(){
- sheet('Forma','<div class="options"></div>')
+ sheet('Forma','<p class="destination">'+esc(overview?'All study boards':folder()?.n||'All work')+'</p><div class="options"></div>')
  const bar=get('.options')
- action('New Nodus',()=>manage(true),bar,'')
+ action('New study board (Nodus)',()=>manage(true),bar,'')
  if(!overview&&folder())action('Manage items',()=>manage(false),bar,'')
  if(desktop)action('Classic view',()=>{location.hash='classic'},bar,'')
  action('All boards',()=>{overview=true;history.replaceState(null,'','Study.html?overview');reset()},dialog,'row')
@@ -327,13 +362,17 @@ function boards(){
  s.folders.forEach((f,i)=>action(f.n,()=>goBoard(i),dialog,'row'))
 }
 function add(){
- sheet('Add to '+(overview?'Archive':folder()?.n||'Archive'),'<div class="options"></div>')
+ sheet('Add','<p class="destination">'+esc(overview?'Archive':folder()?.n||'Archive')+'</p><div class="options"></div>')
  const bar=get('.options')
  if(!overview&&folder())action('From archive',()=>archive(false),bar,'')
- action('New Nodus',()=>manage(true),bar,'')
+ action('New study board (Nodus)',()=>manage(true),bar,'')
  for(const kind of ['Note','Quote','Idea','Artwork','Book','Drawing'])action(kind,()=>{if(overview)s.folder=-1;editor(-1,kind)},dialog,'row')
 }
 get('#boards').onclick=boards
+const heading=get('h1')
+heading.tabIndex=0
+heading.onclick=boards
+heading.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();boards()}}
 function toggleSide(on){pinned=on;localStorage.setItem('cntknw.study.sidebar',on?'open':'closed');layout()}
  get('#archive').onclick=()=>desktop?toggleSide(!pinned):archive(false)
  field.ondragover=e=>{if(desktop&&e.dataTransfer.types.includes('application/x-study'))e.preventDefault()}
@@ -362,8 +401,10 @@ function toggleSide(on){pinned=on;localStorage.setItem('cntknw.study.sidebar',on
 get('#search').onclick=()=>{if(!desktop)return archive(true);if(!pinned)toggleSide(true);side.querySelector('input').focus()}
 get('#plus').onclick=add
 get('#pass').onclick=()=>{
- if(desktop&&parent!==window&&parent.openPassage){parent.openPassage();return}
- sheet('Spaces','<div id="spaces"><a target="_top" href="/mobile/index.html?space=gallery">Gallery</a><a target="_top" href="/mobile/index.html?space=library">Library</a><button>Study</button></div>')
+ if(parent!==window&&parent.openPassage){parent.openPassage();return}
+ sheet('Spaces','<div id="spaces"><a target="_top" href="/mobile/index.html?space=gallery">Gallery</a><a target="_top" href="/mobile/index.html?space=library">Library</a><button>Study boards</button></div><div class="options"><a href="/Account.html" target="_top">Account</a><button id="studyHelp">Help</button></div>')
+ if(parent!==window&&parent.routeSpace)for(const [i,a] of [...get('#spaces').querySelectorAll('a')].entries())a.onclick=e=>{e.preventDefault();dialog.close();parent.routeSpace(i?'Reader.html':'Gallery.html')}
+ get('#studyHelp').onclick=()=>{dialog.close();document.getElementById('spaceTips').showModal()}
  get('#spaces button').onclick=()=>dialog.close()
 }
 const style=document.createElement('style')

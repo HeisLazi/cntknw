@@ -70,6 +70,12 @@ body.open #rail.right{transform:translate(0,-50%)}
 #rail.film button#tips:is(:hover,:focus-visible){background:#ffffff17;outline:1px solid #fff6}
 body:not(.open) #rail{visibility:hidden}
 @media(max-height:430px){#rail.film button:not(#tips){max-height:20vh}}
+@media(max-width:760px),(hover:none) and (pointer:coarse){
+ body.open #rail:not([hidden]){display:grid!important;z-index:12;max-height:94dvh;overflow:auto}
+ body.open #shade{display:block!important;z-index:11}
+ #rail #appearance{display:none}
+}
+body.artViewing #passage{display:none!important}
 </style><button id="passage" title="Switch spaces (Q)" aria-label="Switch spaces" aria-controls="rail"><svg viewBox="0 0 16 20"><path d="M2 4v12M7 5l5 5-5 5"/></svg></button>
 <div id=frames></div><div id=shade></div><div id=rail hidden></div><nav id=mobileTabs aria-label="Spaces"></nav>
 <div id=surface hidden><div id=orbit><svg viewBox="0 0 326 326"></svg><div id=hub>Cancel</div></div></div>
@@ -81,13 +87,13 @@ let mode,current=2,opened=false,choice=-1,x=innerWidth/2,y=innerHeight/2,cx,cy,h
 function studyLocation(){
  if(current!==2||!frames[2]||!frames[2].classList.contains('live'))return
  const u=new URL(frames[2].contentWindow.location.href)
- if(u.pathname.endsWith('/Study.html')&&u.searchParams.has('nodus'))history.replaceState(null,'','Navigate.html?nodus='+encodeURIComponent(u.searchParams.get('nodus'))+'#study')
+ if(u.pathname.endsWith('/Study.html')&&u.searchParams.has('nodus'))history.replaceState(null,'','Navigate.html?nodus='+encodeURIComponent(u.searchParams.get('nodus'))+(u.searchParams.has('item')?'&item='+encodeURIComponent(u.searchParams.get('item')):'')+'#study')
  else if(u.searchParams.has('overview'))history.replaceState(null,'','Navigate.html#study')
 }
 function go(i,url){
  closeNav()
  if(i!==current&&frames[current]){let d=frames[current].contentDocument;d.querySelectorAll('audio,video').forEach(m=>m.pause())}
- document.title=names[i]+" · CNTKNW";current=i;document.body.classList.toggle("studySpace",i===2);history.replaceState(null,"","Navigate.html#"+names[i].toLowerCase())
+ document.body.classList.toggle('artViewing',i===0&&!!frames[0]?.contentDocument.querySelector('#view[open]'));document.title=names[i]+" · CNTKNW";current=i;document.body.classList.toggle("studySpace",i===2);history.replaceState(null,"","Navigate.html#"+names[i].toLowerCase())
  if(!frames[i]){
  let f=document.createElement('iframe');frames[i]=f;f.title=names[i];f.src=url||files[i];f.onload=()=>{let u=new URL(f.contentWindow.location.href),dest=files.findIndex(file=>u.pathname.endsWith('/'+file));if(dest>=0&&dest!==i){go(dest,u.href);f.contentWindow.history.back();return}bind(f.contentWindow);if(i===2)studyLocation();if(current===i)f.contentWindow.focus()};$('frames').append(f)}
  frames.forEach((f,j)=>{f.classList.toggle('live',i===j);f.inert=i!==j})
@@ -116,7 +122,7 @@ function closeNav(){
 function setMode(){
  closeNav()
  rail.hidden=mode==='E';rail.className=mode==='D'?'film':''
- rail.innerHTML=names.map((n,i)=>'<button aria-label="'+n+'">'+(mode==='D'?'<video muted loop playsinline preload=auto src="'+clips[i]+'"></video>':icons[i])+'<span>'+n+'</span></button>').join('')
+ rail.innerHTML=names.map((n,i)=>'<button aria-label="'+(i===2?'Study boards':n)+'">'+(mode==='D'?'<video muted loop playsinline preload=auto src="'+clips[i]+'"></video>':icons[i])+'<span>'+(i===2?'Study boards':n)+'</span></button>').join('')
  ;[...rail.querySelectorAll(':scope > button:not(#tips)')].forEach((b,i)=>{b.onclick=()=>go(i);let v=b.querySelector('video');if(v){b.onmouseenter=()=>{if(picked<0)v.play().catch(()=>{})};b.onmouseleave=()=>{if(picked!==i)v.pause()}}})
 }
 const appearance=document.createElement('div')
@@ -152,7 +158,7 @@ function move(e){
   return
  }
  if(mode!=='E'){
-  if(!opened&&(x<15||e.target.closest?.('#passage'))&&!e.buttons&&e.pointerType!=='touch'&&matchMedia('(min-width:761px) and (hover:hover)').matches)show()
+  if(!opened&&!document.body.classList.contains('artViewing')&&(x<15||e.target.closest?.('#passage'))&&!e.buttons&&e.pointerType!=='touch'&&matchMedia('(min-width:761px) and (hover:hover)').matches)show()
   else if(opened&&(rail.classList.contains('right')?innerWidth-x:x)>rail.offsetWidth+65)closeNav()
   return}
  if(!opened)return
@@ -215,7 +221,7 @@ window.openPassage=()=>{show(true);highlight(current)}
 $('passage').onclick=()=>{show();highlight(current)}
 $('shade').onclick=closeNav
 bind(window);setMode()
-mobileTabs.innerHTML=names.map((n,i)=>'<button type="button" aria-label="'+n+'">'+icons[i]+'<span>'+n+'</span></button>').join('')
+mobileTabs.innerHTML=names.map((n,i)=>'<button type="button" aria-label="'+(i===2?'Study boards':n)+'">'+icons[i]+'<span>'+(i===2?'Study boards':n)+'</span></button>').join('')
 ;[...mobileTabs.children].forEach((b,i)=>{b.onclick=()=>go(i)})
 window.addEventListener('hashchange',()=>{const i=({gallery:0,library:1,study:2})[location.hash.slice(1)];if(i!=null&&i!==current)go(i)})
 const startId=({gallery:0,library:1,study:2})[location.hash.slice(1)]??2

@@ -47,7 +47,7 @@ patch('function turn(to){',`function turn(to){
  if(!restoring&&to!==page){pinnedLine=null;CSS.highlights?.delete('resume-line')}`)
 patch('function chapterView(k,to=0,sound=false){','function chapterView(k,to=0,sound=false){pinnedLine=null;')
 patch("let m=marker();spread.classList.toggle('study',on)","pinLine();spread.classList.toggle('study',on)")
-patch("'✎　Study';layout(m);paint()","'✎　Study';reflowStudy();paint()")
+patch("'Study this book';layout(m);paint()","'Study this book';reflowStudy();paint()")
 patch('if(viewer.open){layout();paint()}','if(viewer.open){reflowStudy();paint()}')
 patch('function turn(to){',`let mobileReady=false
  function rememberLine(){

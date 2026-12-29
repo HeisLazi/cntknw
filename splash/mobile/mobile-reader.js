@@ -462,13 +462,13 @@ function setup(){
    const short=full.split(/\s+\(|, from the series/i)[0]||full
    title.textContent=short
    title.tabIndex=0;title.setAttribute('role','button');title.setAttribute('aria-label',full)
-   const pop=make('div','fullArtTitle',full)
+   const pop=make('div','fullArtTitle',window.frameElement.artwork.credit||full)
    pop.hidden=true;viewer.append(pop)
    const toggleTitle=on=>{pop.hidden=!on;title.setAttribute('aria-expanded',String(on))}
    title.onclick=()=>toggleTitle(pop.hidden)
    title.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();title.click()}}
    viewer.addEventListener('pointerdown',e=>{if(!title.contains(e.target))toggleTitle(false)},true)
-   button('addArtwork','Add artwork to board','M4 4h10v4M4 4v16h16v-9M4 16l5-5 5 5 2-2 4 4M19 2v6M16 5h6')
+   button('addArtwork','Add artwork to sketchboard','M4 4h10v4M4 4v16h16v-9M4 16l5-5 5 5 2-2 4 4M19 2v6M16 5h6')
    $('exit').blur()
    $('artZoom').querySelector('button:last-child').textContent='Fit'
    window.dispatchEvent(new Event('resize'))
@@ -477,7 +477,7 @@ function setup(){
  button('exit','Back to Library','M20 12H4m7-7-7 7 7 7')
  button('tocOpen','Contents','M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11')
  button('wordBook','Dictionary','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14')
- button('studyOpen','Study','M4 16 16 4l4 4L8 20H4zM14 6l4 4M13 20h7')
+ button('studyOpen','Study this book','M4 16 16 4l4 4L8 20H4zM14 6l4 4M13 20h7')
  button('showHighlights','Highlights','M6 16 16 3l5 4-10 13zM6 17l-3 4h6')
  const bar=viewer.querySelector('.rbar')
  const more=document.createElement('button'),tools=document.createElement('div')
@@ -501,7 +501,7 @@ function setup(){
  const on=$('spread').classList.contains('study')
  if(study.dataset.active===String(on)&&study.querySelector('svg'))return
  study.dataset.active=String(on)
- study.setAttribute('aria-label',on?'Return to reading':'Study')
+ study.setAttribute('aria-label',on?'Return to reading':'Study this book')
  study.title=study.getAttribute('aria-label')
  study.innerHTML=on?icon('M3 4h18v16H3zM12 4v16'):glyph
  }

@@ -1,6 +1,6 @@
 const createBoard=$('create')
 const head=document.querySelector('header')
-head.innerHTML='<div class="views"><button id="allArt">Collection</button><button id="showBoards">Boards</button><button id="moreArt" aria-label="Add art or board" aria-expanded="false">＋</button></div><div id="artActions" hidden></div><div id="artFind" hidden><input type="search" placeholder="Search artwork or artist" aria-label="Search artwork or artist"><button>Cancel</button></div><div id="activeBoard"></div>'
+head.innerHTML='<div class="views"><button id="allArt">All art</button><button id="showBoards">Collections</button><button id="moreArt" aria-label="Add art or collection" aria-expanded="false">＋</button></div><div id="artActions" hidden></div><div id="artFind" hidden><input type="search" placeholder="Search artwork or artist" aria-label="Search artwork or artist"><button>Cancel</button></div><div id="activeBoard"></div>'
 const actions=$('artActions'),find=$('artFind'),field=find.firstChild
 actions.append(addArt,createBoard)
 $('activeBoard').append(select,browse)
@@ -15,11 +15,22 @@ function searchArt(open){
  find.hidden=!open
  parent.document.getElementById('artSearch').setAttribute('aria-expanded',String(open))
  if(open){if(boardView){state.active=0;switchView(false)}field.focus()}
- else{field.value='';arrange()}
+ else{field.value='';field.oninput()}
 }
 window.toggleFind=()=>searchArt(find.hidden)
 find.lastChild.onclick=()=>searchArt(false)
-field.oninput=()=>{arrange();scrollTo(0,0)}
+const queryURL=new URL(parent.location.href)
+field.oninput=()=>{
+ const url=new URL(parent.location.href)
+ url.searchParams.set('space','gallery')
+ if(field.value)url.searchParams.set('artSearch',field.value);else url.searchParams.delete('artSearch')
+ parent.history.replaceState(null,'',url)
+ arrange();scrollTo(0,0)
+}
+if(queryURL.searchParams.has('artSearch')){
+ field.value=queryURL.searchParams.get('artSearch')
+ queueMicrotask(()=>searchArt(true))
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);if(!find.hidden)searchArt(false)}})
 const ids=new WeakMap()
 function arrange(){
