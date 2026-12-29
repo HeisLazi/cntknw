@@ -77,13 +77,14 @@ async function check(){
 
 $('logout').onclick=()=>run(async()=>{await signOut();location.replace('/Account.html')})
 const callback=location.origin+'/Account.html'
+const emailCallback=location.origin==='https://www.cntknw.com'?'https://cntknw.com/Account.html':callback
 $('login').onsubmit=e=>{
  e.preventDefault()
  run(async()=>{
   const registering=mode==='create'
   if((registering||mode==='reset')&&$('password').value.length<8)return 'Your password needs at least 8 characters.'
   if(mode==='forgot'){
-   await request('/auth/v1/recover?redirect_to='+encodeURIComponent(callback),{email:$('email').value.trim()})
+   await request('/auth/v1/recover?redirect_to='+encodeURIComponent(emailCallback),{email:$('email').value.trim()})
    show('login')
    return 'If you have an email account here, check your inbox for a reset link.'
   }
@@ -93,7 +94,7 @@ $('login').onsubmit=e=>{
    show('login')
    return 'Password saved. Sign in with your new password.'
   }
-  const s=await request('/auth/v1/'+(registering?'signup?redirect_to='+encodeURIComponent(callback):'token?grant_type=password'),{email:$('email').value.trim(),password:$('password').value})
+  const s=await request('/auth/v1/'+(registering?'signup?redirect_to='+encodeURIComponent(emailCallback):'token?grant_type=password'),{email:$('email').value.trim(),password:$('password').value})
   $('password').value=''
   if(!s.access_token){
    if(registering)show('login')

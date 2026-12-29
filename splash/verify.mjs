@@ -190,6 +190,8 @@ for(const page of ['index.html','Navigate.html','Reader.html','Gallery.html','St
  assert(get('dist/'+page).includes('viewport-fit=cover'),page+' missing viewport-fit=cover')
 }
 const entrancePage=get('dist/index.html')
+assert(entrancePage.includes("location.replace('/Account.html'+location.hash)"))
+assert(get('dist/account.js').includes("https://cntknw.com/Account.html"))
 assert(entrancePage.includes('>Enter</span>')&&entrancePage.match(/Skip to a space/g)?.length===2)
 for(const space of ['gallery','library','study'])assert(entrancePage.split('Navigate.html#'+space).length>=3)
 assert(get('dist/Account.html').includes('Forgot password?')&&get('dist/account.js').includes('/auth/v1/recover?'))
