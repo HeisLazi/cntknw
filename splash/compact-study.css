@@ -1,0 +1,48 @@
+#folio #studio .compactToggle{display:none}
+@media(max-width:760px),(max-width:960px) and (max-height:540px){
+ body #folio #spread.study #studio{position:relative;min-width:0;min-height:0;padding:0 8px;grid-template-rows:39px minmax(0,1fr) 33px;flex:1.48 1 0}
+ body #folio #spread.study[data-mode=split] #studio{flex:2.1 1 0}
+ body #folio #spread.study #paper{flex:1 1 0;min-height:0;min-width:0}
+ body #folio #spread.study #studio #stabs{display:flex;justify-content:space-between;gap:2px;font:14px Georgia}
+ body #folio #spread.study #stabs :is(button,select){margin:0;padding:0 3px;min-height:34px;white-space:nowrap;font-size:14px}
+ body #folio #spread.study #stabs #workMode{width:95px;min-width:91px}
+ body #folio #spread.study #studio .running{display:flex;justify-content:space-between;align-items:center;gap:4px;letter-spacing:0;white-space:nowrap}
+ body #folio #spread.study #studio .running :is(span,button){font:13px Georgia;letter-spacing:0;text-transform:none;color:inherit;padding:2px;opacity:1}
+ body #folio #spread.study #studio .running button{min-height:30px}
+ body #folio #spread.study #studio #sketch{min-height:0;min-width:0;gap:0;padding:0;position:relative}
+ body #folio #spread.study #studio #drawing{min-height:0;height:100%}
+ body #folio #spread.study #studio :is(#mapbar,#format){display:flex;flex:none;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:2px;padding:1px 0;border-bottom:1px solid var(--line);font:14px Georgia}
+ body #folio #spread.study #studio :is(#mapbar,#format) :is(button,select){min-height:34px;margin:0;padding:3px 6px;font-size:14px;white-space:nowrap;grid-column:auto}
+ body #folio #spread.study #studio .compactToggle{display:inline-flex;align-items:center;justify-content:center;min-width:34px}
+ body #folio #spread.study #studio .compactToggle[aria-expanded=true]{text-decoration:underline;text-underline-offset:4px}
+ #folio #studio #brushToggle,
+ #folio #studio #mapHint,
+ #folio #studio:not([data-panel=tools]) #mapbar>:not(#brushToggle,#newIdea,.compactToggle),
+ #folio #studio:not([data-panel=type]) #format>:not(.compactToggle,.fontLaunch,select,[data-rich=bold],[data-rich=italic],[data-rich=underline]),
+ #folio #studio:not([data-panel=ink]) #inkbar{display:none!important}
+ body #folio #spread.study #studio #format .fontLaunch{width:74px}
+ body #folio #spread.study #studio[data-panel=tools] #mapbar,
+ body #folio #spread.study #studio[data-panel=type] #format{flex-wrap:wrap;max-height:80%;overflow:auto;justify-content:start;gap:3px}
+ body #folio #spread.study #studio:is([data-panel=tools],[data-panel=type]) .compactToggle:last-child{order:-1}
+ body #folio #spread.study #studio #sketch #inkbar:not([hidden]){
+ position:absolute;z-index:15;inset:37px 0 auto;max-height:calc(100% - 37px);overflow:auto;background:var(--paper);color:var(--ink);padding:6px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line)}
+ body #folio #spread.study #studio #inkbar label{display:flex;flex:1 0 100%;align-items:center;white-space:nowrap;gap:8px;font:14px Georgia}
+ body #folio #spread.study #studio #inkbar input[type=range]{width:0;flex:1;min-width:30px;accent-color:var(--rust);height:28px}
+ body #folio #spread.study #studio #inkbar output{min-width:48px;text-align:right}
+ body #folio #spread.study #studio #inkbar #brushSliders{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;min-width:0}
+ body #folio #spread.study #studio #inkbar #brushSliders label{min-width:0;width:100%}
+ body #folio #spread.study #studio #inkbar #brushSliders input{flex:1 1 0}
+ body #folio #spread.study #studio:not([data-panel=rail]) :is(#railTools,#zoomBar){display:none}
+ body #folio #spread.study #studio[data-panel=rail] #railTools{background:var(--paper);left:3px;flex-wrap:wrap;max-width:calc(100% - 8px)}
+ body #folio #spread.study #studio #notebook{padding:6px 2px 20px;overscroll-behavior:contain}
+ body #folio #spread.study #studio .writeArea{min-height:5em;scroll-margin-block:12px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ body #folio #spread.study{flex-direction:column}
+ body #folio #spread.study.left{flex-direction:column-reverse}
+}
+@media(max-height:540px) and (orientation:landscape){
+ body #folio #spread.study{flex-direction:row}
+ body #folio #spread.study.left{flex-direction:row-reverse}
+ body #folio #spread.study #studio{min-width:min(330px,58vw)}
+}

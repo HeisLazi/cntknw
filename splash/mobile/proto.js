@@ -305,7 +305,7 @@ function renderCollections() {
       dots.type = 'button';
       dots.className = 'shelfMoreDots';
       dots.setAttribute('aria-label', `Manage shelves for ${b.title}`);
-      dots.textContent = '⋯';
+      dots.innerHTML = '<svg width="22" height="6" viewBox="0 0 22 6" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="2"/><circle cx="11" cy="3" r="2"/><circle cx="19" cy="3" r="2"/></svg>';
       dots.onclick = e => { e.stopPropagation(); openShelfSheet(b); };
       meta.append(prog, dots);
 
@@ -463,7 +463,7 @@ function openBookSheet(b) {
   const pct = state.progress[b.id] || 0;
   const hasAudio = audioSet.has(b.id);
   const related = books.filter(x => x.id !== b.id && (x.genre === b.genre || x.tags.some(t => b.tags.includes(t)))).slice(0, 3);
-  const body = $('bookSheetBody');
+  const body = $('bookSheetBody');body.scrollTop=0;
   body.innerHTML = `
     <div class="bdTop" id="bdTop">
       <div>
@@ -733,7 +733,7 @@ function closeSearch() {
   $('searchRow').hidden = true;
   $('searchPanel').hidden = true;
   $('navRow').hidden = false;
-  $('subBar').hidden = state.section !== 'archive';
+  $('subBar').hidden = false; // Section visibility belongs to the existing data-section rules.
   $('searchOpen').setAttribute('aria-expanded', 'false');
   document.body.style.overflow = '';
   requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
