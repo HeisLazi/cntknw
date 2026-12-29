@@ -119,9 +119,17 @@ new ResizeObserver(arrange).observe(document.documentElement)
  const close=foot.firstElementChild
  dialog.append(close);close.textContent='×';close.className='artClose';close.setAttribute('aria-label','Close artwork')
  const info=node(dialog,'button','•••','artInfo'),count=node(dialog,'output','','artCount')
- info.setAttribute('aria-label','Artwork details and actions')
+ info.setAttribute('aria-label','Artwork options')
+ const strip=node(dialog,'section','','captionBar')
+ const caption=node(strip,'button','','artCaption')
+ const details=node(strip,'button','Details')
+ const save=node(strip,'button','Save')
+ const hide=node(strip,'button','×');hide.setAttribute('aria-label','Hide artwork caption')
+ hide.onclick=()=>{strip.hidden=true;info.focus()}
+ save.onclick=()=>{$('keep').click()}
+ caption.onclick=details.onclick=()=>{panel.classList.remove('optionsOnly');expand(true)}
  function expand(on){panel.hidden=!on;info.setAttribute('aria-expanded',String(on))}
- info.onclick=()=>expand(panel.hidden)
+ info.onclick=()=>{panel.classList.toggle('optionsOnly',panel.hidden);expand(panel.hidden);strip.hidden=false}
  const openDesk=node(dialog,'button','Study','openDesk')
  openDesk.onclick=()=>{expand(false);studyArt.click()}
  const original=window.show
@@ -147,6 +155,11 @@ new ResizeObserver(arrange).observe(document.documentElement)
    arrows[0].disabled=pos===0;arrows[1].disabled=pos===list.length-1
    const i=list[pos]
    original(i);syncBlur();reset();expand(false);dialog.classList.remove('quiet')
+   strip.hidden=false
+   const record=window.galleryRecords[i]
+   caption.replaceChildren()
+   node(caption,'strong',artLabel(i).split(', also known as')[0])
+   node(caption,'span',record?.artist||(record?'Artist unknown':'My upload'))
    pic.alt=artLabel(i);count.textContent=(pos+1)+' / '+list.length
    for(const j of [pos-1,pos+1])if(list[j]!=null)new Image().src=urls[list[j]]
  }

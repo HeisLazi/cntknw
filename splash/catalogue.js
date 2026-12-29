@@ -4,7 +4,7 @@ const state=JSON.parse(localStorage.getItem(key)||'null')||{active:0,list:[{name
 const current=()=>state.list[state.active], marks=[]
 let pendingPin=null
 const form=document.createElement('dialog')
-form.innerHTML='<form method=dialog><p>Name your board</p><input required maxlength=42 placeholder="Collection name"> <button>Create</button> <button formnovalidate value="cancel">Cancel</button></form>'
+form.innerHTML='<form method=dialog><p>Name your collection</p><input required maxlength=42 placeholder="Collection name"> <button>Create</button> <button formnovalidate value="cancel">Cancel</button></form>'
 document.body.append(form)
 $('create').onclick=()=>{form.returnValue='';form.querySelector('input').value='';form.showModal()}
 form.onclose=()=>{
@@ -63,13 +63,13 @@ all.ids=[...publicArt.ids,...visibleOriginal,...personal.ids]
 const credit=document.createElement('div')
 credit.style.cssText='font:14px Georgia;padding:10px;max-width:74vw;line-height:1.45'
 $('view').querySelector('img').after(credit)
-window.artLabel=i=>museumById.get(i)?.title||uploads[i-originalCount]?.name||'Artwork '+(i+1)
+window.artLabel=i=>museumById.get(i)?.title||window.galleryRecords[i]?.description||uploads[i-originalCount]?.name||'Artwork '+(i+1)
 window.artCredit=i=>{
  const x=museumById.get(i)
- credit.textContent=x?[x.title,x.artist,x.date,x.credit].filter(Boolean).join(' · '):artLabel(i)
+ credit.textContent=x?[x.title,x.artist,x.date,x.credit].filter(Boolean).join(' · '):artLabel(i)+(window.galleryRecords[i]?' · Artist unknown':'')
  if(x){
   const a=document.createElement('a');a.textContent='The Met · Public domain ↗';a.href=x.url;a.target='_blank';a.rel='noopener';a.style.cssText='display:block;color:inherit'
-  credit.append(' · ',a)
+  credit.append(a)
  }
  if(likes.ids.includes(i))credit.append(' · Lazi’s List')
 }
@@ -235,6 +235,25 @@ function paintBoards(){
 function clearHints(){shelf.querySelectorAll('.above,.below,.dropping,.beforeArt,.afterArt').forEach(n=>n.classList.remove('above','below','dropping','beforeArt','afterArt'))}
 function clearDrop(){dragRow=dragArt=null;clearHints()}
 const studyArt=node($('view').querySelector('footer'),'button','Study ↗','studyArt')
+function positionGrid(){
+ if(location.pathname.endsWith('art-grid.html')||boardView)return
+ wall.style.cssText='position:relative;columns:auto!important;padding:0;margin:0 3vw 3vw'
+ const width=wall.clientWidth
+ if(!width)return
+ const cols=width<550?2:width<880?3:4,gap=cols===2?10:18
+ const w=(width-(cols-1)*gap)/cols,levels=Array(cols).fill(0)
+ for(const card of wall.children){
+  if(card.hidden)continue
+  const img=card.querySelector('img')
+  const [x,y]=gridSizes[img.getAttribute('src')]||[img.naturalWidth||1,img.naturalHeight||1]
+  const top=Math.min(...levels),col=levels.indexOf(top)
+  card.style.cssText='position:absolute;left:'+col*(w+gap)+'px;top:'+top+'px;width:'+w+'px;margin:0'
+  levels[col]+=w*y/x+gap
+ }
+ wall.style.height=Math.max(...levels)+'px'
+}
+new ResizeObserver(positionGrid).observe(wall)
+wall.addEventListener('load',e=>{if(e.target.src.startsWith('blob:'))positionGrid()},true)
 const viewerDialog=$('view')
 if(parent.openPassage){
  const spaces=node(viewerDialog,'button','Spaces','viewerSpaces')
@@ -307,22 +326,25 @@ function render(){
  if(curatingArt)select.replaceChildren(new Option('Lazi’s List · '+likes.ids.length))
  for(const key of Object.keys(marks)){
  const i=Number(key),m=marks[i]
+ const label=artLabel(i),img=m.parentElement.querySelector('img')
+ if(window.galleryRecords[i]?.description){img.alt=label+' · Artist unknown';img.parentElement.title=img.alt}
  m.parentElement.hidden=!shown.has(i)
  if(curatingArt){
  const yes=likes.ids.includes(i)
  m.textContent=yes?'✓':'+'
  m.title=(yes?'Remove from ':'Add to ')+'Lazi’s List'
- m.setAttribute('aria-label',m.title);m.setAttribute('aria-pressed',yes)
+ m.setAttribute('aria-label',m.title+' · '+label);m.setAttribute('aria-pressed',yes)
  m.style.cssText='opacity:1;visibility:visible;background:'+(yes?'#f4daaa;color:#201c16':'#191711dd;color:white')
  continue
  }
  m.style.cssText=''
- m.setAttribute('aria-label',(selected(i)?'Remove from ':'Add to ')+(target()?.name||'new gallery collection'))
+ m.setAttribute('aria-label',(selected(i)?'Remove from ':'Add to ')+(target()?.name||'new gallery collection')+' · '+label)
  m.textContent=selected(i)?'✓':'+'
  m.setAttribute('aria-pressed',selected(i))
  m.title=(selected(i)?'Remove from ':'Add to ')+(target()?.name||'new gallery collection')
  }
  if(!browsing&&!curatingArt)for(const i of current().ids)if(marks[i])wall.append(marks[i].parentElement)
+ positionGrid()
  paintBoards()
  refreshPin()
 }

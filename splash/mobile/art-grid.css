@@ -73,3 +73,13 @@ body dialog.artDesk[open]:has(iframe[style*="visible"]){padding:0!important;grid
 body .artDesk:has(iframe[style*="visible"]) .deskFallback{display:none!important}
 body .artDesk iframe[style*="visible"]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 body dialog.artDesk[open]{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;inset:0!important;margin:0!important;border:0;box-sizing:border-box}
+
+#view .captionBar:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#100d09dc 35%);color:#fff4df;padding:34px 8px max(12px,env(safe-area-inset-bottom)) 15px;z-index:3}
+#view .captionBar button{font:italic 15px Georgia;padding:4px 7px;min-height:44px;color:inherit}
+#view .captionBar .artCaption{text-align:left;padding:0}
+.artCaption strong,.artCaption span{display:block;font:italic 17px Georgia;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.artCaption span{font:14px Georgia;opacity:.85;margin-top:4px}
+#view .openDesk{bottom:calc(88px + env(safe-area-inset-bottom))}
+#view:has(.captionBar[hidden]) .openDesk{bottom:18px}
+#view.quiet .captionBar,#view:has(.artPanel:not([hidden])) .captionBar,#view .optionsOnly footer,#view .optionsOnly>div{display:none!important}
+@media(max-height:480px){#view .openDesk{bottom:78px}}

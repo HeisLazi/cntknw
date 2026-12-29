@@ -301,6 +301,26 @@ function focusCard(i){
 function details(i){
  const o=items[i]
  sheet(o.n,(visual(o)?picture(o):'')+'<cite>'+esc(o.src||o.t)+'</cite><p>'+esc(o.d||'')+'</p>')
+ const record=o.provenance
+ if(record?.url&&record.url.startsWith('https://www.metmuseum.org/')&&o.d===window.artCitation(record)){
+  const text=dialog.querySelector('p')
+  text.textContent=[record.artist,record.date,record.credit].filter(Boolean).join(' · ')
+  const source=document.createElement('a');source.href=record.url;source.target='_blank';source.rel='noopener';source.textContent=record.institution;source.style.color='inherit'
+  text.after(source)
+ }
+ if(record){
+  const citation=window.artCitation(record)
+  const tools=document.createElement('div');tools.className='options'
+  const copy=document.createElement('button');copy.textContent='Copy citation'
+  copy.onclick=async()=>{
+   try{await navigator.clipboard.writeText(citation);copy.textContent='Copied'}
+   catch{const field=document.createElement('textarea');field.readOnly=true;field.value=citation;tools.after(field);field.select()}
+  }
+  const download=document.createElement('a');download.textContent='Export citation'
+  download.href='data:text/plain;charset=utf-8,'+encodeURIComponent(citation+'\n')
+  download.download='artwork-citation.txt'
+  tools.append(copy,download);dialog.append(tools)
+ }
  loadCrops(dialog)
  if(sourceURL(o))action(o.artId?'Open detail':o.anchor?'Return to passage':'Open source',()=>visit(i))
  if(!overview&&cards.has(i))action('Find on board',()=>focusCard(i))

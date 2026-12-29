@@ -13,8 +13,8 @@ Mark a fix verified only after testing the built UI and checking screenshots. Re
 | 03 | 6 | P2 | Open | The sign-in form has no visible password recovery path | — |
 | 04 | 6 | P3 | Open | Registration changes little besides the heading and button | — |
 | 05 | 6 | P3 | Open | The passage makes the other rooms hard to see | — |
-| 06 | 5 | P2 | Open | 41 of 59 works have only a number for a name | — |
-| 07 | 5 | P2 | Open | Grid order is difficult to predict | — |
+| 06 | 5 | P2 | Verified locally | 41 of 59 works have only a number for a name | Inspected the 41 uncredited images and wrote visual descriptions. At 1280px verified 59 distinct accessible image names, including 41 marked Artist unknown. |
+| 07 | 5 | P2 | Verified locally | Grid order is difficult to predict | 1280px four columns and 390px two columns · Tab passed from Wave to its Add button and Socrates. Viewer opened at 2/59 and Next advanced to the Degas work. |
 | 08 | 4 | P2 | Verified locally | Study can appear empty while opening an artwork | 360×740 · delayed the workspace request locally. Socrates preview, status, Gallery and Retry stayed visible. Retry eventually opened the painting and journal. Original cause unconfirmed. |
 | 09 | 4 | P3 | Verified locally | Two nearby arrows do unrelated things | 1280px · counter, Spaces and blur control occupy separate positions. Tested Previous and Next at 1440px without the edge switcher. |
 | 10 | 4 | P3 | Verified locally | The art workspace drops the title while keeping Dictionary | 360px main and 390px mobile · Socrates title visible, expanded credits show artist, date and museum. No Dictionary in art header. |
@@ -37,7 +37,7 @@ Mark a fix verified only after testing the built UI and checking screenshots. Re
 | 27 | 3 | P2 | Verified locally | A visible query stops applying in Timeline and World map | 390px · Metamorphosis retained across all views. Missing location explained. Edited nonsense query stayed in map and showed zero in both modes. |
 | 28 | 3 | P2 | Verified locally | Map points and search modes need clearer alternatives | 390px · keyboard selected United States (3), with focus visible and pressed state on place and World map. Physical screen reader untested. |
 | 29 | 3 | P2 | Verified locally | The dictionary leads with an obsolete sense | 390px and 1280px · vermin now leads with the animal and insect sense. Expanded historical Webster entry shows Obsolete. Source files do not identify edition year. |
-| 30 | 5 | P3 | Open | The reader loads a Three.js build that warns about deprecation | — |
+| 30 | 5 | P3 | Verified locally | The reader loads a Three.js build that warns about deprecation | 1280px · opened Deep search, saw loading state and location selector, rotated globe with ArrowRight, returned to Metamorphosis. No browser errors or warnings. Offline fallback not forced. |
 | 31 | 1 | P1 | Verified locally | Escape silently discards a new note | [Desktop and mobile checks](#31-study-note-recovery) |
 | 32 | 4 | P2 | Verified locally | The word “board” has several meanings | 390px · artwork actions distinguish gallery collection, Study board and Sketchboard. Forma subtitle checked on desktop. |
 | 33 | 4 | P2 | Verified locally | Source filters have no distinct names in the browser snapshot | 1440px · opened Note and visually checked Sort by, Item type and Study board. All three combobox names exposed. |
@@ -45,8 +45,8 @@ Mark a fix verified only after testing the built UI and checking screenshots. Re
 | 35 | 4 | P2 | Verified locally | The primary route out of Study looks like an image | 360×740 · visible Spaces control opens the illustrated destinations above local controls. |
 | 36 | 4 | P2 | Verified locally | Open Nodus shows a board at a Gallery address | 390px · saved Socrates, opened Study with nodus and item in address, reloaded into details, Back restored Socrates search and one result. |
 | 37 | 4 | P2 | Verified locally | The board picker conceals which destination is selected | 390px new name field and 320px existing selection checked. Full name visible below picker and safe gutters on both sides. |
-| 38 | 5 | P2 | Open | The malformed source credit is copied into saved work | — |
-| 39 | 5 | P3 | Open | Provenance and saving are both hidden under the ellipsis | — |
+| 38 | 5 | P2 | Verified locally | The malformed source credit is copied into saved work | Saved an unattributed work on desktop and Socrates on mobile. Reopened the older Socrates entry in Study, checked separators and the museum link ending in 436105. At 390 × 844 the copied citation matched the plain-text export including the museum URL. The browser did not confirm file download. |
+| 39 | 5 | P3 | Verified locally | Provenance and saving are both hidden under the ellipsis | 390px · title, Jacques Louis David, Details and Save visible on opening. Saved to an existing board without opening the overflow menu. |
 | 40 | 4 | P1 | Verified locally | Desktop Ink makes the Map heading almost invisible | 1440×900 · inspected Forma on dark Map with Ink and Ivory, plus 360px breadcrumb and recenter button. |
 | 41 | 4 | P2 | Verified locally | The connection is visible only as a thin line in the tested Map overview | 1440px · connected Portraits and Landscapes, checked counts and line, pressed L to open named connections, then verified Undo and removal. Also checked removal at 360px. |
 | 42 | 4 | P3 | Verified locally | Different menus expose different tools | Desktop rail and Study Spaces share Ink, Ivory, Account and Help. At 360 and 390px checked Gallery, Library, Study boards, Account and Help. Theme controls remain desktop only. |
@@ -90,3 +90,7 @@ Verified locally in the built guest preview, including 320 × 568, 360 × 740 an
 - Artwork loading was tested with a delayed local response. The preview remained visible and Retry recovered after a delay. The cause of the original stall is still unknown.
 - Checked Map connections, keyboard access to related boards with L, and Undo. Checked the long board name and selected item after reload, then returned to the filtered Gallery with Back.
 - Account and Help are available on phone and desktop. Ink and Ivory remain desktop controls. Physical devices and assistive technology were not tested.
+
+## Phase 5 local check
+
+37 of 42 verified locally. Reviewed Gallery at 1280 and 390 CSS pixels and checked the globe in desktop Deep search. The 41 works without confirmed credits use visual descriptions and Artist unknown. Browser widths simulate devices. Build, release verification, account and import checks passed. No deployment.

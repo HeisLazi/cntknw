@@ -50,7 +50,21 @@ window.paintArtThumb=async el=>{
 }
 
 (()=>{
-const key='cnt-study-projects-v1',read=()=>JSON.parse(localStorage.getItem(key)||'null')||{items:[],folders:[],pos:{},folder:-1}
+const key='cnt-study-projects-v1',read=()=>{
+ const state=JSON.parse(localStorage.getItem(key)||'null')||{items:[],folders:[],pos:{},folder:-1}
+ for(const o of state.items){
+  const r=window.galleryRecords?.[o?.gallery]
+  if(!r||o.provenance||o.t!=='Artwork'||o.src!=='Gallery')continue
+  o.provenance=r
+  const old=r.title||'Artwork '+(Number(o.gallery)+1)
+  if(o.n===old)o.n=r.title||r.description
+  const text=[old,r.artist,r.date,r.credit].filter(Boolean).join(' · ')
+  const suffix=(o.d||'').replace(/ · Lazi’s List$/,'').replace(/(?: · )?The Met · Public domain ↗︎?$/,'')
+  if(suffix===text)o.d=window.artCitation(r)
+ }
+ return state
+}
+window.artCitation=r=>[r.title||r.description,r.artist||'Artist unknown',r.date,r.credit,r.institution,r.url].filter(Boolean).join(' · ')
 window.studyRead=read
 window.toProject=(entry,journal)=>{
 if(!document.getElementById('destinationStyle')){
@@ -61,7 +75,13 @@ if(!document.getElementById('destinationStyle')){
 const d=document.createElement('dialog');d.id='sendStudy';document.body.append(d)
 d.innerHTML='<form><small>STUDY　 /　 '+entry.t.toUpperCase()+'</small><h2>Save to Study</h2><p></p><label for="destinationBoard">Study board (Nodus)</label><select id="destinationBoard"></select><output></output><input aria-label="New study board name" maxlength=70 placeholder="New study board name" hidden><div><button type=button>Cancel</button><button>Save to Study</button></div></form>'
 let form=d.firstChild,menu=d.querySelector('select'),input=d.querySelector('input'),data=read()
-d.querySelector('p').textContent=entry.d.slice(0,230)
+const preview=d.querySelector('p'),record=entry.provenance
+preview.textContent=entry.d.slice(0,230)
+if(record?.url?.startsWith('https://www.metmuseum.org/')){
+ preview.textContent=[record.title,record.artist,record.date,record.credit].filter(Boolean).join(' · ')
+ const source=document.createElement('a');source.textContent=record.institution;source.href=record.url
+ source.style.color='inherit';source.target='_blank';source.rel='noopener';preview.append(' · ',source)
+}
 data.folders.forEach((f,i)=>menu.add(new Option(f.n,i)))
 menu.add(new Option('＋ New study board','new'));menu.value=data.folder>=0?data.folder:'new'
 menu.onchange=()=>{input.required=menu.value==='new';input.hidden=!input.required;d.querySelector('output').textContent=input.required?'':menu.selectedOptions[0]?.text||''};menu.onchange()

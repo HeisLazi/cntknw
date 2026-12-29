@@ -8,6 +8,13 @@ const read=f=>readFileSync(dist+f,'utf8'),write=(f,s)=>writeFileSync(dist+f,s)
 for(const f of ['collection.css','hall.woff2'])copyFileSync(gallery+f,dist+f)
 copyFileSync(root+'identity/splash-share.jpg',dist+'splash-share.jpg')
 for(const f of ['shelves.css','catalogue.js','imports.js'])copyFileSync(root+f,dist+f)
+for(const file of ['three.module.js','three.core.js'])copyFileSync(gallery+'vendor/'+file,dist+file)
+const descriptions=JSON.parse(readFileSync(root+'art-descriptions.json','utf8'))
+const works=JSON.parse(readFileSync(root+'public-art/list.json','utf8'))
+const records=Object.fromEntries(works.map(({id,title,artist,date,credit,source,url})=>[100000+id,{title,artist,date,credit,institution:source,url}]))
+for(const [id,description] of Object.entries(descriptions))records[id]={description,artist:null}
+write('bridge.js','window.galleryRecords='+JSON.stringify(records)+';\n'+read('bridge.js'))
+write('catalogue.js','const gridSizes='+readFileSync(root+'mobile/art-sizes.json','utf8')+';\n'+read('catalogue.js'))
 const site='https://cntknw.com/'
 const pages={
  'index.html':['CNTKNW — Art, Books and Study','explore art, read great works and connect on a deeper personal level to it all.'],

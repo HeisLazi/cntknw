@@ -1,4 +1,4 @@
-const shell='cnt-shell-type-29',pack='cnt-reading-3'
+const shell='cnt-shell-type-30',pack='cnt-reading-3'
 const core=['sync.js','account.js','Account.html','formats.js','book-import.js','device-reader.js','pdf/pdf.js','pdf/worker.js','covers.js','covers.css','cover-art.json','pronunciation-license.txt','Reader.html','Study.html','Navigate.html','Gallery.html','Study-Next.html','bridge.js','imports.js','shelves.css','collection.css','catalogue.js','lexicon.js','lexicon.css','offline.js','reading.json','favicon.svg']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(shell)
@@ -24,7 +24,7 @@ self.addEventListener('fetch',e=>{
  if(!k||k==='index.html'){
  e.respondWith(fetch(r).then(x=>x.ok?x:Promise.reject()).catch(()=>Response.redirect(new URL('Reader.html',self.location).href)));return
  }
- if(core.includes(k)){
+ if(core.includes(k)||k==='three.module.js'||k==='three.core.js'){
  e.respondWith((async()=>{const c=await caches.open(shell)
  try{const x=await fetch(r);if(x.ok){await c.put(k,x.clone());return x}}catch{}
  return await c.match(k)||Response.error()})());return
