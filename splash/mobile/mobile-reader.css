@@ -368,3 +368,8 @@ body #folio #spread #paper #textPane.flow{overflow-y:auto;overscroll-behavior:co
 body #folio #spread #paper #textPane.flow article{height:auto!important;max-height:none!important;column-count:auto!important;column-width:auto!important;touch-action:pan-y pinch-zoom;overflow:visible!important;overscroll-behavior:auto;padding-bottom:1em}
 body #folio #spread #paper #textPane.flow{display:block}
 body #folio #spread #paper #textPane.flow article{display:flow-root;margin-inline:auto}
+/* Keep a whole number of body lines in the scrollable reading window. */
+body #folio #spread.study #paper #textPane:not(.flow){
+ height:round(down,100%,var(--line-step,1px));
+ align-self:center;
+}

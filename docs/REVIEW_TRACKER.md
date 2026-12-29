@@ -18,25 +18,25 @@ Mark a fix verified only after testing the built UI and checking screenshots. Re
 | 08 | 4 | P2 | Open | Study can appear empty while opening an artwork | — |
 | 09 | 4 | P3 | Open | Two nearby arrows do unrelated things | — |
 | 10 | 4 | P3 | Open | The art workspace drops the title while keeping Dictionary | — |
-| 11 | 3 | P2 | Open | An empty search suggests editing shelves | — |
-| 12 | 3 | P2 | Open | Deep search shrinks a book to a 56 px column | — |
-| 13 | 3 | P3 | Open | The result counter says “1 BOOKS” | — |
-| 14 | 3 | P2 | Open | All books creates a very long page and loses search controls on scroll | — |
-| 15 | 3 | P3 | Open | Changing shelves exits the time and place view | — |
+| 11 | 3 | P2 | Verified locally | An empty search suggests editing shelves | 360px · unmatched query on Lazi’s List offers Search all books and Clear filters. |
+| 12 | 3 | P2 | Verified locally | Deep search shrinks a book to a 56 px column | 360px · globe above full-width place control and readable Metamorphosis card. |
+| 13 | 3 | P3 | Verified locally | The result counter says “1 BOOKS” | 360px · 1 book and 0 books checked in Deep search. |
+| 14 | 3 | P2 | Verified locally | All books creates a very long page and loses search controls on scroll | 360px · 36 of 1,371 initially, then 72. Opened The Return of the Native and returned to its row. Search shortcut visible. Physical phone profiling pending. |
+| 15 | 3 | P3 | Verified locally | Changing shelves exits the time and place view | 360px · changed Collections to Lazi’s List then All books inside Deep search. Globe stayed open. |
 | 16 | 2 | P1 | Verified locally | The drawing canvas can collapse to zero height | 360 × 640 and 844 × 390. All three layouts measured for book and art. Pen strokes survived layout changes. |
 | 17 | 2 | P1 | Verified locally | Footer text and drawing controls paint over each other | Checked Size, Opacity, timer, status and Export in portrait and landscape. Larger system text untested. |
 | 18 | 2 | P2 | Verified locally | Formatting takes more room than the note | Checked 360 × 640 journal and typed a paragraph in artwork Compare. Physical keyboard and touch retest pending. |
 | 19 | 4 | P2 | Open | Two Study controls lead to different workspaces | — |
-| 20 | 3 | P3 | Open | Page references change dramatically with the workspace | — |
+| 20 | 3 | P3 | Verified locally | Page references change dramatically with the workspace | 390px → 360px · opened Part I bookmark from Contents after reflow from 50 to 67 pages. Same “between its four familiar walls” passage visible. Older bookmarks retain page fallback. |
 | 21 | 2 | P1 | Verified locally | Opening Search from Reading desk can remove the Archive toolbar | 360 × 640. Desk search with and without text, then Archive. All controls returned. |
-| 22 | 3 | P2 | Open | Continue Reading opens a generic “Read now” sheet | — |
+| 22 | 3 | P2 | Verified locally | Continue Reading opens a generic “Read now” sheet | 390px · Continue Reading opened Part I directly at page 4. After advancing two pages the shelf updated from 2% to 3% on close. |
 | 23 | 2 | P3 | Verified locally | Short widths split even a single book title awkwardly | Checked Metamorphosis and Alice at 320 and 360 px. Related book sheet resets to top. Larger system text untested. |
 | 24 | 2 | P2 | Verified locally | Shelf actions are hard to spot against dark backgrounds | 320 and 360 px. Checked Audio and ellipsis, measured 44 × 44 and opened Shelves directly. Outdoor contrast untested. |
-| 25 | 3 | P3 | Open | The duration changes from the whole book to one part without a clear mobile label | — |
-| 26 | 3 | P1 | Open | Original publication era includes ebook release dates | — |
-| 27 | 3 | P2 | Open | A visible query stops applying in Timeline and World map | — |
-| 28 | 3 | P2 | Open | Map points and search modes need clearer alternatives | — |
-| 29 | 3 | P2 | Open | The dictionary leads with an obsolete sense | — |
+| 25 | 3 | P3 | Verified locally | The duration changes from the whole book to one part without a clear mobile label | 360px and 1280px · Full audiobook 02:23:47 in details vs Part 1 46:42 at scrubber. Opened Contents with all three parts. |
+| 26 | 3 | P1 | Verified locally | Original publication era includes ebook release dates | 390px · Timeline shows Kennedy 1961 and Constitution 1787. Build uses Reader dates for 1,018 works, others undated. Spot check only. |
+| 27 | 3 | P2 | Verified locally | A visible query stops applying in Timeline and World map | 390px · Metamorphosis retained across all views. Missing location explained. Edited nonsense query stayed in map and showed zero in both modes. |
+| 28 | 3 | P2 | Verified locally | Map points and search modes need clearer alternatives | 390px · keyboard selected United States (3), with focus visible and pressed state on place and World map. Physical screen reader untested. |
+| 29 | 3 | P2 | Verified locally | The dictionary leads with an obsolete sense | 390px and 1280px · vermin now leads with the animal and insect sense. Expanded historical Webster entry shows Obsolete. Source files do not identify edition year. |
 | 30 | 5 | P3 | Open | The reader loads a Three.js build that warns about deprecation | — |
 | 31 | 1 | P1 | Verified locally | Escape silently discards a new note | [Desktop and mobile checks](#31-study-note-recovery) |
 | 32 | 4 | P2 | Open | The word “board” has several meanings | — |
@@ -74,3 +74,11 @@ Guest preview on the built site. These are browser viewport tests. Live deployme
 - Main reader, findings 16–18. Checked the canvas element itself, drew diagonal pen strokes between opposite corners, changed layouts and checked the marks. Confirmed Draw selects Pen. Inspected collapsed and expanded toolbars at 320 × 568, the 390 × 844 brush controls and both landscape slider values. A 320 px book board retained 104 px of canvas in Compare with menus closed. Typed a paragraph and moved to its start in the artwork journal.
 - Mobile Library, findings 21, 23 and 24. Verified both search return paths, title wrapping, direct shelf management and audio labels. Checked the header of a related book after leaving a scrolled sheet.
 - Follow-up on hardware. Check larger system fonts, on-screen keyboard behavior, outdoor readability and touch drawing.
+
+## Phase 3 · Reading and search
+
+Verified locally in the built guest preview, including 320 × 568, 360 × 740 and 820, 390 × 844 and 1280 × 820. No production release. 19 of 42 findings checked through Phase 3.
+
+- Checked chapter progress beside layout-dependent page numbers and below-one-percent book progress on Collections. After a partial line appeared in Compare, fitted the scrollable body to whole lines and inspected fresh 320 and 390 px views.
+- Timeline uses the Reader catalogue for all 1,371 entries. 353 have no recorded work date. This is a consistency check, not independent historical validation.
+- Physical-device performance and screen-reader testing remain outstanding. The historical dictionary files identify Webster’s Unabridged without a confirmed edition year.

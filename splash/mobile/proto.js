@@ -58,7 +58,9 @@ if(!state.sharedLibrary){
  state.recentReads=asIds(desktop.recent)
  state.shelves=library.shelves.map((sh,i)=>({...sh,id:sh.id||'shared'+i}))
 }
-for(const [id,pos] of Object.entries(desktop.pos||{}))state.progress[id]=Math.round(pos*100)
+const wholeProgress=pos=>pos>0&&pos<.01?0.5:Math.round(pos*100)
+const progressLabel=pct=>pct===0.5?'<1%':(pct||0)+'%'
+for(const [id,pos] of Object.entries(desktop.pos||{}))state.progress[id]=wholeProgress(pos)
 let lastLists=''
 function persist(){
  try{
@@ -285,7 +287,10 @@ function renderCollections() {
       card.className = 'bookCard';
       card.setAttribute('aria-label', `${b.title} by ${b.author}`);
       card.append(makeCover(b, idx < 3 && sh.key === 'lazi'));
-      card.onclick = () => openBookSheet(b);
+      if(sh.key==='continue'){
+        card.setAttribute('aria-label','Continue reading '+b.title+' · '+progressLabel(state.progress[b.id]))
+        card.onclick=()=>markRead(b)
+      }else card.onclick = () => openBookSheet(b);
 
       // Subtle progress hairline for Continue Reading only
       if (sh.dynamic && state.progress[b.id]) {
@@ -300,7 +305,7 @@ function renderCollections() {
       meta.className = 'shelfMeta';
       const prog = document.createElement('span');
       prog.className = 'shelfProg';
-      prog.textContent = sh.dynamic && state.progress[b.id] ? `${state.progress[b.id]}%` : (audioSet.has(b.id) ? 'Audio' : '');
+      prog.textContent = sh.dynamic ? progressLabel(state.progress[b.id]) : (audioSet.has(b.id) ? 'Audio' : '');
       const dots = document.createElement('button');
       dots.type = 'button';
       dots.className = 'shelfMoreDots';
@@ -364,7 +369,7 @@ function renderDesk(){
  $('deskRead').onclick=()=>markRead(hero)
  $('deskAudio').onclick=()=>markRead(hero,true)
  const heroPane=front.parentElement
- if(pct>0)heroPane.querySelector('.signature').append('  ·  '+pct+'%')
+ if(pct>0)heroPane.querySelector('.signature').append('  ·  '+progressLabel(pct))
  function rail(label,items){
  if(!items.length)return
  const section=document.createElement('section')
@@ -404,11 +409,12 @@ function markRead(b,listen=false,textOnly=false){
  function leave(){
  const pos=JSON.parse(localStorage.getItem('open-lib-v1')||'{}').pos?.[b.id]
  if(pos!=null){
- state.progress[b.id]=Math.round(pos*100)
+ state.progress[b.id]=wholeProgress(pos)
  state.recentReads=[b.id,...state.recentReads.filter(i=>i!==b.id)].slice(0,10);persist()
  }
  frame.remove();document.body.style.overflow=old
  if(state.section==='desk')renderDesk()
+ else if(state.section==='archive')renderArchive()
  }
  doc.querySelector('#folio').addEventListener('close',leave,{once:true})
  }
@@ -470,10 +476,11 @@ function openBookSheet(b) {
         <div class="bdMeta">${esc(b.genre || 'Archive')}${b.year ? ' · ' + b.year : ''}${b.places[0] ? ' · ' + esc(b.places[0]) : ''}</div>
         <h2>${esc(b.title)}</h2>
         <div class="bdAuthor">${esc(b.author)}</div>
+        ${hasAudio && b.duration ? `<div class="bdMeta">Full audiobook · ${esc(b.duration)}</div>` : ''}
         ${b.tags.length ? `<div class="bdTags">${b.tags.slice(0, 4).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
       </div>
     </div>
-    <button type="button" class="primaryBtn" id="bsRead">${pct ? `Continue reading · ${pct}%` : 'Read now'}</button>
+    <button type="button" class="primaryBtn" id="bsRead">${state.recentReads.includes(b.id)||pct ? `Continue reading · ${esc(progressLabel(pct))}` : 'Read now'}</button>
     <div class="secondaryLinks">
       <button type="button" id="bsFav">${isFav ? 'Saved' : 'Save'}<span>${isFav ? 'Remove' : 'Add'}</span></button>
       <button type="button" id="bsListen">${hasAudio ? 'Listen' : 'Read aloud'}<span>${hasAudio ? 'LibriVox' : 'Device'}</span></button>
@@ -701,8 +708,9 @@ async function defineWord(word,row){
  try{data??=await lookup(word)}catch{if(token===turnWord)out.textContent='Dictionary unavailable. Try again.';return}
  if(token!==turnWord)return
  if(!data&&!row){out.textContent='No entry found. Try another spelling.';return}
- const defs=data?.d||[]
- out.innerHTML='<div class="entryLine"><h2>'+esc(word)+'</h2><button id="saveEntry"></button></div><em>'+esc(data?.p||'')+'</em><p>'+esc(defs[0]||row?.note||'')+'</p>'+
+ const historical=/\[\s*(?:obs\.?|obsolete|archaic)\s*\]/i
+ const defs=[...(data?.d||[])].sort((a,b)=>Number(historical.test(a))-Number(historical.test(b))).map(x=>x.replace(/\[obs\.?\]/gi,'[Obsolete]'))
+ out.innerHTML='<div class="entryLine"><h2>'+esc(word)+'</h2><button id="saveEntry"></button></div><em>'+esc(data?.p||'')+'</em>'+(data?'<div class="bdMeta">'+(data.w?'Wiktionary via Kaikki':'Webster’s Unabridged · historical')+'</div>':'')+'<p>'+esc(defs[0]||row?.note||'')+'</p>'+
  (defs.length>1?'<details><summary>More meanings</summary>'+defs.slice(1).map(d=>'<p>'+esc(d)+'</p>').join('')+'</details>':'')+
  (data?.e?'<details><summary>Word origin</summary><p>'+esc(data.e)+'</p></details>':'')+
  (row?.a?'<blockquote>'+esc(row.a.text)+'<br><i>— '+esc(row.a.title)+'</i></blockquote>':'')+
@@ -739,7 +747,11 @@ function closeSearch() {
   requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
 }
 function renderSearchMode() {
-  document.querySelectorAll('.searchModes button').forEach(b => b.classList.toggle('on', b.dataset.smode === searchMode));
+  document.querySelectorAll('.searchModes button').forEach(b => {
+    const on=b.dataset.smode===searchMode
+    b.classList.toggle('on',on)
+    b.setAttribute('aria-pressed',String(on))
+  });
   $('searchQueryView').hidden = searchMode !== 'query';
   $('searchTimelineView').hidden = searchMode !== 'timeline';
   $('searchAtlasView').hidden = searchMode !== 'atlas';
@@ -752,6 +764,17 @@ function saveRecentSearch(q) {
   state.recentSearches = [q, ...state.recentSearches.filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 6);
   persist();
 }
+function matchingBooks(){
+  const q=$('searchInput').value.trim().toLowerCase()
+  const words = q ? q.split(/\s+/) : [];
+  return words.length
+    ? books.filter(b => {
+        const hay = [b.title, b.author, b.genre, b.year || '', b.tags.join(' '), b.places.join(' ')].join(' ').toLowerCase();
+        return words.every(w => hay.includes(w));
+      })
+    : books;
+
+}
 function renderSearchResults() {
   const q = $('searchInput').value.trim().toLowerCase();
   $('searchClear').hidden = !q;
@@ -762,17 +785,11 @@ function renderSearchResults() {
       b.onclick = () => { $('searchInput').value = b.dataset.q; renderSearchResults(); };
     });
   }
-  const words = q ? q.split(/\s+/) : [];
-  const matches = words.length
-    ? books.filter(b => {
-        const hay = [b.title, b.author, b.genre, b.year || '', b.tags.join(' '), b.places.join(' ')].join(' ').toLowerCase();
-        return words.every(w => hay.includes(w));
-      })
-    : books.slice(0, 12);
-  $('searchCount').textContent = words.length ? `${matches.length.toLocaleString()} match${matches.length === 1 ? '' : 'es'}` : 'Search all books';
+  const matches=matchingBooks();
+  $('searchCount').textContent = q ? `${matches.length.toLocaleString()} match${matches.length === 1 ? '' : 'es'}` : 'Search all books';
   const box = $('searchResults');
   box.replaceChildren();
-  matches.slice(0, 30).forEach(b => {
+  matches.slice(0, q ? 30 : 12).forEach(b => {
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'srRow';
@@ -795,23 +812,25 @@ const ERAS = [
   { id: 'undated', label: 'Undated', test: y => y == null }
 ];
 function renderTimeline() {
+  const results=matchingBooks()
   const rail = $('eraRail');
   rail.replaceChildren();
   ERAS.forEach(era => {
-    const count = books.filter(b => era.test(b.year)).length;
+    const count = results.filter(b => era.test(b.year)).length;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = state.era === era.id ? 'on' : '';
+    btn.className = state.era === era.id ? 'on' : '';btn.setAttribute('aria-pressed',String(state.era===era.id));
     btn.innerHTML = `${era.label}<small>${count.toLocaleString()}</small>`;
     btn.onclick = () => { state.era = state.era === era.id ? null : era.id; renderTimeline(); };
     rail.append(btn);
   });
   $('clearEra').hidden = !state.era;
   $('clearEra').onclick = () => { state.era = null; renderTimeline(); };
-  const activeEra = ERAS.find(e => e.id === state.era) || ERAS[1];
-  const list = books.filter(b => activeEra.test(b.year)).sort((a, b) => (a.year ?? 99999) - (b.year ?? 99999)).slice(0, 24);
+  const activeEra = ERAS.find(e => e.id === state.era);
+  const list = results.filter(b => !activeEra || activeEra.test(b.year)).sort((a, b) => (a.year ?? 99999) - (b.year ?? 99999)).slice(0, 24);
   const grid = $('eraResults');
   grid.replaceChildren();
+  if(!list.length)grid.textContent=results.length?'No matches in this era.':'No matches.';
   list.forEach(b => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -826,10 +845,12 @@ function renderTimeline() {
 
 function renderAtlas() {
   const counts = new Map();
-  books.forEach(b => b.places.forEach(p => counts.set(p, (counts.get(p) || 0) + 1)));
+  const results=matchingBooks();results.forEach(b => b.places.forEach(p => counts.set(p, (counts.get(p) || 0) + 1)));
   const topPlaces = [...counts.entries()].sort((a, b) => b[1] - a[1]);
   const mapEl = $('atlasMap');
-  if (!mapEl.innerHTML) {
+  if(!counts.has(state.place))state.place=''
+  mapEl.hidden=!counts.size
+  {
     const dots = topPlaces.filter(([name]) => DATA.places[name]).map(([name, c]) => {
       const [lon, lat] = DATA.places[name];
       const x = lon + 180, y = 90 - lat;
@@ -844,19 +865,22 @@ function renderAtlas() {
   mapEl.querySelectorAll('circle').forEach(ci => ci.classList.toggle('on', ci.dataset.place === state.place));
   const pl = $('placeList');
   pl.replaceChildren();
-  topPlaces.slice(0, 18).forEach(([name, c]) => {
+  topPlaces.forEach(([name, c]) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = state.place === name ? 'on' : '';
-    btn.textContent = `${name} (${c})`;
-    btn.onclick = () => { state.place = state.place === name ? '' : name; renderAtlas(); };
+    btn.setAttribute('aria-pressed',String(state.place===name))
+    btn.textContent = name+' ('+c+')';
+    btn.onclick = () => { state.place = state.place === name ? '' : name; renderAtlas(); document.querySelectorAll('.placeList button')[topPlaces.findIndex(p=>p[0]===name)]?.focus({preventScroll:true}); };
     pl.append(btn);
   });
   $('clearPlace').hidden = !state.place;
   $('clearPlace').onclick = () => { state.place = ''; renderAtlas(); };
-  const list = (state.place ? books.filter(b => b.places.includes(state.place)) : books.filter(b => b.places.length)).slice(0, 24);
+  const list = (state.place ? results.filter(b => b.places.includes(state.place)) : results).slice(0, 24);
   const grid = $('atlasResults');
   grid.replaceChildren();
+  pl.hidden=!counts.size
+  $('searchAtlasView').querySelector('.secMicro span').textContent=counts.size?'Select a place':results.length?'No places recorded':'No matches';
   list.forEach(b => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -871,8 +895,8 @@ function renderAtlas() {
 
 $('searchOpen').onclick = openSearch;
 $('searchClose').onclick = closeSearch;
-$('searchClear').onclick = () => { $('searchInput').value = ''; renderSearchResults(); $('searchInput').focus(); };
-$('searchInput').oninput = () => { if (searchMode !== 'query') { searchMode = 'query'; renderSearchMode(); } renderSearchResults(); };
+$('searchClear').onclick = () => { $('searchInput').value = ''; $('searchInput').oninput(); $('searchInput').focus(); };
+$('searchInput').oninput = () => { state.era=null;state.place='';renderSearchMode();renderSearchResults(); };
 $('searchInput').onkeydown = e => { if (e.key === 'Enter') saveRecentSearch($('searchInput').value); };
 $('clearRecent').onclick = () => { state.recentSearches = []; persist(); renderSearchResults(); };
 document.querySelectorAll('.searchModes button').forEach(b => {

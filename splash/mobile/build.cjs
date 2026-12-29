@@ -8,6 +8,17 @@ for(const name of ['proto.html','proto.css','proto.js','data.json','mobile-reade
  let source=fs.readFileSync((generated?out:'')+name,'utf8')
    .replaceAll('/dist/','/')
    .replace(/\/(art-grid\.html|art-grid\.css|art-study\.css|art-reader\.html|study-reader\.html|mobile-reader\.(?:js|css))/g,'/mobile/$1')
+ // Use the same work dates as Reader, never a Gutenberg upload date.
+ if(name==='data.json'){
+  const catalogue=JSON.parse(source)
+  const publication=JSON.parse(fs.readFileSync('../Reader.html','utf8').match(/^const pub=(.*)$/m)[1])
+  const narration=JSON.parse(fs.readFileSync('../Reader.html','utf8').match(/^const narration=(.*)$/m)[1])
+  for(const book of catalogue.books){
+   book.year=publication[book.id]?.year??null
+   book.duration=narration[book.id]?.time
+  }
+  source=JSON.stringify(catalogue)
+ }
  // Keep mobile controls monochrome even on platforms with emoji fallback.
  if(generated)source=source.replaceAll('Study ↗','Study').replaceAll('⇄ Swap','Swap')
    .replaceAll('Flip ↔','Flip horizontally').replaceAll('Flip ↕','Flip vertically')

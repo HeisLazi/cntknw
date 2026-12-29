@@ -48,7 +48,7 @@ console.log('Offline migration simulation and public build exclusions passed')
 const coversSrc=get('dist/covers.js'),coversCss=get('dist/covers.css'),swSrc=get('dist/sw.js')
 assert(!coversSrc.includes('gutenberg.org/cache/epub'),'Gutenberg cover fallback URL must be removed')
 assert(coversCss.includes('.editionJacket')&&coversCss.includes('.ePrint'))
-assert(swSrc.includes("shell='cnt-shell-type-27'")&&swSrc.includes("pack='cnt-reading-3'"))
+assert(swSrc.includes("shell='cnt-shell-type-28'")&&swSrc.includes("pack='cnt-reading-3'"))
 assert(html.includes('data-genre='))
 function makeEl(tag,ns='http://www.w3.org/1999/xhtml'){
  const classes=new Set(),attrs=new Map(),styles=new Map(),children=[]

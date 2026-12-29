@@ -1075,3 +1075,8 @@ body.artOpen #artFrame{position:fixed;inset:0;width:100%;height:100dvh;z-index:5
  .bdTop{grid-template-columns:min(22vw,80px) minmax(0,1fr);gap:12px}
  .bdTop h2{font-size:1.25rem}
 }
+.searchModes button,.placeList button,.eraRail button{min-height:44px}
+#placeList{display:flex;flex-wrap:wrap;max-height:150px;overflow-y:auto;gap:2px 14px}
+#placeList[hidden],#atlasMap[hidden]{display:none}
+#placeList button{max-width:100%;white-space:normal}
+#placeList button:focus-visible,.searchModes button:focus-visible{outline:1px solid currentColor;outline-offset:-2px}

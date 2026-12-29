@@ -249,3 +249,22 @@ body .libFly select:focus-visible{outline:2px solid #985f32}
  body.browse header #tools input:is(:focus,:not(:placeholder-shown)){width:138px}
  body.browse header #tools #timeline{font-size:15px}
 }
+body #grid .moreBooks{grid-column:1/-1;display:block;margin:20px auto;padding:13px 24px;border:1px solid #eadbbf55;border-radius:28px;font:italic 17px Georgia}
+body #grid p button{margin:6px;text-decoration:underline}
+#backToSearch{position:fixed;bottom:20px;right:18px;z-index:8;background:#ede2cc;color:#181713;padding:12px 18px;border-radius:26px;box-shadow:0 3px 17px #0005}
+body:is(.peek,.onShelves,:has(dialog[open])) #backToSearch,#backToSearch[hidden]{display:none}
+@media(max-width:760px){
+ body.browse[data-way="1"] section.panel{display:block!important}
+ body.browse[data-way="1"] #atlas #globe{height:225px;min-height:0}
+ body.browse[data-way="1"] #extra .rail{display:grid;grid-template-columns:1fr auto;gap:10px;margin:0 0 16px;padding:10px}
+ body.browse[data-way="1"] #extra #place{grid-column:1/-1;max-width:100%;width:100%;min-height:40px}
+ body.browse[data-way="1"] #grid{padding:0;max-height:none;overflow:visible}
+ body.browse[data-way="1"] #ways:before{font-size:19px}
+ body.browse[data-way="1"] #ways small{display:none}
+}
+#folio #deck #duration:before{content:attr(data-part) ' · ';white-space:nowrap}
+@media(max-width:760px){
+ body #folio #transport #deck #duration{display:flex!important;flex-direction:column;align-items:center;font-size:11px;letter-spacing:0}
+ body #folio #transport #deck #duration:before{content:attr(data-part)}
+ body #folio #turns #pageLabel{font:italic 13px Georgia;letter-spacing:0;text-align:center;padding:0;text-transform:none}
+}

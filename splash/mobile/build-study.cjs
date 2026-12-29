@@ -161,13 +161,14 @@ patch('function turn(to){',`let mobileReady=false
  reflowStudy()
  })
  function turn(to){`)
-patch("R('mark').setAttribute('aria-pressed',!!state.marks[chapter+':'+page])","R('mark').setAttribute('aria-pressed',!!state.marks[chapter+':'+page]);rememberLine()")
+patch("R('mark').setAttribute('aria-pressed',!!visibleMark())","R('mark').setAttribute('aria-pressed',!!visibleMark());rememberLine()")
 patch('mobileReady=true',`mobileReady=true
  let timer
  const fit=(sync=false)=>{
  if(!viewer.open||!article.clientWidth)return
  const style=getComputedStyle(article)
  const line=parseFloat(style.lineHeight)
+ R('textPane').style.setProperty('--line-step',line+'px')
  const room=spread.classList.contains('study')?Math.max(R('textPane').clientHeight,innerHeight-150):R('paper').clientHeight-R('turns').offsetHeight-R('paper').querySelector('.running').offsetHeight
  const height=Math.floor(Math.max(1,Math.floor((room-8)/line))*line+1)
  article.style.setProperty('--fit-lines',height+'px')
@@ -221,7 +222,7 @@ patch('cols=Number(getComputedStyle(article).columnCount)', "if(flowing()){cols=
 s=s.replaceAll('Math.floor((r.getBoundingClientRect().left-article.getBoundingClientRect().left+article.scrollLeft+1)/stride)', 'Math.floor((flowing()?r.getBoundingClientRect().top-article.getBoundingClientRect().top:r.getBoundingClientRect().left-article.getBoundingClientRect().left+article.scrollLeft+1)/stride)')
 patch('col=Math.floor((left+1)/stride)','col=Math.floor((flowing()?y:left+1)/stride)')
 patch("R('pageLabel').textContent='Page '", "updateTurnLabels();rememberLine();persist()\n}\nfunction updateTurnLabels(){\n R('pageLabel').textContent='Page '")
-patch(']);rememberLine()\n persist()', '])')
+patch('());rememberLine()\n persist()', '())')
 const startChapter=s.indexOf('let [label,start]=parts[k]')
 const endChapter=s.indexOf("R('partLabel').textContent=label",startChapter)
 if(startChapter<0||endChapter<0)throw Error('chapter renderer missing')

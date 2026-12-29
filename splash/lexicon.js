@@ -62,12 +62,13 @@ async function entry(input){
  try{data??=await lookup(word)}catch{failed=true}
  if(ticket!==current||!d.open)return
  const src=data?.w?'<a target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/'+encodeURIComponent(data.lemma)+'#English">Wiktionary</a> via Kaikki · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>':'Webster’s Unabridged · historical'
- const defs=data?.d||[],at=a?.hit||0
+ const historical=/\[\s*(?:obs\.?|obsolete|archaic)\s*\]/i
+ const defs=[...(data?.d||[])].sort((a,b)=>Number(historical.test(a))-Number(historical.test(b))).map(x=>x.replace(/\[obs\.?\]/gi,'[Obsolete]')),at=a?.hit||0
  display('<button id="wordList">← My dictionary</button><h2>'+esc(word)+'</h2>'+
- (data?'<div class="fine">'+esc([data.lemma!==word?data.lemma:'',data.p,data.c?'US · CMUdict':''].filter(Boolean).join('　'))+'</div><p>'+esc(defs[0])+'</p>'+
+ (data?'<div class="fine">'+esc([data.lemma!==word?data.lemma:'',data.p,data.c?'US · CMUdict':''].filter(Boolean).join('　'))+'</div><div class="fine">'+src+'</div><p>'+esc(defs[0])+'</p>'+
  (defs.length>1?'<details><summary>More meanings</summary>'+defs.slice(1).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>':'')+
  (data.s?.length?'<p><small>Synonyms</small>　'+esc(data.s.join(', '))+'</p>':'')+
- (data.e?'<details><summary>Word origin</summary><p>'+esc(data.e)+'</p></details>':'')+'<div class="fine">'+src+'</div>':
+ (data.e?'<details><summary>Word origin</summary><p>'+esc(data.e)+'</p></details>':''):
  '<p>'+(failed?'Dictionary file unavailable. Retry online or finish the offline download.':'No entry found. Try the base form or add your own meaning.')+'</p>')+
  (a?'<div class="line"><small>'+esc(a.title+' · '+a.part)+'</small><blockquote>'+esc(a.text.slice(0,at))+'<mark>'+esc(a.text.slice(at,at+word.length))+'</mark>'+esc(a.text.slice(at+word.length))+'</blockquote><button id="backWord">Return to passage ↗</button></div>':'')+
  '<div class="line"><label for="meaning"><small>My meaning</small></label><textarea rows="2" id="meaning" placeholder="What does it mean here?">'+esc(old?.note)+'</textarea><div class="lxrow"><button id="saveWord" class="active">'+(old?'Saved ✓':'Save word')+'</button><button id="toNodus">＋ Nodus</button>'+(old?'<button id="forget">Remove</button>':'')+'</div><p role="status" id="wordStatus"></p></div>')
