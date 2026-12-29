@@ -107,7 +107,7 @@ new MutationObserver(changes=>{
  }
  }
 }).observe(document.body,{childList:true,subtree:true})
-const items=s.items,all=()=>items.map((_,i)=>i).filter(i=>!items[i].retired),save=()=>{try{localStorage.setItem(key,JSON.stringify(s))}catch{alert('Browser storage is full. Your last change is only in memory.')}},folder=()=>s.folders[s.folder],members=()=>folder()?.ids.filter(i=>!items[i]?.retired)||all(),D=$('detail')
+const items=s.items,all=()=>items.map((_,i)=>i).filter(i=>!items[i].retired),save=()=>{try{localStorage.setItem(key,JSON.stringify(s));return true}catch{alert('Browser storage is full. Your last change is only in memory.')}},folder=()=>s.folders[s.folder],members=()=>folder()?.ids.filter(i=>!items[i]?.retired)||all(),D=$('detail')
 const requestedBoard=new URLSearchParams(location.search).get('nodus');if(requestedBoard!==null&&(requestedBoard==='-1'||s.folders[requestedBoard]))s.folder=+requestedBoard;if(new URLSearchParams(location.search).has('annotations'))s.folder=-1;let mode,chosen=members()[0],fav=false,sort=false,type=new URLSearchParams(location.search).has('annotations')?'Annotation':'All',query='',zoom=1,dx=0,dy=0,drag,plane,z=30,base,ph,shown=[]
 function age(v){let n=Math.floor((Date.now()-v)/60000);return n<1?'Just now':n<60?n+'m ago':n<1440?Math.floor(n/60)+'h ago':new Date(v).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
 const badge=o=>o.t==='Quote'?'“':o.t==='Idea'?'✳':o.t==='Note'?'¶':null
@@ -305,6 +305,19 @@ function formatBar(bar,areaFor,onChange,block){
 
 function editor(i,kind='Quote'){
 let o=items[i]||{n:'',t:kind,p:26,d:'',src:'',refs:kind==='Idea'&&chosen!=null?[chosen]:[],progress:''}
+// Keep unfinished notes local and separate from published Study items.
+const owner=localStorage.getItem('cnt.owner')||'guest'
+const draftKey=o.t==='Note'&&!o.anchor?'cnt.study.draft.v1:'+owner+':'+(items[i]?'item:'+i:'board:'+s.folder):null
+const original=items[i],initial={...o}
+let recovered=null,failed=false,committed=false,record=()=>{}
+if(draftKey){
+ o={...o}
+ try{recovered=JSON.parse(localStorage.getItem(draftKey))}catch{}
+ if(recovered&&recovered.base===(o.time||0)){
+  const {n,d,src,rich,refs}=recovered
+  o={...o,n,d,src,rich,refs}
+ }else recovered=null
+}
 pop('<small>'+(items[i]?'Edit':'New')+' · '+o.t+'</small><form><input id=name required maxlength=75 placeholder="Title" value="'+esc(o.n)+'"><textarea id=body required placeholder="'+(o.t==='Quote'?'Exact words…':'Your thoughts…')+'">'+esc(o.d)+'</textarea><input id=source placeholder="Source, chapter or page" '+(o.t==='Quote'?'required':'')+' value="'+esc(o.src)+'">'+(['Book','Artwork','Drawing'].includes(o.t)?'<label>Cover or artwork <input id=file type=file accept="image/jpeg,image/png,image/webp"></label>':'')+'<p>Linked sources</p><div class="pick short">'+checks(all().filter(j=>j!==i),o.refs)+'</div><button class=primary>Save '+o.t.toLowerCase()+'</button></form>')
 
 let text=$('body'),form=D.querySelector('form'),box=document.createElement('div'),button=form.querySelector('.primary')
@@ -316,15 +329,52 @@ if(!o.anchor){
  box.insertAdjacentHTML('beforeend','<div id=styles role=toolbar aria-label="Text styling"></div><div class=prose id=draft role=textbox aria-multiline=true aria-label="Note text" contenteditable=true></div><div class=endDraft><small id=countWords></small></div>')
  area=$('draft');if(o.rich)area.innerHTML=cleanNote(o.rich);else area.textContent=o.d
  const sync=()=>{text.value=area.innerText;$('countWords').textContent=(text.value.trim().match(/\S+/g)||[]).length+' words'}
- area.oninput=sync;area.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};area.ondrop=e=>e.preventDefault()
- let dispose=formatBar($('styles'),()=>area,sync);D.addEventListener('close',dispose,{once:true})
+ area.oninput=()=>{sync();record()};area.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};area.ondrop=e=>e.preventDefault()
+ let dispose=formatBar($('styles'),()=>area,()=>{sync();record()});D.addEventListener('close',dispose,{once:true})
  sync();box.querySelector('.endDraft').append(button)
 }else box.append(text,button)
+if(draftKey){
+ const title=$('name'),source=$('source'),status=$('countWords')
+ status.setAttribute('role','status')
+ if(recovered)status.textContent='Draft restored'
+ record=()=>{
+  if(committed||!form.isConnected)return
+  const data={base:initial.time||0,n:title.value,d:area.innerText,src:source.value,rich:cleanNote(area.innerHTML),refs:picks()}
+  const blank=!original&&![data.n,data.d,data.src].some(v=>v.trim())&&!data.refs.length
+  try{
+   if(blank)localStorage.removeItem(draftKey)
+   else localStorage.setItem(draftKey,JSON.stringify(data))
+   failed=false
+   status.textContent=blank?'':'Draft saved here'
+  }catch{failed=true;status.textContent='Draft not saved'}
+ }
+ title.oninput=source.oninput=record
+ form.addEventListener('change',e=>{if(e.target.matches('#matches input'))record()})
+ const guard=e=>{
+  if(!failed||!form.isConnected)return
+  if(!confirm('This draft could not be saved. Close and lose your changes?')){e.preventDefault();e.stopImmediatePropagation()}
+ }
+ D.addEventListener('cancel',guard)
+ $('close').addEventListener('click',guard,true)
+ D.addEventListener('close',()=>D.removeEventListener('cancel',guard),{once:true})
+}
 if(o.anchor){$('body').readOnly=true;$('source').readOnly=true}
 D.querySelector('form').onsubmit=async e=>{e.preventDefault();if(area){area.oninput();if(!text.value.trim()){area.focus();return}}if(!$('name').value.trim()||!$('body').value.trim()||(o.t==='Quote'&&!$('source').value.trim()))return
 let file=$('file')?.files[0];if(file){if(file.size>900000||!['image/jpeg','image/png','image/webp'].includes(file.type))return alert('Choose a JPG, PNG or WebP under 900 KB.');o.image=await new Promise(r=>{let f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(file)})}
 if(area)o.rich=cleanNote(area.innerHTML);Object.assign(o,{n:$('name').value.trim(),d:$('body').value.trim(),src:$('source').value.trim()||'Journal',refs:picks(),time:Date.now()})
+if(committed)return
 if(!items[i]){i=items.push(o)-1;folder()?.ids.push(i)}
+else items[i]=o
+if(draftKey){
+ if(!save()){
+  if(original)items[i]=original
+  else{items.pop();folder()?.ids.pop();i=-1}
+  $('countWords').textContent='Note not saved'
+  return
+ }
+ committed=true
+ try{localStorage.removeItem(draftKey)}catch{}
+}
 D.close();reset(i)}
 }
 function openItem(i){
