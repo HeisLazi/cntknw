@@ -48,7 +48,7 @@ console.log('Offline migration simulation and public build exclusions passed')
 const coversSrc=get('dist/covers.js'),coversCss=get('dist/covers.css'),swSrc=get('dist/sw.js')
 assert(!coversSrc.includes('gutenberg.org/cache/epub'),'Gutenberg cover fallback URL must be removed')
 assert(coversCss.includes('.editionJacket')&&coversCss.includes('.ePrint'))
-assert(swSrc.includes("shell='cnt-shell-type-30'")&&swSrc.includes("pack='cnt-reading-3'"))
+assert(swSrc.includes("shell='cnt-shell-type-31'")&&swSrc.includes("pack='cnt-reading-3'"))
 assert(html.includes('data-genre='))
 function makeEl(tag,ns='http://www.w3.org/1999/xhtml'){
  const classes=new Set(),attrs=new Map(),styles=new Map(),children=[]
@@ -189,7 +189,10 @@ console.log('Local cover renderer, pinned studies, overrides, resets and cache b
 for(const page of ['index.html','Navigate.html','Reader.html','Gallery.html','Study.html']){
  assert(get('dist/'+page).includes('viewport-fit=cover'),page+' missing viewport-fit=cover')
 }
-assert(get('dist/index.html').includes('Tap to enter'))
+const entrancePage=get('dist/index.html')
+assert(entrancePage.includes('>Enter</span>')&&entrancePage.match(/Skip to a space/g)?.length===2)
+for(const space of ['gallery','library','study'])assert(entrancePage.split('Navigate.html#'+space).length>=3)
+assert(get('dist/Account.html').includes('Forgot password?')&&get('dist/account.js').includes('/auth/v1/recover?'))
 assert(get('dist/Navigate.html').includes('#mobileTabs')&&get('dist/Navigate.html').includes('hashchange')&&get('dist/Navigate.html').includes('height:calc(100% - 58px'))
 assert(get('dist/shelves.css').includes('repeat(2,minmax(0,1fr))')&&get('dist/shelves.css').includes('display:inline-block')&&get('dist/shelves.css').includes('max-width:100vw'))
 assert(html.includes('innerWidth<=560')&&html.includes("prefs.style.left='12px'"))

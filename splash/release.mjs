@@ -39,7 +39,7 @@ for(const [f,[title,desc]] of Object.entries(pages)){
  ]
  if(f==='index.html'){
  tags.push('<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:'CNTKNW',url:site,description:desc})+'</script>')
- html=html.replace('<main id=experience>','<main id=experience><nav aria-label="skip allat jazz" class="skip"><a href="Gallery.html">Gallery</a> <a href="Reader.html">Library</a> <a href="Study.html">Study</a></nav>').replace('<style>','<style>.skip{position:fixed;top:12px;left:12px;z-index:99999;padding:12px;background:#201e19;transform:translateY(-160%)}.skip:focus-within{transform:none}.skip a{color:ivory;padding:8px}')
+ // The entrance owns its visible navigation.
  }
  write(f,html.replace('</title>','</title>\n'+tags.join('\n')+'\n'))
 }

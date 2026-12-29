@@ -55,6 +55,24 @@ small{display:block;margin-top:24px}
 #guest:hover{text-decoration:underline}
 #syncState:empty{display:none}#syncState{margin:16px 0;color:#d3c5af}
 #alternatives button{width:100%;border:1px solid #ead7b74d;padding:10px;margin-top:10px;border-radius:4px}
+[hidden]{display:none!important}
+#guest{margin:0;text-align:left;color:#ffedcd;font:italic 23px Georgia;padding:8px 0}
+#guestPath{border-bottom:1px solid #ffffff29;margin-bottom:22px;padding-bottom:18px}
+#guestPath p,#intro{margin:0;font-size:16px}
+#passwordLine{display:flex;align-items:baseline;justify-content:space-between}
+#forgot{font:italic 15px Georgia;color:#edbc97;padding:8px 0}
+#rules{font-size:15px;margin:6px 0;color:#edbc97}
+@media(max-width:760px){
+ figure{height:clamp(88px,17svh,155px)}
+ #brand{padding-top:4svh;font-size:54px}
+ main{padding-top:12px}
+ #guestPath{margin-bottom:14px;padding-bottom:12px}
+ #guestPath p,#intro{font-size:15px}
+ h1{font-size:33px;margin-bottom:5px}
+ label{margin-top:9px}
+ .primary{margin:15px 0 5px;padding:10px 16px}
+ input{padding:6px 0}
+}
 </style></head><body>
 <figure>
 <video id="painting" muted playsinline loop preload="metadata" src="__FRESCO__"></video>
@@ -64,16 +82,19 @@ small{display:block;margin-top:24px}
 </figure>
 <main>
 <form id="login">
-<h1 id="heading">Sign in</h1>
-<p>Save your work here, then open it on your phone or computer.</p>
+<div id="guestPath"><button type="button" id="guest">Explore as a guest →</button><p>Your work stays on this device.</p></div>
+<h1 id="heading">Sign in to sync</h1>
+<p id="intro"></p>
+<div id="emailGroup">
 <label for="email">Email</label>
 <div class="field"><input type="email" required autocomplete="email" id="email" placeholder="you@example.com"></div>
-<label for="password">Password</label>
+</div><div id="passwordGroup"><div id="passwordLine"><label for="password">Password</label><button type="button" id="forgot">Forgot password?</button></div>
+<p id="rules" hidden>Use at least 8 characters.</p>
 <div class="field"><input type="password" required autocomplete="current-password" id="password" placeholder="Enter your password">
-<button type="button" id="reveal" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg></button></div>
+<button type="button" id="reveal" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg></button></div></div>
 <button class="primary" id="submitAuth">Sign in</button>
 <button type="button" id="toggle">Create account</button>
-<div id="alternatives"></div><button type="button" id="guest">Continue without an account</button></form>
+<div id="alternatives"></div></form>
 <section hidden id=desk><h1>Account</h1><span id=emailLabel></span> · <button id=logout>Sign out</button>
 <p id="syncState" role="status"></p>
 <button class="primary" id="continue">Continue</button>

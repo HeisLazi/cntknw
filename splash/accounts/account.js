@@ -6,19 +6,34 @@ async function run(fn){
  document.querySelectorAll('button').forEach(b=>b.disabled=true)
  $('status').textContent='Working…'
  try{$('status').textContent=await fn()||''}catch(e){$('status').textContent=e.message}
- finally{document.body.removeAttribute('aria-busy');document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+ finally{document.body.removeAttribute('aria-busy');document.querySelectorAll('button').forEach(b=>b.disabled=false);if($('status').textContent)$('status').scrollIntoView({block:'nearest'})}
 }
-let registering=false
-$('toggle').onclick=()=>{
- registering=!registering
- $('heading').textContent=$('submitAuth').textContent=registering?'Create account':'Sign in'
- $('toggle').textContent=registering?'Sign in':'Create account'
- $('password').autocomplete=registering?'new-password':'current-password'
- $('password').placeholder=registering?'Choose a password':'Enter your password'
- $('password').value=''
- if($('password').type==='text')$('reveal').click()
+let mode='login',recoveryToken=''
+function show(next){
+ mode=next
+ const login=mode==='login',create=mode==='create',forgot=mode==='forgot',reset=mode==='reset'
+ if(!reset)recoveryToken=''
+ $('heading').textContent=login?'Sign in to sync':create?'Create account':forgot?'Reset password':'New password'
+ $('submitAuth').textContent=login?'Sign in':create?'Create account':forgot?'Send reset link':'Save password'
+ $('toggle').textContent=login?'Create account':'Back to sign in'
+ $('intro').textContent=create?'Confirm your email before signing in to sync your work.':forgot?'We’ll email you a reset link. If you use Google, choose Continue with Google instead.':''
+ $('guestPath').hidden=!login
+ $('alternatives').hidden=reset
+ $('forgot').hidden=!login
+ $('passwordGroup').hidden=$('password').disabled=forgot
+ $('emailGroup').hidden=$('email').disabled=reset
+ $('rules').hidden=login||forgot
+ const password=$('password')
+ password.minLength=login?0:8
+ password.autocomplete=login?'current-password':'new-password'
+ password.placeholder=login?'Enter your password':'Choose a password'
+ password.value=''
+ password.setAttribute('aria-describedby',login?'':'rules')
+ if(password.type==='text')$('reveal').onclick()
  $('status').textContent=''
 }
+$('toggle').onclick=()=>show(mode==='login'?'create':'login')
+$('forgot').onclick=()=>show('forgot')
 $('reveal').onclick=()=>{
  const show=$('password').type==='password'
  $('password').type=show?'text':'password'
@@ -65,10 +80,23 @@ const callback=location.origin+'/Account.html'
 $('login').onsubmit=e=>{
  e.preventDefault()
  run(async()=>{
+  const registering=mode==='create'
+  if((registering||mode==='reset')&&$('password').value.length<8)return 'Your password needs at least 8 characters.'
+  if(mode==='forgot'){
+   await request('/auth/v1/recover?redirect_to='+encodeURIComponent(callback),{email:$('email').value.trim()})
+   show('login')
+   return 'If you have an email account here, check your inbox for a reset link.'
+  }
+  if(mode==='reset'){
+   await request('/auth/v1/user',{password:$('password').value},recoveryToken,'PUT')
+   if(current)location.replace('/Account.html')
+   show('login')
+   return 'Password saved. Sign in with your new password.'
+  }
   const s=await request('/auth/v1/'+(registering?'signup?redirect_to='+encodeURIComponent(callback):'token?grant_type=password'),{email:$('email').value.trim(),password:$('password').value})
   $('password').value=''
   if(!s.access_token){
-   if(registering){registering=false;$('heading').textContent=$('submitAuth').textContent='Sign in';$('toggle').textContent='Create account';$('password').autocomplete='current-password'}
+   if(registering)show('login')
    return 'Check your email to confirm your account, then sign in here.'
   }
   await signIn(s);proceed()
@@ -98,7 +126,13 @@ $('emailLabel').textContent=current?.user.email||''
 const code=new URLSearchParams(location.search).get('code')
 const hash=new URLSearchParams(location.hash.slice(1))
 if(code||hash.size)history.replaceState(null,'','/Account.html')
-if(current)check().catch(()=>{})
+if(hash.get('type')==='recovery'&&hash.get('access_token')){
+ $('login').hidden=false
+ $('desk').hidden=true
+ recoveryToken=hash.get('access_token')
+ show('reset')
+}
+else if(current)check().catch(()=>{})
 else if(code)run(async()=>{
  const code_verifier=sessionStorage.getItem('cnt.verifier')
  sessionStorage.removeItem('cnt.verifier')

@@ -25,9 +25,9 @@ const equal=(x,y)=>json(x)===json(y)
 function remember(s){
  localStorage.setItem(authKey,json({access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+s.expires_in,user:{id:s.user.id,email:s.user.email}}))
 }
-export async function request(path,body,token){
+export async function request(path,body,token,method){
  const binary=body instanceof Blob
- const r=await fetch(url+path,{method:body?'POST':'GET',headers:{apikey,...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':binary?'application/octet-stream':'application/json'}:{})},body:binary?body:json(body)})
+ const r=await fetch(url+path,{method:method||(body?'POST':'GET'),headers:{apikey,...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':binary?'application/octet-stream':'application/json'}:{})},body:binary?body:json(body)})
  if(!r.ok){
   const e=await r.json().catch(()=>({}))
   throw Error(e.msg||e.message||e.error_description||'Could not connect. Try again.')

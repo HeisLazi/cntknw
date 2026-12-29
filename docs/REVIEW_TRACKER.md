@@ -8,11 +8,11 @@ Mark a fix verified only after testing the built UI and checking screenshots. Re
 
 | ID | Phase | Priority | Status | Finding | Verification |
 |---|---|---|---|---|---|
-| 01 | 6 | P2 | Open | The whole painting is a button with no visible invitation | — |
-| 02 | 6 | P2 | Open | A sign-in screen hides the guest experience | — |
-| 03 | 6 | P2 | Open | The sign-in form has no visible password recovery path | — |
-| 04 | 6 | P3 | Open | Registration changes little besides the heading and button | — |
-| 05 | 6 | P3 | Open | The passage makes the other rooms hard to see | — |
+| 01 | 6 | P2 | Verified locally | The whole painting is a button with no visible invitation | 1366 × 768 and 320 × 640 showed Enter, the purpose line and all three named links before interaction. Enter opened the welcome form. |
+| 02 | 6 | P2 | Verified locally | A sign-in screen hides the guest experience | 320 and 390 × 640 showed guest, device storage notice and sign-in without scrolling. Scrolled at 360 × 380 and entered Passage as guest at 360 × 640. |
+| 03 | 6 | P2 | Verified locally | The sign-in form has no visible password recovery path | 390 × 640 local mock. Checked retained email, Google guidance, reset request, simulated recovery link and password update confirmation. Real email delivery and hosted redirect remain untested. |
+| 04 | 6 | P3 | Verified locally | Registration changes little besides the heading and button | 390 × 640 showed confirmation guidance and an eight-character minimum. Short input gave a visible error. A valid local mock registration returned to sign-in with email confirmation instructions. |
+| 05 | 6 | P3 | Verified locally | The passage makes the other rooms hard to see | 360 × 640 guest Passage showed all three links without the overlapping wordmark. Library opened the Archive directly. |
 | 06 | 5 | P2 | Verified locally | 41 of 59 works have only a number for a name | Inspected the 41 uncredited images and wrote visual descriptions. At 1280px verified 59 distinct accessible image names, including 41 marked Artist unknown. |
 | 07 | 5 | P2 | Verified locally | Grid order is difficult to predict | 1280px four columns and 390px two columns · Tab passed from Wave to its Add button and Socrates. Viewer opened at 2/59 and Next advanced to the Degas work. |
 | 08 | 4 | P2 | Verified locally | Study can appear empty while opening an artwork | 360×740 · delayed the workspace request locally. Socrates preview, status, Gallery and Retry stayed visible. Retry eventually opened the painting and journal. Original cause unconfirmed. |
@@ -94,3 +94,7 @@ Verified locally in the built guest preview, including 320 × 568, 360 × 740 an
 ## Phase 5 local check
 
 37 of 42 verified locally. Reviewed Gallery at 1280 and 390 CSS pixels and checked the globe in desktop Deep search. The 41 works without confirmed credits use visual descriptions and Artist unknown. Browser widths simulate devices. Build, release verification, account and import checks passed. No deployment.
+
+## Phase 6 local check
+
+42 of 42 reviewed and verified locally. Browser sizes simulate devices. Registration and recovery used a local mock. Before release, check real email delivery, confirmation and reset callbacks with a test account. Public settings confirmed email verification, but did not expose the server password policy. The form uses eight characters for new passwords only. No deployment.
