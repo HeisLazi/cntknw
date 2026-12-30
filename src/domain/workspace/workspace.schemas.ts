@@ -60,7 +60,7 @@ export type WhiteboardPosition = z.infer<typeof WhiteboardPositionSchema>;
  * content remains owned by those blocks and is never copied here.
  */
 export const WhiteboardStateSchema = z.object({
-  viewport: WhiteboardViewportSchema.default({}),
+  viewport: WhiteboardViewportSchema.prefault({}),
   layout: z.record(EntityIdSchema, WhiteboardPositionSchema).default({}),
 });
 export type WhiteboardState = z.infer<typeof WhiteboardStateSchema>;
@@ -168,10 +168,10 @@ export const WorkspaceStateSchema = BaseEntityFieldsSchema.extend({
    */
   furthestLocation: SourceLocationSchema.optional(),
 
-  sourceView: SourceViewSchema.default({}),
-  journalView: JournalViewSchema.default({}),
-  layout: WorkspaceLayoutSchema.default({}),
-  whiteboard: WhiteboardStateSchema.default({}),
+  sourceView: SourceViewSchema.prefault({}),
+  journalView: JournalViewSchema.prefault({}),
+  layout: WorkspaceLayoutSchema.prefault({}),
+  whiteboard: WhiteboardStateSchema.prefault({}),
   openPanel: OpenPanelSchema,
 
   /** Playback continues while the workspace is unfocused. */

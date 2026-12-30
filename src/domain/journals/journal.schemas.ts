@@ -61,7 +61,7 @@ export type BlockKind = z.infer<typeof BlockKindSchema>;
  * Tightening it to ProseMirror's exact node schema would couple the
  * stored shape to a library version (ADR-0004 §5).
  */
-const RichDocSchema = z.record(z.unknown());
+const RichDocSchema = z.record(z.string(), z.unknown());
 
 /**
  * `doc` is authoritative; `text` is derived. **ADR-0004.**

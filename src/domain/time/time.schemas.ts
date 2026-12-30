@@ -133,7 +133,7 @@ export const TemporalPointSchema = z.object({
   era: EraSchema.default('ce'),
   calendar: CalendarSystemSchema.default('gregorian'),
   precision: TemporalPrecisionSchema.default('year'),
-  uncertainty: TemporalUncertaintySchema.default({}),
+  uncertainty: TemporalUncertaintySchema.prefault({}),
   /**
    * Regnal or dynastic expression as the source gives it, e.g.
    * "3rd year of Darius". Retained verbatim; never parsed.

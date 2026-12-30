@@ -66,17 +66,13 @@ function pointer(
   type: 'pointerdown' | 'pointermove' | 'pointerup',
   clientX: number,
   clientY: number,
-  pointerId = 1,
 ) {
-  const event = new Event(type, { bubbles: true, cancelable: true });
-  Object.defineProperties(event, {
-    pointerId: { value: pointerId },
-    isPrimary: { value: true },
-    button: { value: 0 },
-    clientX: { value: clientX },
-    clientY: { value: clientY },
-  });
-  fireEvent(target, event);
+  // jsdom tracks the mouse as pointer 1 for setPointerCapture.
+  fireEvent(target, new PointerEvent(type, {
+    bubbles: true, cancelable: true, pointerType: 'mouse', pointerId: 1,
+    isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1,
+    clientX, clientY,
+  }));
 }
 
 beforeEach(async () => {
@@ -177,8 +173,8 @@ describe('Whiteboard canonical projection', () => {
     const user = userEvent.setup();
     const { canvas } = await mountBoard();
     await user.click(screen.getByRole('button', { name: 'Text' }));
-    pointer(canvas, 'pointerdown', 260, 190, 2);
-    pointer(canvas, 'pointerup', 260, 190, 2);
+    pointer(canvas, 'pointerdown', 260, 190);
+    pointer(canvas, 'pointerup', 260, 190);
 
     const draft = await screen.findByRole('textbox', { name: 'New whiteboard text' });
     await user.type(draft, 'A spatial note');
