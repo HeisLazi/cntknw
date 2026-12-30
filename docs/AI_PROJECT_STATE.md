@@ -1,5 +1,9 @@
 # CNTKNW AI Project State
 
+## Dependency maintenance (2026-12-30)
+
+The root npm project uses Vite 8, Vitest 4, React Router 8 and Zod 4. The test environment uses jsdom 31 and requires Node ^22.22.2, ^24.15.0 or >=26. Run npm ci before npm run verify. The minimatch override covers the affected typescript-estree dependency until its declared range accepts a patched version. The journal document still accepts string keys with arbitrary values. Nested time and workspace defaults are parsed through Zod prefault. No saved data migration is required. The public site builds separately with node splash/build.mjs on release/public-splash.
+
 [AGY handoff — approved covers, release and mobile follow-up](AGY_HANDOFF.md)
 
 ## Active public release

@@ -19,9 +19,7 @@ const alias = {
 export default defineConfig({
   plugins: [react()],
   resolve: { alias },
-  // Vitest reads test config from here (Vite 8 + Vitest 3 share
-  // one defineConfig to avoid plugin type conflicts between
-  // Rolldown and Rollup).
+  // Share module aliases between the Vite build and Vitest.
   // @ts-expect-error — Vitest extends Vite's UserConfig at runtime
   test: {
     environment: 'jsdom',
