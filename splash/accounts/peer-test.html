@@ -19,7 +19,7 @@ try{
  try{await go(n=>{if(n===8*1024*1024)controller.abort()})}catch(e){print('Interrupted at '+await cache('test:offset')/1048576+' MiB')}
  controller=new AbortController()
  let first=true
- const copy=await go(n=>{if(first){if(n!==8*1048576)throw Error('Resume checkpoint missing');print('Resuming from '+n/1048576+' MiB');first=false}bar.value=n})
+ const copy=await go(n=>{if(n===null)return;if(first){if(n!==8*1048576)throw Error('Resume checkpoint missing');print('Resuming from '+n/1048576+' MiB');first=false}bar.value=n})
  if(copy.size!==book.size)throw Error('Wrong size');print('Saved '+copy.size+' bytes')
  for(const i of [0,7,8,501,899])if(new Uint16Array(await copy.slice(i*1048576,i*1048576+2).arrayBuffer())[0]!==i)throw Error('Mismatch at '+i)
  print('PASS • sampled contents match, mailbox size '+boxStore.size)

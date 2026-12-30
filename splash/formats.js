@@ -218,7 +218,8 @@ async function receiveComic(book){
  ui.onclose=()=>abort.abort()
  document.body.append(ui);ui.showModal()
  try{
-  return await requestComic(book,bytes=>{
+  return await requestComic(book,(bytes,message)=>{
+   if(message){ui.querySelector('[role=status]').textContent=message;return}
    bar.value=bytes
    ui.querySelector('[role=status]').textContent=bytes===book.size?'Saving on this device…':'Receiving comic · '+Math.floor(100*bytes/book.size)+'%'
   },abort.signal)
