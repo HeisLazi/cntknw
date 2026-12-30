@@ -1,5 +1,11 @@
 # CNTKNW AI Project State
 
+**Website deployment.** Vercel automatically publishes `release/public-splash` to [CNTKNW](https://cntknw.com). GitHub defaults to `main` for the separate React app. Use a topic branch based on `release/public-splash` for a website preview and explicitly target that branch in the PR. Merging publishes the site.
+
+[Release runbook](https://github.com/HeisLazi/cntknw/blob/release/public-splash/docs/PUBLIC_HANDOFF.md) · [AGY handoff](https://github.com/HeisLazi/cntknw/blob/release/public-splash/docs/AGY_HANDOFF.md) · [Public build](https://github.com/HeisLazi/cntknw/blob/release/public-splash/splash/README.md) · [42-issue tracker](https://github.com/HeisLazi/cntknw/blob/release/public-splash/docs/REVIEW_TRACKER.md)
+
+**30 December 2026 update.** The website includes the six reliability phases, the account callback fix and the dependency refresh. All 42 findings were checked locally. The hosted email test and remaining device checks are recorded in the handoff. Both branches cleared the original 32 dependency findings. The root suite passed 691 unit tests with one existing skip and 102 Chromium tests. Earlier milestones and test totals below are historical.
+
 ## Dependency maintenance (2026-12-30)
 
 The root npm project uses Vite 8, Vitest 4, React Router 8 and Zod 4. The test environment uses jsdom 31 and requires Node ^22.22.2, ^24.15.0 or >=26. Run npm ci before npm run verify. The minimatch override covers the affected typescript-estree dependency until its declared range accepts a patched version. The journal document still accepts string keys with arbitrary values. Nested time and workspace defaults are parsed through Zod prefault. No saved data migration is required. The public site builds separately with node splash/build.mjs on release/public-splash.

@@ -1,5 +1,11 @@
 # CNTKNW Current Implementation Status
 
+**Website deployment.** Vercel automatically publishes `release/public-splash` to [CNTKNW](https://cntknw.com). GitHub defaults to `main` for the separate React app. Use a topic branch based on `release/public-splash` for a website preview and explicitly target that branch in the PR. Merging publishes the site.
+
+[Release runbook](https://github.com/HeisLazi/cntknw/blob/release/public-splash/docs/PUBLIC_HANDOFF.md) · [AGY handoff](https://github.com/HeisLazi/cntknw/blob/release/public-splash/docs/AGY_HANDOFF.md) · [Public build](https://github.com/HeisLazi/cntknw/blob/release/public-splash/splash/README.md) · [42-issue tracker](https://github.com/HeisLazi/cntknw/blob/release/public-splash/docs/REVIEW_TRACKER.md)
+
+**30 December 2026 update.** The website includes the six reliability phases, the account callback fix and the dependency refresh. All 42 findings were checked locally. The hosted email test and remaining device checks are recorded in the handoff. Both branches cleared the original 32 dependency findings. The root suite passed 691 unit tests with one existing skip and 102 Chromium tests. Earlier milestones and test totals below are historical.
+
 **Updated:** 06 August 2026 (WORKSPACE UX-1 — Zen/Gruvbox study desk + infinite whiteboard + Pomodoro — closed; Phase 3C closed; Phase 3 complete)
 **Repository:** `HeisLazi/cntknw`
 **Git baseline:** Phase 3C (Editable Freehand Pen/Drawing Authoring + Drawing Journal Blocks) is committed and verified on `main`. Per
