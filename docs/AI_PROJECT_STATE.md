@@ -1,16 +1,14 @@
 # CNTKNW AI Project State
 
+**Website deployment.** Vercel automatically publishes `release/public-splash` to [CNTKNW](https://cntknw.com). GitHub defaults to `main` for the separate React app. Use a topic branch based on `release/public-splash` for a website preview and explicitly target that branch in the PR. Merging publishes the site.
+
+[Release runbook](../docs/PUBLIC_HANDOFF.md) · [AGY handoff](../docs/AGY_HANDOFF.md) · [Public build](../splash/README.md) · [42-issue tracker](../docs/REVIEW_TRACKER.md)
+
+**30 December 2026 update.** The website includes the six reliability phases, the account callback fix and the dependency refresh. All 42 findings were checked locally. The hosted email test and remaining device checks are recorded in the handoff. Both branches cleared the original 32 dependency findings. The root suite passed 691 unit tests with one existing skip and 102 Chromium tests. Earlier milestones and test totals below are historical.
+
 ## Dependency maintenance (2026-12-30)
 
 The root npm project uses Vite 8, Vitest 4, React Router 8 and Zod 4. The test environment uses jsdom 31 and requires Node ^22.22.2, ^24.15.0 or >=26. Run npm ci before npm run verify. The minimatch override covers the affected typescript-estree dependency until its declared range accepts a patched version. The journal document still accepts string keys with arbitrary values. Nested time and workspace defaults are parsed through Zod prefault. No saved data migration is required. The public site builds separately with node splash/build.mjs on release/public-splash.
-
-[AGY handoff — approved covers, release and mobile follow-up](AGY_HANDOFF.md)
-
-## Active public release
-
-Use release/public-splash for production. The catalogue has 1,371 records, 16 additional bundled texts, nine chosen books and 44 chosen artworks. PDF reflow, local device speech, nine curated Lazi’s List jackets, the local edition cover renderer (replacing Gutenberg fallback URLs with the three approved compositions and deterministic ID-based variants), and mobile navigation/responsive layout (`#mobileTabs` bottom bar, `Canvas | Archive` Study view, full-screen Gallery detail modal, 2-column Library grid, safe-area support, shell cache `cnt-shell-type-8`) are included while preserving desktop (>760px fine-pointer). Voice quality remains a deferred follow-up.
-
-[Public release handoff](../docs/PUBLIC_HANDOFF.md) · [Build and verification](../splash/README.md)
 
 ## Original application and historical scope
 
@@ -62,15 +60,6 @@ deepseek-v4-flash-free -> ollama-cloud deepseek-v4-flash:0731. Free Zen
 models are NON-SENSITIVE ONLY; sensitive/work contexts route to Go, Ollama
 Cloud, or Codex. At the time of that routing-only commit, no product source
 code had changed and Phase 3 had not started.
-
-## Public release
-
-The public deployment is the CNTKNW cathedral splash. The scene is a silent
-loop with an ivory Astloch wordmark that fades in after one second. Visitors
-can pause the scene, and reduced-motion settings use the still poster.
-Vercel packages `splash/` with `splash/build.mjs`, skips dependency installation,
-and serves the splash at direct paths. The full workspace remains available through the regular local
-development and build commands.
 
 ## Current phase
 

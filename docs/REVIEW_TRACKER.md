@@ -2,6 +2,8 @@
 
 [Original observations, reproduction steps and retests](CNTKNW-issues.csv) · [Release handoff](PUBLIC_HANDOFF.md)
 
+**Released.** All 42 rows passed local review. The phase notes below describe verification before deployment. Commit `6860384` shipped the six phases and email routing. The subsequent `cf3a0f1` dependency update produced identical public files. See the [current publishing procedure](PUBLIC_HANDOFF.md#deploy-and-recover) for automatic production tracking and the remaining device checks.
+
 Phases cover 1. draft recovery, 2. mobile layout, 3. reading and search, 4. Study and navigation, 5. gallery data and performance, 6. onboarding and accounts.
 
 Mark a fix verified only after testing the built UI and checking screenshots. Record dimensions, behavior, limits and release status. Browser sizes simulate devices.

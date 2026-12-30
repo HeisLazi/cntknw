@@ -1,6 +1,10 @@
 # Contributing
 
-Public website work follows the release/public-splash branch. [Public release handoff](docs/PUBLIC_HANDOFF.md) · [Build and verification](splash/README.md)
+**Website deployment.** Vercel automatically publishes `release/public-splash` to [CNTKNW](https://cntknw.com). GitHub defaults to `main` for the separate React app. Use a topic branch based on `release/public-splash` for a website preview and explicitly target that branch in the PR. Merging publishes the site.
+
+[Release runbook](docs/PUBLIC_HANDOFF.md) · [AGY handoff](docs/AGY_HANDOFF.md) · [Public build](splash/README.md) · [42-issue tracker](docs/REVIEW_TRACKER.md)
+
+For website changes run the public build, import, sync and touch checks. Review the rendered result on desktop and at phone widths. For shared dependency changes also run the root suite and both npm audits. Keep private uploads, credentials, local editorial pages and generated output out of Git.
 
 ## Original application and historical scope
 

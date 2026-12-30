@@ -2,19 +2,25 @@
 
 ## [CNTKNW v1](https://cntknw.com)
 
-The live release on **release/public-splash** connects Library, Gallery and Study. Explore 1,371 book records, 59 distinct public artworks and two curated lists. Save passages, study artwork details, design book covers and connect notes on a canvas. The local Copy Desk stays out of the public build.
+Explore **1,371 book records and 59 artworks** across Library, Gallery and Study. Organize books on shelves and art on boards, read or listen, annotate passages and image details, and connect ideas on a Nodus. Lazi’s List includes nine books with curated jackets and 44 artworks.
 
-[Public release handoff](docs/PUBLIC_HANDOFF.md) · [Build and verification](splash/README.md)
+Guests keep work in the current browser. Signing in enables automatic sync across devices. Personal imports support TXT, PDF, EPUB, CBZ and image ZIP. Scanned PDF pages can use local English text recognition. Some books and audio need a network connection.
 
-## Original application and historical scope
+**Website deployment.** Vercel automatically publishes `release/public-splash` to [CNTKNW](https://cntknw.com). GitHub defaults to `main` for the separate React app. Use a topic branch based on `release/public-splash` for a website preview and explicitly target that branch in the PR. Merging publishes the site.
+
+[Release runbook](docs/PUBLIC_HANDOFF.md) · [AGY handoff](docs/AGY_HANDOFF.md) · [Public build](splash/README.md) · [42-issue tracker](docs/REVIEW_TRACKER.md)
+
+## Original React application
+
+The sections below describe the root `src/` project. Its local-only storage, tests and roadmap apply to that application. For live site behavior and deployment, use the links above.
 
 CNTKNW is a local-first, offline reading and annotation environment. It treats PDFs and artworks as objects in a personal knowledge museum: you read, you write in a continuous journal bound to exact page locations, you annotate, you draw, and you study on a Zen workspace that projects your work without duplicating it.
 
 > **Status: active development.** CNTKNW has a tested working vertical slice, but the broader product and roadmap are unfinished. This repository documents ongoing engineering work; it is not presented as a finished release.
 
-## What works today
+## React workspace features
 
-The current vertical slice is complete through **Phase 3 (annotations & drawing)** and **WORKSPACE UX-1 (Zen study desk)**:
+The React vertical slice is complete through **Phase 3 (annotations & drawing)** and **WORKSPACE UX-1 (Zen study desk)**:
 
 - **Import a PDF** into a local library.
 - **Read** with exact resume: reopening a source returns you to the same page and scroll position.
@@ -35,7 +41,7 @@ All of the above is verified by the test suites described below.
 - **Pomodoro.** Fully local, zero network, no per-second writes; timer state is durable but not chatty.
 - **Offline by design.** Fonts, PDF workers, and all runtime assets are bundled locally.
 
-## Local-first / privacy model
+## React app storage
 
 Everything lives in IndexedDB on your machine. There is no cloud sync, no telemetry, no analytics, and no remote dependency. The app is designed to work offline after the initial page load.
 
@@ -49,38 +55,30 @@ Everything lives in IndexedDB on your machine. There is no cloud sync, no teleme
 
 See `docs/CNTKNW_Documentation_Index.md` for the ADR reading order.
 
-## Verified test evidence
+## React app verification
 
-The baseline on this tree:
+Dependency maintenance baseline, 30 December 2026. All 32 original Dependabot findings cleared. [GitHub CI](https://github.com/HeisLazi/cntknw/actions/runs/52655466601) passed. The local suite also exercised Chromium.
 
 - **Type check:** pass
 - **Lint:** pass
 - **Unit tests:** 46 files / 691 passed / 1 skipped
 - **E2E tests:** 102 passed / 0 skipped (Chromium)
 - **Build:** pass
-- **npm audit --omit=dev:** 0 vulnerabilities
+- **Full and runtime npm audits** 0 vulnerabilities
 
 Coverage includes persistence across reload, rollback behavior, revision conflicts, annotation geometry correctness, drawing block persistence, and zero-network user journeys.
 
-Run the full gate with:
+Use Node 22.22.2+ on 22.x, 24.15.0+ on 24.x, or 26+ for jsdom 31. From the repository root run the following.
 
-```bash
-npm run verify
-```
+    npm ci
+    npx playwright install chromium
+    npm run verify
+    npm audit --omit=dev
+    npm audit
 
-`verify` runs typecheck, lint, unit tests, and build. For a complete phase boundary check, run each step explicitly:
+`verify` runs type checking, lint, unit tests, Chromium tests and the build. The existing skipped jsdom root redirect is covered by Chromium. CI runs a subset. Keep the full local run for release evidence.
 
-```bash
-npm ci
-npm run typecheck
-npm run lint
-npm run test
-npm run test:e2e
-npm run build
-npm audit --omit=dev
-```
-
-## Setup
+## React development setup
 
 ```bash
 npm ci
@@ -89,7 +87,7 @@ npm run dev
 
 Then open the local Vite URL in Chromium or a Chromium-based browser.
 
-## Current limitations & roadmap
+## React workspace limitations and roadmap
 
 - Only Chromium is exercised in automated E2E tests; other browsers are untested.
 - No sync or multi-device support.
@@ -103,7 +101,7 @@ Roadmap (per the Product Design Document v0.2): **Phase 4A connections → 4B gr
 
 ## AI-assisted development disclosure
 
-This project was built with heavy AI assistance: agent-managed development, AI-generated implementation briefs archived in `prompts/`, AI-conducted reviews, and a model-routing operating contract recorded in `AGENTS.md`. The human owner remained the decision-maker and approver. The publication-readiness process is documented in `docs/CNTKNW_PUBLICATION_AUDIT.md` and will be summarized in `docs/CNTKNW_PUBLIC_READINESS_REPORT.md`.
+This project was built with heavy AI assistance: agent-managed development, AI-generated implementation briefs archived in `prompts/`, AI-conducted reviews, and a model-routing operating contract recorded in `AGENTS.md`. The human owner remained the decision-maker and approver. The publication-readiness process is documented in `docs/CNTKNW_PUBLICATION_AUDIT.md` and is summarized in `docs/CNTKNW_PUBLIC_READINESS_REPORT.md`.
 
 ## Documentation
 
