@@ -1,8 +1,8 @@
 // PDF.js extracts text locally. Keep the source as a separate recoverable file.
 window.prepareBook=async function(file,progress){
- if(/\.(epub|cbz|zip)$/i.test(file.name))return prepareArchive(file)
+ if(/\.(epub|cbr|cbz|zip)$/i.test(file.name))return prepareArchive(file)
  const isPDF=/\.pdf$/i.test(file.name)
- if(!isPDF&&!/\.txt$/i.test(file.name))throw Error('Choose a TXT, PDF, EPUB, CBZ or ZIP file.')
+ if(!isPDF&&!/\.txt$/i.test(file.name))throw Error('Choose a TXT, PDF, EPUB, CBR, CBZ or ZIP file.')
  if(!isPDF){
  const raw=await decodeText(file)
  if(!raw.trim()||raw.includes('\0')||raw.startsWith('%PDF-'))throw Error('Choose a non-empty TXT or the original PDF.')

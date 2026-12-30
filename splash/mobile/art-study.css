@@ -34,3 +34,12 @@ body #folio.artMode #detailTools span{display:flex;gap:9px;align-items:center;co
 body #folio.artMode #detailTools:has(button:nth-child(4)) .marksTool{font-size:0;gap:0;min-width:36px}
 body #folio.artMode #detailTools:has(button:nth-child(4)) .marksTool:after{display:none}
 @media(max-width:355px){body #folio.artMode #detailTools button{font-size:13px;gap:5px;padding:0 3px}}
+
+/* Keep selection actions below the workspace tabs on narrow screens. */
+@media(max-width:900px){
+ body #folio.artMode #spread .entry .sendDetail{padding-inline:0;font-size:14px}
+ body #folio.artMode #spread #studio:has(#detailJump:not([hidden])){grid-template-rows:80px minmax(0,1fr) 28px!important}
+ body #folio.artMode #spread #stabs{flex-wrap:wrap;min-width:0}
+ body #folio.artMode #spread #stabs :is(#detailJump,#sendBoardDetail){order:5;flex:1 0 44%;min-height:34px}
+ body #folio.artMode #spread #stabs #detailJump[hidden]+#sendBoardDetail{display:none}
+}

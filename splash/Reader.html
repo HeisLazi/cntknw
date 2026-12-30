@@ -904,7 +904,7 @@ function journal(){
  }}
  if(note.detail&&viewer.detailThumb){
  link.hidden=false;viewer.detailThumb(link,note.detail)
- const send=document.createElement('button');send.className='sendDetail';send.textContent='＋ Study board'
+ const send=document.createElement('button');send.className='sendDetail';send.title='Add to Study board';send.setAttribute('aria-label',send.title);send.textContent=innerWidth<500?'Study':'＋ Study board'
  send.onclick=()=>viewer.sendRegion(note,'Journal');row.insertBefore(send,remove)
  area.addEventListener('click',()=>{if(!getSelection().toString())viewer.showDetail(note.detail)})
  }
@@ -2833,7 +2833,7 @@ document.addEventListener('click',e=>{
  else{dismiss();view(false);if(freq.has(d.tag))topic.value=d.tag;else input.value=d.tag;scrollTo(0,0)}
  draw();if(!desk&&d.tag==null)inspect()
 })
-viewer.onclose=()=>draw()
+viewer.onclose=()=>{if(!window.frameElement?.artwork)draw()}
 </script>
 <style>
 body:not(.browse) :is(#topic,#dated,#order),.browse[data-way="1"] #ways #era{display:none}
@@ -3206,7 +3206,7 @@ function shelfOptions(){
 }
 shelfOptions()
 const plus=document.createElement('button')
-plus.textContent='＋ Add book';plus.title='Import TXT, PDF, EPUB, CBZ or ZIP'
+plus.textContent='＋ Add book';plus.title='Import TXT, PDF, EPUB, CBR, CBZ or ZIP'
 const createShelf=document.createElement('button')
 createShelf.textContent='＋ Shelf'
 const row=document.createElement('div')
@@ -3653,12 +3653,12 @@ draw=()=>{
  if(id<sourceCount&&laziBooks.has(books[id][0]))q('.info small').append(' · Lazi’s List')
  if(id>=sourceCount){
   const imported=lib.files[id-sourceCount],number=books[id][0]
-  q('.info small').textContent='On this device · '+(imported?.format||(imported?.pdf?'PDF':'TXT'))
+  q('.info small').textContent=(imported?.visual&&!imported.pdf?'Comic · ':'On this device · ')+(imported?.format||(imported?.pdf?'PDF':'TXT'))
   if(imported?.visual){q('#download')?.remove();}
   if(imported?.pdf){const text=document.createElement('button');text.textContent='Text view';text.onclick=()=>q('#read').onclick({currentTarget:text,textOnly:true});q('.info .controls').append(text)}
   if(imported?.pdf||imported?.format&&imported.format!=='TXT'){
    const original=document.createElement('button');original.textContent='Original '+(imported.format||'PDF')
-   original.onclick=async()=>{const file=await collectionFiles.access('pdf:'+number),link=document.createElement('a');link.href=URL.createObjectURL(file);link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}
+   original.onclick=async()=>{const file=await collectionFiles.access('pdf:'+number),link=document.createElement('a');if(!file){alert('Open the comic to receive it from your other device first.');return}link.href=URL.createObjectURL(file);link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}
    q('.info .controls').append(original)
   }
   q('.info a[href*="gutenberg.org"]')?.closest('p')?.remove()
@@ -3683,7 +3683,17 @@ if(world)world.render()
 </script>
 <style>.browse .toolbar #topic{margin-left:0}.browse .toolbar #spoken{order:0}body:not(.browse) #spoken{display:none}.info a.listen{display:inline-block;border:1px solid #f5e6bd88;border-radius:40px;padding:10px 15px;font:italic 16px Georgia;text-decoration:none;white-space:nowrap}.info a.listen:hover{background:#efdcbf;color:#201608}.info .controls:has(.listen){gap:12px}.browse #spoken{white-space:nowrap}@media(max-width:1000px){.browse .toolbar{gap:9px;font-size:14px}#topic{max-width:11ch}.info a.listen{padding:7px 10px}}</style><script>const homeLink=document.createElement('a');homeLink.href='index.html#passage';homeLink.textContent='← Passage';homeLink.style.cssText='margin-right:14px;white-space:nowrap;color:inherit;text-decoration:none';q('#desk').before(homeLink)</script><script src="bridge.js"></script><style>::highlight(passage){background:#edb947a8;color:inherit}#sendStudy{background:#f6efdd;color:#382819;width:min(420px,92vw);padding:29px;border:0;font:16px Georgia;inset:0;margin:auto;height:fit-content}#sendStudy::backdrop{background:#100c08aa;backdrop-filter:blur(5px)}#sendStudy p{font:italic 18px/1.4 Georgia;max-height:160px;overflow:auto}#sendStudy select,#sendStudy input{width:100%;padding:12px;background:#e8ddc6;border:none;color:#33261e;font:16px Georgia;margin-bottom:12px}#sendStudy div{display:flex;justify-content:space-between;margin:10px 0}#sendStudy button{cursor:pointer;font:15px Georgia;color:#733821;border:none;padding:10px;background:transparent}#sendStudy div button:last-child{background:#77331d;color:white;border-radius:23px;padding-inline:20px}</style><script>
 homeLink.href='Study.html';homeLink.textContent='← Study'
+window.addEventListener('comicStudyClosed',()=>{
+ const saved=JSON.parse(localStorage.getItem('open-lib-v1')||'{}')
+ if(saved.reading)store.reading=saved.reading
+})
 const params=new URLSearchParams(location.search)
+const comicLink=params.get('comic')
+if(comicLink?.startsWith('detail/comic:')){
+ const file=lib.files.find(f=>String(f.id)===comicLink.split(':')[1])
+ if(file?.visual&&!file.pdf)pageReader(file,null,comicLink).catch(e=>alert(e.message))
+ else alert('Original comic not found on this device.')
+}
 if(params.has('quote')||params.has('book')){
 returnAnchor=params.has('quote')?studyRead().items[+params.get('quote')]?.anchor:null
 const target=books.findIndex(b=>b[0]===(returnAnchor?.book||Number(params.get('book'))))
@@ -3990,7 +4000,7 @@ dialog.specimen[open]{display:flex;flex-direction:column}
  anim=requestAnimationFrame(step)
  }
  viewer.detailThumb=(btn,r)=>{
- btn.className='detailThumb';btn.title='Zoom to detail';btn.textContent='View detail ↗'
+ btn.className='detailThumb';btn.title='Zoom to detail';btn.textContent=innerWidth<500?'View':'View detail ↗'
  btn.onclick=()=>viewer.showDetail(r)
  image.decode().then(()=>{if(btn.isConnected)btn.prepend(crop(r,220))}).catch(()=>{})
  }

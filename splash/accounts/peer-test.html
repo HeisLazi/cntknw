@@ -1,0 +1,28 @@
+<html><body style="background:#211e19;color:wheat;font:22px Georgia;padding:25px"><h2>Comic transfer test</h2>
+<pre id="log"></pre><progress id="bar" style="width:80%"></progress>
+<script type=module>
+import {listen} from '/direct.js?sender'
+import {download} from '/direct.js?receiver'
+const print=s=>document.querySelector('#log').textContent+=s+'\n'
+const boxStore=new Map(),box={put:async(k,v)=>boxStore.set(k,structuredClone(v)),get:async k=>boxStore.get(k),list:async()=>[...boxStore.keys()].map(name=>({name,created_at:new Date().toISOString()})),remove:async names=>names.forEach(n=>boxStore.delete(n))}
+const block=new Blob([crypto.getRandomValues(new Uint8Array(65536)),new Uint8Array(1024*1024-65536)])
+const file=new File(Array.from({length:900},(_,i)=>new Blob([new Uint16Array([i]),block.slice(2)])),'sample.cbr')
+const book={size:file.size,id:-321,format:'CBR',name:'Sample'}
+const db=await new Promise((ok,no)=>{const r=indexedDB.open('transfer-test-temp',1);r.onupgradeneeded=()=>r.result.createObjectStore('blocks');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
+const cache=(key,v)=>new Promise((ok,no)=>{const tx=db.transaction('blocks','readwrite'),s=tx.objectStore('blocks'),r=v===undefined?s.get(key):v===null?s.delete(key):s.put(v,key);tx.oncomplete=()=>ok(r.result);tx.onabort=()=>no(tx.error)})
+const timer=setInterval(()=>listen(box,async()=>file,()=>true).catch(e=>print(e.message)),250)
+const bar=document.querySelector('#bar');bar.max=file.size
+let controller=new AbortController()
+const go=progress=>download(box,book,cache,'test',()=>true,progress,controller.signal)
+try{
+ print('Starting local WebRTC transfer • 900 MiB')
+ try{await go(n=>{if(n===8*1024*1024)controller.abort()})}catch(e){print('Interrupted at '+await cache('test:offset')/1048576+' MiB')}
+ controller=new AbortController()
+ let first=true
+ const copy=await go(n=>{if(first){if(n!==8*1048576)throw Error('Resume checkpoint missing');print('Resuming from '+n/1048576+' MiB');first=false}bar.value=n})
+ if(copy.size!==book.size)throw Error('Wrong size');print('Saved '+copy.size+' bytes')
+ for(const i of [0,7,8,501,899])if(new Uint16Array(await copy.slice(i*1048576,i*1048576+2).arrayBuffer())[0]!==i)throw Error('Mismatch at '+i)
+ print('PASS • sampled contents match, mailbox size '+boxStore.size)
+}catch(e){print(e.stack)}
+finally{clearInterval(timer);db.close();indexedDB.deleteDatabase('transfer-test-temp')}
+</script></body></html>

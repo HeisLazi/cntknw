@@ -12,7 +12,7 @@ document.head.append(st);
 
 const libraryKey='cntknw.library.shelves.1'
 const imports=JSON.parse(localStorage.getItem(libraryKey)||'{}').files||[]
-const books = [...imports.filter(f=>!f.removed).reverse().map(f=>({id:f.id,title:f.name,author:'On this device',genre:'Imported',tags:[f.format||(f.pdf?'PDF':'TXT')],places:[],local:true,imported:f})),...DATA.books];
+const books = [...imports.filter(f=>!f.removed).reverse().map(f=>({id:f.id,title:f.name,author:f.size>=48*1024*1024&&/^(CBR|CBZ|ZIP)$/i.test(f.format)?'Comic · '+Math.ceil(f.size/1048576)+' MB':'On this device',genre:'Imported',tags:[f.format||(f.pdf?'PDF':'TXT')],places:[],local:true,imported:f})),...DATA.books];
 const byId = new Map(books.map(b => [b.id, b]));
 const audioSet = new Set(DATA.audioIds);
 const params = new URLSearchParams(location.search);
@@ -367,7 +367,8 @@ function renderDesk(){
  const front=pane.querySelector('.frontBook')
  front.append(makeCover(hero,true));front.onclick=()=>openBookSheet(hero)
  $('deskRead').onclick=()=>markRead(hero)
- $('deskAudio').onclick=()=>markRead(hero,true)
+ if(hero.imported?.visual&&!hero.imported.pdf)$('deskAudio').remove()
+ else $('deskAudio').onclick=()=>markRead(hero,true)
  const heroPane=front.parentElement
  if(pct>0)heroPane.querySelector('.signature').append('  ·  '+progressLabel(pct))
  function rail(label,items){
@@ -398,6 +399,18 @@ function renderArchive() {
 function markRead(b,listen=false,textOnly=false){
  if(!b.local){window.open('https://www.gutenberg.org/ebooks/'+b.id,'_blank','noopener');return}
  closeSheets()
+ if(b.imported?.visual&&!b.imported.pdf){
+  pageReader(b.imported).then(dialog=>{
+   state.recentReads=[b.id,...state.recentReads.filter(i=>i!==b.id)].slice(0,10);persist()
+   dialog.addEventListener('pagechange',()=>{state.progress[b.id]=dialog.progress;persist()})
+   dialog.addEventListener('close',()=>{
+    if(dialog.progress)state.progress[b.id]=dialog.progress
+    persist()
+    if(state.section==='desk')renderDesk()
+   },{once:true})
+  }).catch(e=>toast(e.message))
+  return
+ }
  const frame=document.createElement('iframe')
  frame.id='readerLayer';frame.title=b.title;frame.src='/study-reader.html?book='+b.id+(listen||textOnly?'&textOnly=1':'')
  const old=document.body.style.overflow
@@ -506,9 +519,7 @@ function openBookSheet(b) {
   $('bsShelves').onclick = () => openShelfSheet(b);
   $('bsDownload').onclick = () => location.assign('https://www.gutenberg.org/ebooks/'+b.id);
   if(b.imported){
-   const pages=()=>pageReader(b.imported).catch(e=>toast(e.message))
    if(b.imported.visual){
-    if(!b.imported.pdf)$('bsRead').onclick=()=>{state.recentReads=[b.id,...state.recentReads.filter(i=>i!==b.id)].slice(0,10);persist();pages()}
     $('bsListen').remove()
    }
    const down=$('bsDownload')

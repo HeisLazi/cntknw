@@ -90,7 +90,7 @@ header .links{gap:14px;font-size:15px}.links button{border-radius:24px;backgroun
 <header><div><b>cntknw</b><em> /　Study</em></div><nav aria-label="Workspace view"><button data-m=BC>⌘　Map</button><button data-m=AB>▱　Table</button></nav><div class=links><a href="Reader.html">Library</a><a href="Gallery.html">Gallery</a><button id=add>＋ New item</button></div></header>
 <main id=stage></main><footer><small id=stats></small><i id=hint></i><div id=bar></div></footer>
 <dialog id=detail><button id=close aria-label=Close>×</button><article></article></dialog>
-<script src="imports.js"></script><script src="bridge.js"></script><script>
+<script src="imports.js"></script><script src="formats.js"></script><script src="bridge.js"></script><script>
 const pics=[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"assets/454ca8f5a45d50a773f4.jpeg",null,null,null,null,"assets/48791db3b9c0106dfce9.jpeg",null,"assets/4d01c3749a67ca081f69.jpeg",null,null,null,null,null,null,"assets/5b15aba1e2ae9f67ddd8.jpeg",null,"assets/5eab351fa042249f5b40.jpeg",null,null,"assets/68b4e92c9c8356d91dea.jpeg",null,"assets/69baa75d3d6b23e64088.jpeg",null,null,"assets/6f6089f3bb7f8dc2770e.jpeg",null,"assets/7646b6ad8854277989b2.jpeg",null,null,null,null,null,null,null,null,"assets/91fe548a0664fb8a57d0.jpeg",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"assets/cf31913aff7719b3e95d.jpeg",null,null,null,null,null,null,null,null,null,null,null,"assets/f2031a68893e7d7b8af2.jpeg",null,null,null]
 const $=id=>document.getElementById(id),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),key='cnt-study-projects-v1'
 const s=window.studyRead()
@@ -144,7 +144,7 @@ draw()
 return ''
 }
 function picks(){return [...picked]}
-function sourceURL(o){return o.artId?'Gallery.html?detail='+encodeURIComponent(o.tag):o.anchor?'Reader.html?quote='+items.indexOf(o):o.book?'Reader.html?book='+o.book:o.gallery!=null?'Gallery.html?art='+o.gallery:''}
+function sourceURL(o){return String(o.artId).startsWith('comic:')?'Reader.html?comic='+encodeURIComponent(o.tag):o.artId?'Gallery.html?detail='+encodeURIComponent(o.tag):o.anchor?'Reader.html?quote='+items.indexOf(o):o.book?'Reader.html?book='+o.book:o.gallery!=null?'Gallery.html?art='+o.gallery:''}
 function visit(i){let url=sourceURL(items[i]);if(url){if(parent.routeSpace)parent.routeSpace(url);else location.href=url;}else openItem(i)}
 
 function manage(create){

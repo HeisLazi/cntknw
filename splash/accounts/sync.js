@@ -35,15 +35,19 @@ export async function request(path,body,token,method){
  if(r.status===204)return null
  return r.headers.get('content-type')?.includes('json')?r.json():r.blob()
 }
-async function api(path,body){
+async function api(path,body,method){
  const s=session()
  if(!s)throw Error('Sign in again.')
- if(s.expires_at*1000<Date.now()+90000){
-  const updated=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh_token})
-  if(updated.user.id!==s.user.id)throw Error('Account changed.')
+ if(s.expires_at*1000<Date.now()+90000)await lock('refresh',async()=>{
+  const active=session()
+  if(active?.user.id!==s.user.id)throw Error('Account changed.')
+  if(active.expires_at*1000>=Date.now()+90000)return
+  const updated=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:active.refresh_token})
+  if(updated.user.id!==s.user.id||session()?.refresh_token!==active.refresh_token)throw Error('Account changed.')
   remember(updated)
- }
- return request(path,body,session().access_token)
+ })
+ if(session()?.user.id!==s.user.id)throw Error('Account changed.')
+ return request(path,body,session().access_token,method)
 }
 function cache(key,value){
  return new Promise((resolve,reject)=>{
@@ -89,25 +93,98 @@ async function replace(next){
  try{await apply(next)}catch(e){await apply(before);throw e}
 }
 const folder=()=>bucket+session().user.id+'/'
+const chunkSize=8388608
+const directBook=b=>b?.size>=48*1024*1024&&/^(CBR|CBZ|ZIP)$/i.test(b.format)
+const directKey=(uid,id)=>'comic:'+uid+':'+id
+const current=uid=>!!uid&&session()?.user.id===uid&&localStorage.getItem(owner)===uid
+const library=()=>JSON.parse(localStorage.getItem('cntknw.library.shelves.1')||'{}').files||[]
+export async function localComic(id,file){
+ const uid=session()?.user.id
+ if(!current(uid))return
+ const key=directKey(uid,id)
+ if(file){await cache(key,file);return true}
+ return cache(key)
+}
+function mailbox(uid){
+ const dir=uid+'/peer/'
+ async function call(path,body,method){
+  if(!current(uid))throw Error('Account changed.')
+  return api(root+path,body,method)
+ }
+ return {
+  list:()=>call('list/workspaces',{prefix:dir,limit:100,sortBy:{column:'created_at',order:'desc'}}),
+  put:(name,data)=>call(bucket+dir+name,new Blob([json(data)],{type:'application/octet-stream'})),
+  get:async name=>{
+   const blob=await call('authenticated/'+bucket+dir+name)
+   if(blob.size>65536)throw Error('Invalid connection request.')
+   return JSON.parse(await blob.text())
+  },
+  remove:names=>call('workspaces',{prefixes:names.map(n=>dir+n)},'DELETE')
+ }
+}
+export async function requestComic(book,progress,signal){
+ const uid=session()?.user.id
+ if(!directBook(book)||!current(uid))throw Error('Sign in on both devices to receive this comic.')
+ const {download}=await import('./direct.js')
+ return lock('comic.'+book.id,async()=>{
+  const file=await localComic(book.id)
+  if(file)return file
+  return download(mailbox(uid),book,cache,directKey(uid,book.id),()=>current(uid),progress,signal)
+ })
+}
+async function checkPeers(){
+ const uid=session()?.user.id
+ if(!current(uid)||document.hidden||!navigator.onLine||!globalThis.RTCPeerConnection)return
+ const books=library().filter(b=>directBook(b)&&!b.removed)
+ if(!books.length)return
+ const {listen}=await import('./direct.js')
+ await navigator.locks.request('cnt.mailbox',{ifAvailable:true},async held=>{
+  if(held)await listen(mailbox(uid),async id=>{
+   if(!books.some(b=>b.id===id))return
+   return localComic(id)
+  },()=>current(uid))
+ })
+}
+async function digest(part){
+ const bytes=await crypto.subtle.digest('SHA-256',await part.arrayBuffer())
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
+}
+// Checkpoints are private to this account. Only acknowledge successful writes.
+async function sendPart(tag,part){
+ const key='sent:'+folder()+tag
+ if(await cache(key)===part.size)return
+ try{await api(root+folder()+tag+'.bin',part)}
+ catch(e){
+  if(!/already exists|duplicate/i.test(e.message)){
+   const existing=await api(root+'authenticated/'+folder()+tag+'.bin').catch(()=>null)
+   if(existing?.size!==part.size||await digest(existing)!==tag)throw e
+  }
+ }
+ await cache(key,part.size)
+}
 async function pack(copy,base){
  const manifest={values:copy.values,media:[[],[]]}
  for(const [i,rows] of copy.media.entries()){
   for(const [id,value] of rows){
-   const old=base?.media[i].find(x=>x[0]===id)
-   const text=typeof value==='string',blob=text?new Blob([value]):value
-   const ref={size:blob.size,type:blob.type,name:value.name,modified:value.lastModified,text,chunks:[]}
-   for(let at=0;at<blob.size;at+=8388608){
-    const part=blob.slice(at,at+8388608)
-    const tag=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await part.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('')
-    if(!old?.[1].chunks.includes(tag)){
-     try{await api(root+folder()+tag+'.bin',part)}
-     catch(e){
-      if(!/already exists|duplicate/i.test(e.message)){
-       const existing=await api(root+'authenticated/'+folder()+tag+'.bin').catch(()=>null)
-       if(existing?.size!==part.size)throw e
-      }
-     }
+   const old=base?.media[i].find(x=>x[0]===id)?.[1]
+   if(i===0&&!old&&String(id).startsWith('pdf:')&&value.size>=48*1024*1024){
+    const book=copy.values['cntknw.library.shelves.1']?.files?.find(b=>'pdf:'+b.id===id)
+    if(directBook(book)){
+     const key=directKey(baseKey(),book.id)
+     if(!(await cache(key)))await cache(key,value)
+     continue
     }
+   }
+   const text=typeof value==='string',blob=text?new Blob([value]):value
+   // Original imports are immutable. Notes, covers and OCR use separate keys.
+   if(i===0&&String(id).startsWith('pdf:')&&old&&old.size===blob.size&&
+      old.name===value.name&&old.modified===value.lastModified&&old.type===blob.type){
+    manifest.media[i].push([id,old]);continue
+   }
+   const ref={size:blob.size,type:blob.type,name:value.name,modified:value.lastModified,text,chunks:[]}
+   for(let at=0;at<blob.size;at+=chunkSize){
+    const part=blob.slice(at,at+chunkSize),tag=await digest(part)
+    if(!old?.chunks.includes(tag))await sendPart(tag,part)
     ref.chunks.push(tag)
    }
    manifest.media[i].push([id,ref])
@@ -115,14 +192,26 @@ async function pack(copy,base){
  }
  return manifest
 }
-async function unpack(manifest){
+async function unpack(manifest,localMedia,localCopy){
  const copy={values:manifest.values,media:[[],[]]}
  for(const [i,rows] of manifest.media.entries()){
+  const known=new Map(localMedia?.[i]),available=new Map(localCopy?.media[i])
   for(const [id,ref] of rows){
+   if(available.has(id)&&equal(known.get(id),ref)){
+    copy.media[i].push([id,available.get(id)]);continue
+   }
    const parts=[]
    for(const tag of ref.chunks){
     if(!/^[a-f0-9]{64}$/.test(tag))throw Error('Invalid file reference.')
-    parts.push(await api(root+'authenticated/'+folder()+tag+'.bin'))
+    const key='part:'+folder()+tag
+    const staged=ref.chunks.length>1
+    let part=staged?await cache(key):null
+    if(!part){
+     part=await api(root+'authenticated/'+folder()+tag+'.bin')
+     if(await digest(part)!==tag)throw Error('Incomplete download. Retrying shortly.')
+     if(staged)await cache(key,part)
+    }
+    parts.push(part)
    }
    const file=ref.name?new File(parts,ref.name,{type:ref.type,lastModified:ref.modified}):new Blob(parts,{type:ref.type})
    if(file.size!==ref.size)throw Error('Incomplete file. Try again.')
@@ -130,6 +219,11 @@ async function unpack(manifest){
   }
  }
  return copy
+}
+async function clearParts(data){
+ for(const rows of data.media)for(const [,ref] of rows){
+  if(ref.chunks.length>1)for(const tag of ref.chunks)await cache('part:'+folder()+tag,null)
+ }
 }
 async function getCopy(id){
  if(!/^[a-f0-9-]{36}$/.test(id))throw Error('Invalid copy.')
@@ -194,6 +288,7 @@ export async function signIn(s){
     const restored=await unpack(remote)
     await cache(uid,{revision:rev,data:remote})
     await replace(restored)
+    await clearParts(remote)
    }else{
     const carry=!Object.keys(guest.values).length||confirm('Include the books, artwork and notes already on this device in your new account?')
     const copy=carry?guest:{values:{},media:[[],[]]}
@@ -212,7 +307,7 @@ const report=message=>{
  localStorage.setItem('cnt.sync.status',message)
 }
 function reading(root=document){
- if(root.querySelector?.('#folio[open],#readerLayer,[contenteditable=true]:focus'))return true
+ if(root.querySelector?.('#folio[open],.comicReader[open],.comicTransfer[open],#readerLayer,[contenteditable=true]:focus'))return true
  for(const frame of root.querySelectorAll?.('iframe')||[]){
   if(frame.contentDocument&&reading(frame.contentDocument))return true
  }
@@ -262,7 +357,7 @@ async function step(force=false){
    return
   }
   const mediaChanged=!equal(data.media,localMedia)
-  const restored=mediaChanged?await unpack(data):null
+  const restored=mediaChanged?await unpack(data,localMedia,localCopy||await capture()):null
   if(!equal(before,read()))throw Error('New changes on this device. Retrying shortly.')
   if(reading()||!force&&document.hasFocus()&&Date.now()-lastInput<6000)return
   if(writeRemote)await commit(data,rev)
@@ -272,6 +367,7 @@ async function step(force=false){
    if(restored)await replace(restored)
    else write(data.values)
   }catch(e){write(before);await cache(baseKey(),base);throw e}
+  if(restored)await clearParts(data)
   if(!document.getElementById('syncState'))location.reload()
  }else if(dirty)await commit(data,rev)
  await cache('conflict:'+baseKey(),null)
@@ -290,6 +386,7 @@ export const restore=id=>lock('sync',async()=>{
  await upload(await pack(old))
  await replace(copy)
  try{await commit(remote,revision)}catch(e){await replace(old);throw e}
+ await clearParts(remote)
 })
 export const useLocal=()=>lock('sync',async()=>commit(await pack(await capture()),await head()))
 export const signOut=()=>lock('sync',async()=>{
@@ -326,5 +423,7 @@ if(typeof window!=='undefined'&&window===top){
   window.addEventListener('online',()=>tick())
   document.addEventListener('visibilitychange',()=>{lastCheck=0;tick(document.hidden)})
   setInterval(tick,2500);tick()
+  const poll=()=>checkPeers().catch(()=>{})
+  setInterval(poll,10000);poll()
  }
 }

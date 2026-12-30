@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const source=fs.readFileSync(new URL('sync.js',import.meta.url),'utf8')
 const objects=new Map()
-let head=null
+let head=null,skipUpload=0,skipDownload=0,uploaded=0,downloaded=0
 const cloud=async(path,body)=>{
  if(path.startsWith('/rest/v1/workspace_heads'))return head?[{revision:head}]:[]
  if(path.includes('advance_workspace')){
@@ -11,6 +11,10 @@ const cloud=async(path,body)=>{
  }
  if(path.includes('logout'))return null
  const key=path.split('/').at(-1)
+ if(key.endsWith('.bin')){
+  if(body){uploaded++;if(skipUpload&&!--skipUpload)throw Error('Interrupted upload')}
+  else{downloaded++;if(skipDownload&&!--skipDownload)throw Error('Interrupted download')}
+ }
  if(body&&objects.has(key)&&key.endsWith('.bin'))throw Error('Object already stored')
  if(body)objects.set(key,body)
  else{assert(objects.has(key));return objects.get(key)}
@@ -23,7 +27,7 @@ function device(){
  })
  const doc={getElementById:()=>null,querySelector:()=>doc.reading}
  const runtime=source.replaceAll('export ','').replace(/function files\([\s\S]*?const authKey/,'const authKey').replace(/async function api\([\s\S]*?keys.push/,'keys.push')
- const app=Function('localStorage','navigator','api','cache','files','confirm','document','location',runtime+'\nreturn {signIn,signOut,sync,restore,merge}')(
+ const app=Function('localStorage','navigator','api','cache','files','confirm','document','location',runtime+'\nreturn {signIn,signOut,sync,restore,merge,localComic}')(
   store,{locks:{request:(_,fn)=>fn()}},cloud,(key,value)=>value===undefined?cache.get(key):cache.set(key,structuredClone(value)),
   ([d],rows)=>{let i=d==='cntknw.imports'?0:1;if(rows)media[i]=rows;return structuredClone(media[i])},()=>true,doc,{reload(){}})
  return {store,media,doc,...app}
@@ -81,3 +85,37 @@ await b.signOut()
 assert.equal(b.store[key],'{"guest":true}')
 assert.equal(b.store['cnt.auth'],undefined)
 console.log('Cross-device sync, media, conflicts, restore and guest isolation passed')
+
+head=null
+const pc=device(),phone=device()
+await pc.signIn(user)
+await phone.signIn(user)
+const comic={id:-999,name:'Large test',size:900*1048576,format:'CBR',visual:true}
+pc.store[library]=JSON.stringify({files:[comic],shelves:[]})
+pc.media[0].push([comic.id,new Blob([])])
+// Legacy imports move into account-scoped local storage without uploading bytes.
+pc.media[0].push(['pdf:'+comic.id,{size:comic.size,name:'Large test.cbr'}])
+uploaded=0
+await pc.sync();await phone.sync()
+assert.equal(uploaded,0)
+assert.equal((await pc.localComic(comic.id)).size,comic.size)
+assert.equal(await phone.localComic(comic.id),undefined)
+assert.deepEqual(JSON.parse(phone.store[library]).files,[comic])
+phone.store['cntknw.page.-999']='26'
+await phone.sync();await pc.sync()
+assert.equal(pc.store['cntknw.page.-999'],'26')
+const sample=new Blob([new Uint8Array(8388608).fill(66),new Uint8Array(8388608).fill(33),new Uint8Array(22)])
+pc.media[0].push(['pdf:-111',sample])
+pc.store[key]='{"edit":1}'
+skipUpload=2;uploaded=0
+await assert.rejects(pc.sync(),/Interrupted upload/)
+await pc.sync()
+assert.equal(uploaded,4)
+skipDownload=2;downloaded=0
+await assert.rejects(phone.sync(),/Interrupted download/)
+await phone.sync()
+assert.equal(downloaded,4)
+assert.equal(phone.media[0].find(([k])=>k==='pdf:-111')[1].size,sample.size)
+await pc.signOut()
+assert.equal(await pc.localComic(comic.id),undefined)
+console.log('Direct comic metadata, page progress, account isolation and interrupted uploads/downloads passed')

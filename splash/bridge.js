@@ -2,7 +2,9 @@ window.artSources={"0":["assets/691592b54657487fc747.jpeg","Artwork 1"],"1":["as
 window.artEntries=(artId,session)=>{
  const file=JSON.parse(localStorage.getItem('cntknw.art.files.1')||'[]').find(f=>f.key===artId)
  const src=window.artSources[artId]
- const label=file?.name||src?.[1]||'Artwork'
+ const [,book,page]=artId.split(':')
+ const comic=artId.startsWith('comic:')&&JSON.parse(localStorage.getItem('cntknw.library.shelves.1')||'{}').files?.find(f=>String(f.id)===book)
+ const label=comic?comic.name+' · Page '+(Number(page)+1):file?.name||src?.[1]||'Artwork'
  const result=[]
  function add(obj,index,kind){
  if(!obj.detail||obj.orphan)return
@@ -37,7 +39,7 @@ window.paintArtThumb=async el=>{
  let temp
  try{
  const img=new Image()
- img.src=src||(temp=URL.createObjectURL(await collectionFiles.access(o.id)))
+ img.src=src||(temp=URL.createObjectURL(await (String(o.id).startsWith('comic:')?comicPage(o.id):collectionFiles.access(o.id))))
  await img.decode()
  const r=o.r,w=img.naturalWidth*r.w,h=img.naturalHeight*r.h
  const canvas=document.createElement('canvas'),f=Math.min(1,420/Math.max(w,h))

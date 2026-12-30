@@ -2,7 +2,7 @@ import {rmSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const root=new URL('./',import.meta.url),dir=new URL('dist/',root)
 // Keep local editorial pages out of subsequent public builds.
-for(const name of ['Copy.html','Edit.html','Identity.html','CoverProof.html','words.json','inline.js','Passage-preview.html','mark1.svg','mark2.svg','mark3.svg'])rmSync(new URL(name,dir),{force:true})
+for(const name of ['peer-test.html','phone-check.html','Copy.html','Edit.html','Identity.html','CoverProof.html','words.json','inline.js','Passage-preview.html','mark1.svg','mark2.svg','mark3.svg'])rmSync(new URL(name,dir),{force:true})
 mkdirSync(new URL('assets/',dir),{recursive:true})
 function asset(data,ext){
  const name='assets/'+createHash('sha256').update(data).digest('hex').slice(0,20)+'.'+ext
@@ -143,6 +143,7 @@ for(const file of ['Navigate.html','Gallery.html','Reader.html','Study.html']){
 copyFileSync(new URL('accounts/account.js',root),new URL('account.js',dir))
 const frescoSrc=readFileSync(new URL('index.html',dir),'utf8').match(/id=nave-video[^>]*src="([^"]+)"/)[1]
 writeFileSync(new URL('Account.html',dir),read('accounts/Account.html').replace('__FRESCO__',frescoSrc))
+copyFileSync(new URL('accounts/direct.js',root),new URL('direct.js',dir))
 copyFileSync(new URL('accounts/sync.js',root),new URL('sync.js',dir))
 for(const name of ['Navigate.html','Reader.html','Gallery.html','Study.html','mobile/index.html','index.html']){
  const path=new URL(name,dir)
