@@ -14,7 +14,8 @@ const works=JSON.parse(readFileSync(root+'public-art/list.json','utf8'))
 const records=Object.fromEntries(works.map(({id,title,artist,date,credit,source,url})=>[100000+id,{title,artist,date,credit,institution:source,url}]))
 for(const [id,description] of Object.entries(descriptions))records[id]={description,artist:null}
 write('bridge.js','window.galleryRecords='+JSON.stringify(records)+';\n'+read('bridge.js'))
-write('catalogue.js','const gridSizes='+readFileSync(root+'mobile/art-sizes.json','utf8')+';\n'+read('catalogue.js'))
+write('art-map.json',JSON.stringify(JSON.parse(readFileSync(root+'mobile/data.json','utf8')).path))
+write('catalogue.js',readFileSync(root+'art-search.js','utf8')+'\nconst gridSizes='+readFileSync(root+'mobile/art-sizes.json','utf8')+';\n'+read('catalogue.js'))
 const site='https://cntknw.com/'
 const pages={
  'index.html':['CNTKNW — Art, Books and Study','explore art, read great works and connect on a deeper personal level to it all.'],

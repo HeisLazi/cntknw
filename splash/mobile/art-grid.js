@@ -2,20 +2,21 @@ const createBoard=$('create')
 const head=document.querySelector('header')
 head.innerHTML='<div class="views"><button id="allArt">All art</button><button id="showBoards">Collections</button><button id="moreArt" aria-label="Add art or collection" aria-expanded="false">＋</button></div><div id="artActions" hidden></div><div id="artFind" hidden><input type="search" placeholder="Search artwork or artist" aria-label="Search artwork or artist"><button>Cancel</button></div><div id="activeBoard"></div>'
 const actions=$('artActions'),find=$('artFind'),field=find.firstChild
+clearAtlas=mountArtSearch(find,find.lastChild,field)
 actions.append(addArt,createBoard)
 $('activeBoard').append(select,browse)
 const noArt=node(document.body,'p','','noArt')
 function menu(open){actions.hidden=!open;$('moreArt').setAttribute('aria-expanded',String(open))}
 $('moreArt').onclick=()=>menu(actions.hidden)
 document.addEventListener('click',e=>{if(!e.target.closest('#moreArt'))menu(false)})
-$('allArt').onclick=()=>{state.active=0;switchView(false)}
+$('allArt').onclick=()=>{clearAtlas();state.active=0;switchView(false)}
 $('showBoards').onclick=()=>{searchArt(false);switchView(true)}
 function searchArt(open){
  menu(false)
  find.hidden=!open
  parent.document.getElementById('artSearch').setAttribute('aria-expanded',String(open))
  if(open){if(boardView){state.active=0;switchView(false)}field.focus()}
- else{field.value='';field.oninput()}
+ else{clearAtlas();field.value='';field.oninput();render()}
 }
 window.toggleFind=()=>searchArt(find.hidden)
 find.lastChild.onclick=()=>searchArt(false)
@@ -31,7 +32,7 @@ if(queryURL.searchParams.has('artSearch')){
  field.value=queryURL.searchParams.get('artSearch')
  queueMicrotask(()=>searchArt(true))
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);if(!find.hidden)searchArt(false)}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){menu(false);if(!find.hidden)searchArt(false)}})
 const ids=new WeakMap()
 function arrange(){
  $('allArt').setAttribute('aria-pressed',String(!boardView))

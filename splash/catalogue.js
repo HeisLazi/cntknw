@@ -106,7 +106,7 @@ const boardsTab=node(select.parentNode,'button','Collections','boardsTab')
 select.before(boardsTab)
 const collection=document.querySelector('.gTabs span')
 const desktopMenu=location.pathname.endsWith('/Gallery.html')&&matchMedia('(min-width:761px)')
-let updateMenu=()=>{}
+let updateMenu=()=>{},clearAtlas=()=>{}
 if(desktopMenu){
  const row=select.parentElement,head=row.closest('header'),create=$('create')
  const views=node(head,'div','','galleryViews'),add=node(head,'button','+','galleryAdd')
@@ -122,10 +122,13 @@ if(desktopMenu){
  menu.onclick=()=>menu.hidePopover()
  const collectionTab=node(views,'button','All works','allTab')
  collectionTab.onclick=()=>{state.active=0;switchView(false)}
+ clearAtlas=mountArtSearch(views)
+ const atlasButton=views.lastChild
  function arrangeHeader(){
   const wide=desktopMenu.matches
   views.hidden=add.hidden=!wide
-  if(wide){views.append(select,boardsTab,browse);menu.append(addArt,create)}
+  if(!wide)row.append(atlasButton)
+  if(wide){views.append(select,boardsTab,browse,atlasButton);menu.append(addArt,create)}
   else{if(menu.matches(':popover-open'))menu.hidePopover();row.append(boardsTab,select,browse,create,addArt)}
  }
  updateMenu=()=>{
@@ -137,6 +140,7 @@ if(desktopMenu){
 }
 let boardView=location.hash==='#boards',dragArt,dragRow
 function switchView(on){
+ if(on)clearAtlas()
  boardView=on;browsing=false
  history.replaceState(null,'',location.pathname+(on?'#boards':''))
  render();scrollTo(0,0)
@@ -328,7 +332,7 @@ function render(){
  const i=Number(key),m=marks[i]
  const label=artLabel(i),img=m.parentElement.querySelector('img')
  if(window.galleryRecords[i]?.description){img.alt=label+' · Artist unknown';img.parentElement.title=img.alt}
- m.parentElement.hidden=!shown.has(i)
+ m.parentElement.hidden=!shown.has(i)||!!artFilter&&!artFilter.ids.has(i)
  if(curatingArt){
  const yes=likes.ids.includes(i)
  m.textContent=yes?'✓':'+'
@@ -348,7 +352,7 @@ function render(){
  paintBoards()
  refreshPin()
 }
-select.onchange=()=>{state.active=Number(select.value);browsing=!!state.active&&!current().curated&&!current().ids.length;render()}
+select.onchange=()=>{clearAtlas();state.active=Number(select.value);browsing=!!state.active&&!current().curated&&!current().ids.length;render()}
 if(location.pathname.endsWith('/Gallery.html')){
  const viewer=$('view'),pic=viewer.querySelector('img'),original=window.show
  const desktop=matchMedia('(min-width:761px)')
