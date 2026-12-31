@@ -412,7 +412,7 @@ function markRead(b,listen=false,textOnly=false){
   return
  }
  const frame=document.createElement('iframe')
- frame.id='readerLayer';frame.title=b.title;frame.src='/study-reader.html?book='+b.id+(listen||textOnly?'&textOnly=1':'')
+ frame.allowFullscreen=true;frame.id='readerLayer';frame.title=b.title;frame.src='/study-reader.html?book='+b.id+(listen||textOnly?'&textOnly=1':'')
  const old=document.body.style.overflow
  document.body.style.overflow='hidden'
  frame.onload=()=>{

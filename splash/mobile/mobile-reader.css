@@ -373,3 +373,13 @@ body #folio #spread.study #paper #textPane:not(.flow){
  height:round(down,100%,var(--line-step,1px));
  align-self:center;
 }
+
+body #folio #restoreReading{display:none}
+body #folio.readingScreen[open]{grid-template-rows:0 minmax(0,1fr) 0!important;padding-top:env(safe-area-inset-top)!important}
+body #folio.readingScreen .rbar,body #folio.readingScreen #transport,body #folio.readingScreen #turns,body #folio.readingScreen #studyPeek{visibility:hidden!important;overflow:hidden;pointer-events:none}
+body #folio.readingScreen #spread #paper{grid-template-rows:auto minmax(0,1fr) 0!important;padding-bottom:10px!important}
+body #folio.readingScreen #restoreReading{display:grid;place-items:center;position:absolute;top:env(safe-area-inset-top);right:0;width:40px;height:40px;z-index:15;background:var(--paper);color:inherit;border-radius:50%;opacity:.75}
+body #folio #restoreReading svg{width:18px;height:18px}
+
+body #folio.readingScreen #spread #paper .running{padding-right:30px!important;min-width:0;box-sizing:border-box}
+body #folio.readingScreen #paper .running span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

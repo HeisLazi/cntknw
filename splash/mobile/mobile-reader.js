@@ -490,6 +490,20 @@ function setup(){
  const el=$(id);if(!el)continue
  el.append(document.createTextNode(el.title));tools.append(el)
  }
+ const full=document.createElement('button')
+ full.type='button';full.innerHTML=icon('M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5')+'Full screen'
+ tools.append(full)
+ const leaveFull=readingScreen(viewer,full,on=>{
+  if(on)toggle(false)
+  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))
+ })
+ paper.addEventListener('click',e=>{
+  if(viewer.classList.contains('readingScreen')&&!e.target.closest('button,a,input,select,[contenteditable]')&&getSelection().isCollapsed)leaveFull()
+ })
+ const restore=document.createElement('button')
+ restore.id='restoreReading';restore.type='button';restore.setAttribute('aria-label','Exit full screen')
+ restore.innerHTML=icon('M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5')
+ restore.onclick=leaveFull;viewer.append(restore)
  function toggle(open){tools.hidden=!open;more.setAttribute('aria-expanded',String(open))}
  toggle(false)
  more.onclick=()=>toggle(tools.hidden)

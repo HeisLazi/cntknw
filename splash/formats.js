@@ -229,6 +229,133 @@ async function receiveComic(book){
   throw e
  }finally{ui.close();ui.remove()}
 }
+// Native fullscreen is optional. The in-page layout works in browsers without it.
+window.readingScreen=(root,button,change)=>{
+ let active=false,owned=false
+ const target=document.documentElement
+ function paint(on){
+  active=on
+  root.classList.toggle('readingScreen',on)
+  button.title=on?'Exit full screen':'Full screen'
+  button.setAttribute('aria-label',button.title)
+  button.setAttribute('aria-pressed',String(on))
+  change(on)
+ }
+ function leave(){
+  if(!active)return
+  paint(false)
+  if(owned&&document.fullscreenElement===target)document.exitFullscreen().catch(()=>{})
+  owned=false
+ }
+ function sync(){
+  if(document.fullscreenElement===target&&active)owned=true
+  else if(owned&&!document.fullscreenElement)leave()
+ }
+ function cancel(e){if(active){e.preventDefault();leave()}}
+ root.addEventListener('cancel',cancel)
+ document.addEventListener('fullscreenchange',sync)
+ button.onclick=()=>{
+  if(active)return leave()
+  paint(true)
+  if(!document.fullscreenElement&&document.fullscreenEnabled&&target.requestFullscreen){
+   target.requestFullscreen({navigationUI:'hide'}).then(()=>{
+    if(!active&&document.fullscreenElement===target)document.exitFullscreen().catch(()=>{})
+   }).catch(()=>{})
+  }
+ }
+ root.addEventListener('close',()=>{
+  leave();document.removeEventListener('fullscreenchange',sync)
+  root.removeEventListener('cancel',cancel)
+ },{once:true})
+ return leave
+}
+function comicGestures(dialog,viewport,img,fit,study,step){
+ const full=document.createElement('button')
+ full.style.cssText=fit.style.cssText
+ full.title='Full screen';full.setAttribute('aria-label',full.title)
+ full.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>'
+ study.after(full)
+ img.draggable=false
+ const pointers=new Map()
+ let zoom=1,x=0,y=0,origin,multi=false,tap,timer,wide=false
+ const clamp=(v,m)=>Math.max(-m,Math.min(m,v))
+ function bounds(){
+  const w=viewport.clientWidth,h=viewport.clientHeight
+  const ratio=Math.min(w/img.naturalWidth,h/img.naturalHeight)
+  return {w,h,width:img.naturalWidth*ratio,height:img.naturalHeight*ratio}
+ }
+ function paint(){
+  if(!img.naturalWidth)return
+  const {w,h,width,height}=bounds()
+  x=clamp(x,Math.max(0,(width*zoom-w)/2))
+  y=clamp(y,Math.max(0,(height*zoom-h)/2))
+  img.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+zoom+')'
+  fit.textContent=zoom>1?'Fit page':'Fit width'
+  viewport.style.cursor=zoom>1?'grab':'default'
+ }
+ function reset(){
+  clearTimeout(timer);tap=null
+  x=y=0;zoom=1
+  if(wide&&img.naturalWidth){
+   const {w,h,width,height}=bounds()
+   zoom=Math.max(1,w/width);y=(height*zoom-h)/2
+   if(zoom===1)wide=false
+  }
+  paint()
+ }
+ const leave=readingScreen(dialog,full,()=>requestAnimationFrame(paint))
+ const resize=new ResizeObserver(()=>wide?reset():paint())
+ resize.observe(viewport)
+ dialog.addEventListener('close',()=>{resize.disconnect();clearTimeout(timer)},{once:true})
+ fit.onclick=()=>{wide=zoom===1;reset()}
+ function point(e){
+  const r=viewport.getBoundingClientRect()
+  return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2}
+ }
+ function focus(a,b,scale){
+  const next=Math.min(8,Math.max(1,scale))
+  x=b.x-(a.x-x)*next/zoom;y=b.y-(a.y-y)*next/zoom
+  zoom=next;wide=false;paint()
+ }
+ function pair(){
+  const [a,b]=pointers.values()
+  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+ }
+ viewport.onpointerdown=e=>{
+  if(e.button!==0||!img.naturalWidth||pointers.size>=2)return
+  viewport.setPointerCapture(e.pointerId)
+  const p=point(e)
+  pointers.set(e.pointerId,p)
+  if(pointers.size===1){origin={...p,time:performance.now()};multi=false}
+  else{multi=true;clearTimeout(timer);tap=null}
+ }
+ viewport.onpointermove=e=>{
+  const prev=pointers.get(e.pointerId)
+  if(!prev)return
+  const p=point(e),before=pointers.size===2?pair():null
+  pointers.set(e.pointerId,p)
+  if(before){const after=pair();focus(before,after,zoom*after.d/before.d)}
+  else if(zoom>1){x+=p.x-prev.x;y+=p.y-prev.y;paint()}
+ }
+ viewport.onpointercancel=viewport.onlostpointercapture=e=>{
+  if(pointers.delete(e.pointerId))multi=true
+ }
+ viewport.onpointerup=e=>{
+  if(!pointers.delete(e.pointerId)||multi)return
+  const p=point(e),dx=p.x-origin.x,dy=p.y-origin.y,now=performance.now()
+  if(zoom===1&&Math.abs(dx)>Math.max(42,1.5*Math.abs(dy)))return step(dx<0?1:-1)
+  if(Math.hypot(dx,dy)>9||now-origin.time>400)return
+  clearTimeout(timer)
+  if(tap&&now-tap.time<320&&Math.hypot(p.x-tap.x,p.y-tap.y)<38){
+   tap=null
+   if(zoom>1){wide=false;reset()}else focus(p,{x:0,y:0},2.6)
+  }else{
+   tap={...p,time:now}
+   if(dialog.classList.contains('readingScreen'))timer=setTimeout(leave,330)
+  }
+ }
+ return reset
+}
 window.pageReader=async (book,host,link)=>{
  let file=await collectionFiles.access('pdf:'+book.id)
  if(!file&&book.size>=48*1024*1024&&/^(CBR|CBZ|ZIP)$/i.test(book.format)){
@@ -274,6 +401,12 @@ window.pageReader=async (book,host,link)=>{
  .comicReader footer input{flex:1;min-width:24px;max-width:380px}
  .comicReader .sheetViewport{display:block!important;min-height:0;min-width:0;margin:0 12px;overscroll-behavior:contain}
  .comicReader .sheetViewport img{display:block;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain}
+ .comicReader[data-pan] .sheetViewport{overflow:hidden!important;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+ .comicReader[data-pan] .sheetViewport img{pointer-events:none;transform-origin:center}
+ .comicReader.readingScreen>div>:is(header,footer){display:none!important}
+ .comicReader.readingScreen>div{grid-template-rows:minmax(0,1fr)!important}
+ .comicReader.readingScreen .sheetViewport{margin:0}
+ dialog.comicReader.readingScreen{padding:0!important;background:#080808!important}
  .comicReader .sheetViewport.wide img{height:auto!important}
  `
  dialog.append(layout)
@@ -313,7 +446,7 @@ window.pageReader=async (book,host,link)=>{
    await img.decode()
    if(seq!==serial)return
    img.style.visibility='visible';img.alt='Page '+(i+1)
-   viewport.scrollTop=0;localStorage.setItem(key,i)
+   resetPage?.();viewport.scrollTop=0;localStorage.setItem(key,i)
    dialog.progress=Math.round(100*(i+1)/doc.count)
    dialog.dispatchEvent(new Event('pagechange'))
    study.disabled=false
@@ -327,11 +460,16 @@ window.pageReader=async (book,host,link)=>{
  img.onerror=()=>{img.style.visibility='visible';img.alt='Could not open this page.'}
  range.onchange=()=>turn(Number(range.value)-1)
  dialog.onkeydown=e=>{if(e.target!==range&&['ArrowLeft','ArrowRight'].includes(e.key)){e.stopPropagation();e.preventDefault();turn(pos+(e.key==='ArrowLeft'?-1:1))}}
- let start
+ let start,resetPage
  dialog.oncancel=e=>{const frame=dialog.querySelector('iframe');if(frame){e.preventDefault();frame.leaveStudy()}}
+ if(!book.pdf){
+  dialog.dataset.pan=''
+  resetPage=comicGestures(dialog,viewport,img,fit,study,d=>turn(pos+d))
+ }else{
  viewport.ontouchstart=e=>start=e.touches.length===1&&!(window.visualViewport?.scale>1)?e.touches[0]:null
  viewport.ontouchcancel=()=>start=null
  viewport.ontouchend=e=>{if(!start||e.target===range)return;const t=e.changedTouches[0],dx=t.clientX-start.clientX;if(Math.abs(dx)>Math.max(50,2*Math.abs(t.clientY-start.clientY)))turn(pos+(dx<0?1:-1))}
+ }
  if(host){
   const folio=host.closest('dialog')
   if(!folio.open){job?.destroy();return}
