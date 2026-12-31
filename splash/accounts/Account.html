@@ -54,7 +54,10 @@ small{display:block;margin-top:24px}
 #guest{display:block;margin:22px auto 0;padding:10px;color:#c8bba8;font-size:16px}
 #guest:hover{text-decoration:underline}
 #syncState:empty{display:none}#syncState{margin:16px 0;color:#d3c5af}
-#alternatives button{width:100%;border:1px solid #ead7b74d;padding:10px;margin-top:10px;border-radius:4px}
+#alternatives:not([hidden]):not(:empty){display:flex;justify-content:center;gap:14px;margin-top:14px}
+#alternatives button{display:grid;place-items:center;width:46px;height:46px;border:2px solid #ead7b762;border-radius:50%;box-sizing:border-box;transition:border-color .16s,background-color .16s,color .16s}
+#alternatives svg{width:20px;height:20px;fill:currentColor;stroke:none}
+#alternatives button:is(:hover,:focus-visible){background:#ead7b715;border-color:#edbc97;color:#edbc97}
 [hidden]{display:none!important}
 #guest{margin:0;text-align:left;color:#ffedcd;font:italic 23px Georgia;padding:8px 0}
 #guestPath{border-bottom:1px solid #ffffff29;margin-bottom:22px;padding-bottom:18px}
