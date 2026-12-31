@@ -207,22 +207,41 @@ window.comicPage=async id=>{
 }
 async function receiveComic(book){
  const {requestComic}=await import('/sync.js')
- const ui=document.createElement('dialog'),abort=new AbortController()
+ const ui=document.createElement('dialog')
+ let abort=new AbortController(),temporary=false
  ui.className='comicTransfer'
  ui.style.cssText='width:min(310px,76vw);padding:24px;background:#211e19;color:#eee0cb;border:1px solid #665748;font:16px/1.45 Georgia'
- ui.innerHTML='<strong></strong><p role="status">Looking for your other device…</p><progress style="width:100%;accent-color:#c99370"></progress><p>Keep CNTKNW open on both devices on the same Wi-Fi.</p><button style="background:none;color:inherit;font:inherit;border:0;padding:10px 0">Cancel</button>'
+ ui.innerHTML='<strong></strong><p role="status">Looking for your other device…</p><progress style="width:100%;accent-color:#c99370"></progress><p>Keep CNTKNW open on both devices on the same Wi-Fi.</p><section><small>If direct connection fails, send private chunks through your account. They’re removed after download. This uses your shared free data allowance.</small><button style="display:block;font:inherit;color:#efcb98;background:none;border:0;padding:12px 0">Use temporary transfer</button></section><button style="background:none;color:inherit;font:inherit;border:0;padding:10px 0">Cancel</button>'
  ui.querySelector('strong').textContent=book.name
  const bar=ui.querySelector('progress')
  bar.max=book.size
- ui.querySelector('button').onclick=()=>ui.close()
+ ui.lastElementChild.onclick=()=>ui.close()
+ const relay=ui.querySelector('section button')
+ relay.onclick=()=>{
+  temporary=true;relay.parentElement.hidden=true
+  ui.querySelector('p:nth-of-type(2)').textContent='Keep CNTKNW open and both screens awake.'
+  abort.abort()
+ }
  ui.onclose=()=>abort.abort()
  document.body.append(ui);ui.showModal()
  try{
-  return await requestComic(book,(bytes,message)=>{
+  for(;;){
+  const mode=temporary
+  abort=new AbortController()
+  try{return await requestComic(book,(bytes,message)=>{
+   if(bytes>0)relay.parentElement.hidden=true
    if(message){ui.querySelector('[role=status]').textContent=message;return}
    bar.value=bytes
    ui.querySelector('[role=status]').textContent=bytes===book.size?'Saving on this device…':'Receiving comic · '+Math.floor(100*bytes/book.size)+'%'
-  },abort.signal)
+  },abort.signal,mode)}catch(e){
+   if(!ui.open||mode||bar.value>0&&!temporary)throw e
+   if(!temporary){
+    ui.querySelector('[role=status]').textContent=e.message
+    await new Promise(resolve=>abort.signal.addEventListener('abort',resolve,{once:true}))
+   }
+   if(!ui.open)throw e
+  }
+  }
  }catch(e){
   if(abort.signal.aborted)throw Error('Transfer paused. Open the comic to resume.')
   if(e.name==='QuotaExceededError')throw Error('Free up space on this device and open the comic again.')

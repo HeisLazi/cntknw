@@ -113,6 +113,8 @@ function mailbox(uid){
  }
  return {
   list:()=>call('list/workspaces',{prefix:dir,limit:100,sortBy:{column:'created_at',order:'desc'}}),
+  putPart:(name,data)=>call(bucket+dir+name,data),
+  getPart:name=>call('authenticated/'+bucket+dir+name),
   put:(name,data)=>call(bucket+dir+name,new Blob([json(data)],{type:'application/octet-stream'})),
   get:async name=>{
    const blob=await call('authenticated/'+bucket+dir+name)
@@ -122,19 +124,19 @@ function mailbox(uid){
   remove:names=>call('workspaces',{prefixes:names.map(n=>dir+n)},'DELETE')
  }
 }
-export async function requestComic(book,progress,signal){
+export async function requestComic(book,progress,signal,temporary=false){
  const uid=session()?.user.id
  if(!directBook(book)||!current(uid))throw Error('Sign in on both devices to receive this comic.')
- const {download}=await import('./direct.js')
+ const {download,temporaryDownload}=await import('./direct.js')
  return lock('comic.'+book.id,async()=>{
   const file=await localComic(book.id)
   if(file)return file
-  return download(mailbox(uid),book,cache,directKey(uid,book.id),()=>current(uid),progress,signal)
+  return (temporary?temporaryDownload:download)(mailbox(uid),book,cache,directKey(uid,book.id),()=>current(uid),progress,signal)
  })
 }
 async function checkPeers(){
  const uid=session()?.user.id
- if(!current(uid)||document.hidden||!navigator.onLine||!globalThis.RTCPeerConnection)return
+ if(!current(uid)||document.hidden||!navigator.onLine)return
  const books=library().filter(b=>directBook(b)&&!b.removed)
  if(!books.length)return
  const {listen}=await import('./direct.js')
