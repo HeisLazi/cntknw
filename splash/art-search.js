@@ -38,7 +38,7 @@ function mountArtSearch(host,before,quick){
  const [place,type]=dialog.querySelectorAll('select')
  const [close,reset,apply]=dialog.querySelectorAll('button')
  const svg=dialog.querySelector('svg'),preview=dialog.querySelector('section')
- const coords={Egypt:[30,26],Japan:[138,36],Germany:[10,51],France:[2,46],Italy:[12,42],Nigeria:[8,9],Netherlands:[5,52],Iran:[53,32],Spain:[-4,40],England:[-2,53],China:[104,35],Flanders:[3,51],'United States':[-98,39],Greece:[22,39],Guatemala:[-90,15],Mexico:[-102,23],Turkey:[35,39],Ethiopia:[40,9],Mali:[-4,17],India:[79,21],Korea:[127,38],Ireland:[-8,53]}
+ const coords={Lesotho:[28,-29],Tajikistan:[71,39],"Afghanistan":[66,34],"Armenia":[45,40],"Austria":[14,47],"Belgium":[4,50],"Bolivia":[-65,-17],"Brazil":[-52,-11],"Burkina Faso":[-2,12],"Cambodia":[105,12],"Cameroon":[12,5],"Canada":[-105,57],"Colombia":[-74,4],"Costa Rica":[-84,10],"Cyprus":[33,35],"Denmark":[10,56],"Ecuador":[-78,-2],"Gabon":[11,-1],"Ghana":[-1,7],"Honduras":[-86,15],"Indonesia":[116,-4],"Iraq":[44,33],"Morocco":[-6,32],"Nepal":[84,28],"Norway":[10,63],"Pakistan":[69,30],"Panama":[-80,8],"Papua New Guinea":[145,-6],"Peru":[-75,-10],"Poland":[19,52],"Russia":[90,60],"South Africa":[25,-30],"Sudan":[30,16],"Sweden":[16,61],"Switzerland":[8,47],"Syria":[38,35],"Tanzania":[35,-6],"Thailand":[101,15],"Tibet":[88,31],"Tunisia":[9,34],"Uzbekistan":[64,41],"Vietnam":[107,16],"Côte d’Ivoire":[-5,8],"Democratic Republic of the Congo":[23,-3],"Republic of the Congo":[15,-1],"Angola":[18,-12],"Liberia":[-10,6],"Sierra Leone":[-12,8],"Senegal":[-15,14],"Madagascar":[46,-20],"Mozambique":[35,-18],"Kenya":[37,0],"Uganda":[32,1],"New Zealand":[174,-40],"Philippines":[122,13],"Sri Lanka":[81,7],"Australia":[134,-25],"Venezuela":[-66,7],"Finland":[26,64],"Portugal":[-8,39],"Algeria":[2,28],"Romania":[25,46],"Hungary":[19,47],"Bangladesh":[90,24],"Yemen":[47,15],"Bhutan":[90,27],"Myanmar":[96,20],"Malaysia":[102,4],"Zimbabwe":[30,-19],"Benin":[2,9],Egypt:[30,26],Japan:[138,36],Germany:[10,51],France:[2,46],Italy:[12,42],Nigeria:[8,9],Netherlands:[5,52],Iran:[53,32],Spain:[-4,40],England:[-2,53],China:[104,35],Flanders:[3,51],'United States':[-98,39],Greece:[22,39],Guatemala:[-90,15],Mexico:[-102,23],Turkey:[35,39],Ethiopia:[40,9],Mali:[-4,17],India:[79,21],Korea:[127,38],Ireland:[-8,53]}
  const min=Math.min(...museum.map(x=>x.from)),max=new Date().getFullYear()
  for(const el of [start,end,lo,hi]){el.min=min;el.max=max}
  for(const [el,key,title] of [[place,'place','All places'],[type,'type','All forms']]){
@@ -47,11 +47,14 @@ function mountArtSearch(host,before,quick){
  }
  const readFilters=()=>({q:q.value.trim(),place:place.value,type:type.value,from:+start.value,to:+end.value})
  const clean=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
+ const terms=new Map()
  function match(id,f){
   const x=museumById.get(id)
   if(f.type&&x?.type!==f.type||f.place&&x?.place!==f.place)return false
   if((f.from!==min||f.to!==max)&&(!x||x.to<f.from||x.from>f.to))return false
-  return !f.q||clean([artLabel(id),x?.title,x?.artist,x?.culture,x?.medium,x?.date,x?.type,x?.source,x?.place].join(' ')).includes(clean(f.q))
+  if(!f.q)return true
+  if(!terms.has(id))terms.set(id,clean([artLabel(id),x?.title,x?.artist,x?.culture,x?.medium,x?.date,x?.type,x?.source,x?.place].join(' ')))
+  return clean(f.q).split(/\s+/).every(word=>terms.get(id).includes(word))
  }
  function update(e){
   if(e?.target===lo){start.value=lo.value;if(+lo.value>+end.value)end.value=lo.value}

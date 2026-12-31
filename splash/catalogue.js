@@ -46,10 +46,21 @@ function attach(b,i){
  b.replaceWith(wrap);wrap.append(b,m);marks[i]=m;m.className='mark';m.onclick=()=>toggle(i)
 }
 document.querySelectorAll('main button').forEach(attach)
+// Defer requests until masonry has placed each card near the viewport.
+const artObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  if(!entry.isIntersecting)continue
+  const card=entry.target,img=card.querySelector('img')
+  if(img?.dataset.artSrc)img.src=img.dataset.artSrc
+  artObserver.unobserve(card)
+ }
+},{rootMargin:'650px 0px'}):null
 function appendImage(file,name,i){
  const img=new Image(),b=document.createElement('button')
- urls[i]=typeof file==="string"?file:URL.createObjectURL(file);img.src=urls[i];img.alt=name;img.loading='lazy';b.title=name;b.append(img)
+ urls[i]=typeof file==="string"?file:URL.createObjectURL(file);img.loading='lazy';img.decoding='async';img.alt=name;b.title=name;b.append(img)
  document.querySelector('main').append(b);attach(b,i)
+ if(artObserver&&museumById.has(i)){img.dataset.artSrc=urls[i];artObserver.observe(b.parentElement)}
+ else img.src=urls[i]
 }
 for(const [k,entry] of uploads.entries()){
  const file=await collectionFiles.access(entry.key)
@@ -197,7 +208,7 @@ function paintBoards(){
  for(const i of b.ids){
  if(!urls[i])continue
  const item=node(strip,'div','','artItem');item.dataset.art=i
- const open=node(item,'button'),img=node(open,'img');img.src=urls[i];img.alt=artLabel(i);img.loading='lazy';img.draggable=false
+ const open=node(item,'button'),img=node(open,'img');img.loading='lazy';img.decoding='async';img.src=urls[i];img.alt=artLabel(i);img.draggable=false
  open.onclick=()=>{{if(!b.curated){state.active=index;localStorage.setItem(key,JSON.stringify(state))}show(i,b.ids)}}
  item.draggable=true
  item.ondragstart=e=>{dragArt={b,i};e.dataTransfer.setData('text/plain',artLabel(i));e.dataTransfer.effectAllowed='copyMove'}
@@ -249,7 +260,7 @@ function positionGrid(){
  for(const card of wall.children){
   if(card.hidden)continue
   const img=card.querySelector('img')
-  const [x,y]=gridSizes[img.getAttribute('src')]||[img.naturalWidth||1,img.naturalHeight||1]
+  const [x,y]=gridSizes[img.dataset.artSrc||img.getAttribute('src')]||[img.naturalWidth||1,img.naturalHeight||1]
   const top=Math.min(...levels),col=levels.indexOf(top)
   card.style.cssText='position:absolute;left:'+col*(w+gap)+'px;top:'+top+'px;width:'+w+'px;margin:0'
   levels[col]+=w*y/x+gap
