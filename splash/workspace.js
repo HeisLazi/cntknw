@@ -25,6 +25,12 @@
   }
   title.textContent=title.textContent.split(' (')[0].split(', also known as')[0]
   find('.rbar').append(picker)
+  if(parent!==window&&parent.parent.openPassage){
+   const spaces=document.createElement('button')
+   spaces.id='artSpaces';spaces.type='button';spaces.textContent='Spaces'
+   spaces.onclick=()=>parent.parent.openPassage()
+   find('.rbar').append(spaces)
+  }
   find('#addArtwork').title='Add the full artwork to your sketchboard'
   find('#artZoom button').setAttribute('aria-label','Zoom out')
   find('#artZoom button:nth-of-type(2)').setAttribute('aria-label','Zoom in')
@@ -110,7 +116,7 @@
  }
  function sync(){
   const theme=value()
-  if(wide.matches)root.dataset.ui=theme
+  if(wide.matches||location.pathname.endsWith('/Study.html'))root.dataset.ui=theme
   else delete root.dataset.ui
   for(const b of picker?.querySelectorAll('[data-tone]')||[])b.setAttribute('aria-pressed',String(b.dataset.tone===theme))
   const night=find('#prefs [data-theme=dark]')

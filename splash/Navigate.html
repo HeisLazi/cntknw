@@ -131,6 +131,10 @@ const tips=document.createElement('button')
 const account=document.createElement('a')
 account.href='/Account.html';account.textContent='Account'
 account.style.cssText='display:block;color:#efdfc4;text-align:center;font:italic 16px Georgia;padding:5px;text-decoration:none'
+const utilities=document.createElement('div')
+utilities.style.cssText='display:flex;justify-content:center;align-items:center;gap:8px'
+utilities.append(account,tips)
+tips.style.cssText='width:auto;height:36px;padding:0 6px'
 tips.id='tips';tips.textContent='Help'
 tips.onclick=()=>{
  const doc=frames[current]?.contentDocument
@@ -140,7 +144,7 @@ tips.onclick=()=>{
 function show(right=false){
  if(opened)return
  rail.classList.toggle('right',right);opened=true;document.body.classList.add('open')
- if(mode!=='E'){rail.append(appearance,account,tips);[...rail.querySelectorAll(':scope > button:not(#tips)')].forEach((b,i)=>b.classList.toggle('active',i===current));return}
+ if(mode!=='E'){rail.append(appearance,utilities);[...rail.querySelectorAll(':scope > button:not(#tips)')].forEach((b,i)=>b.classList.toggle('active',i===current));return}
  surface.hidden=false;cx=Math.min(innerWidth-177,Math.max(177,x));cy=Math.min(innerHeight-177,Math.max(177,y));ring.style.left=cx+'px';ring.style.top=cy+'px'
  ring.querySelectorAll('button').forEach(b=>b.remove())
  const pt=(a,r)=>[163+Math.sin(a*Math.PI/180)*r,163-Math.cos(a*Math.PI/180)*r]

@@ -619,6 +619,18 @@ function openHelp() {
   openSheet('infoSheet');
 }
 $('sheetHelpBtn').onclick = openHelp;
+function refreshTone(){
+ const tone=localStorage.getItem('cntknw.workspace.theme')||'dark'
+ document.documentElement.dataset.ui=tone
+ document.querySelectorAll('.tones button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===tone)))
+}
+document.querySelector('.tones').onclick=e=>{
+ if(!e.target.dataset.tone)return
+ localStorage.setItem('cntknw.workspace.theme',e.target.dataset.tone)
+ refreshTone()
+}
+refreshTone()
+window.addEventListener('storage',e=>{if(e.key==='cntknw.workspace.theme')refreshTone()})
 $('pHelp').onclick = () => { closePassage(); openHelp(); };
 
 // Passage Full-Screen Navigation Overlay

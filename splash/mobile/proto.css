@@ -1082,3 +1082,19 @@ body.artOpen #artFrame{position:fixed;inset:0;width:100%;height:100dvh;z-index:5
 #placeList button:focus-visible,.searchModes button:focus-visible{outline:1px solid currentColor;outline-offset:-2px}
 .portalCrop{position:relative}
 .spaceLabel{position:absolute;inset:0;display:grid;place-items:center;background:#120e0985;color:white;font:italic 15px Georgia;text-shadow:0 1px 4px black;z-index:1}
+
+.tones{display:flex;align-items:center;justify-content:center;gap:4px}
+.tones button{display:flex;align-items:center;gap:6px;padding:0 6px;min-height:44px;font:15px Georgia;color:inherit}
+.tones button:before{content:'';width:12px;height:12px;border-radius:50%;background:#231f1b;border:1px solid #aa9475}
+.tones [data-tone=cream]:before{background:#f3e7ce}
+.tones [aria-pressed=true]{text-decoration:underline;text-underline-offset:5px}
+
+html[data-ui=cream]{--bg:#f5eedf;--bg-elev:#eee3d2;--bg-sheet:#f7f0e3;--ink:#30261e;--muted:#675440;--dim:#77634b;--line:#39261929;--line-strong:#39261966;--accent:#88472c;color-scheme:light}
+.passageOverlay{--ink:#f3e8d2;--muted:#b8a88e;--accent:#dfc08f;--line:#f3e8d224;color:var(--ink)}
+.pFoot{flex-wrap:wrap}
+@media(max-width:355px){.pFoot{gap:2px}.pFoot .microBtn{padding:0 5px}.tones button{padding:0 4px}}
+
+html[data-ui=cream] #libHeader{background:#f5eedff7}
+html[data-ui=cream] #searchAtlasView :is(.choiceTrigger,input[type=number]){background:#ece1cf;border-color:#39261929;color:#30261e}
+html[data-ui=cream] #searchAtlasView .choiceTrigger:after{border-color:#604a36}
+html[data-ui=cream] .readingHero{color:#fff6e0;--muted:#eadcc8;--ink:#fff6e0;--accent:#f0c998}

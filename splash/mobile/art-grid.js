@@ -252,4 +252,6 @@ new ResizeObserver(arrange).observe(document.documentElement)
  expand(false)
 }
 
-
+function galleryTone(){document.documentElement.dataset.ui=localStorage.getItem('cntknw.workspace.theme')||'dark'}
+galleryTone()
+window.addEventListener('storage',e=>{if(e.key==='cntknw.workspace.theme')galleryTone()})

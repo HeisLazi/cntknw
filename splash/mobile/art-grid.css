@@ -95,3 +95,13 @@ body header #artFind input:focus{box-shadow:inset 0 -1px #cba575}
 body header #artFind input::placeholder{color:#beae98;font-size:14px}
 body header #artFind button{padding:0 6px;color:#ead4ac}
 body header #artFind .closeFind{font:23px Georgia;color:#eee0cb}
+
+html[data-ui=cream],html[data-ui=cream] :is(body,body header,#artActions,#activeBoard select){background:#f5eedf!important;color:#30261e}
+html[data-ui=cream] body header :is(button,input,select,#moreArt){color:#604a36}
+html[data-ui=cream] body header button[aria-pressed=true]{color:#30261e;box-shadow:0 1px #30261e}
+html[data-ui=cream] header .views{border-color:#39261929}
+
+html[data-ui=cream] body header #activeBoard button.choiceTrigger{background:#ece1cf;border-color:#39261929;color:#30261e}
+html[data-ui=cream] body header #activeBoard .choiceTrigger:after{border-color:#604a36}
+html[data-ui=cream] body header #artFind :is(button,input){color:#604a36;caret-color:#604a36}
+html[data-ui=cream] body header #artFind input::placeholder{color:#675440}
