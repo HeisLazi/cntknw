@@ -456,7 +456,7 @@ function setup(){
  fonts.observe(document.body,{childList:true})
  if(viewer.classList.contains('artMode')){
    button('exit','Back to artwork','M20 12H4m7-7-7 7 7 7')
-   const add=$('rt').nextElementSibling
+   const add=$('addArtwork')
    add.id='addArtwork'
    const title=$('rt'),full=window.frameElement.artwork.name
    const short=full.split(/\s+\(|, from the series/i)[0]||full
@@ -468,7 +468,7 @@ function setup(){
    title.onclick=()=>toggleTitle(pop.hidden)
    title.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();title.click()}}
    viewer.addEventListener('pointerdown',e=>{if(!title.contains(e.target))toggleTitle(false)},true)
-   button('addArtwork','Add artwork to sketchboard','M4 4h10v4M4 4v16h16v-9M4 16l5-5 5 5 2-2 4 4M19 2v6M16 5h6')
+   add.title='Add the full artwork to your sketchboard'
    $('exit').blur()
    $('artZoom').querySelector('button:last-child').textContent='Fit'
    window.dispatchEvent(new Event('resize'))

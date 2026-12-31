@@ -605,7 +605,7 @@ function addBooks(){
 $('quickImport').onclick=$('addBookBtn').onclick=addBooks
 new MutationObserver(()=>{
  $('quickImport').disabled=$('addBookBtn').disabled
- $('quickImport').textContent=$('addBookBtn').disabled?'Adding…':'+ Add'
+ $('quickImport').textContent=$('addBookBtn').disabled?'…':'+'
 }).observe($('addBookBtn'),{attributes:true,attributeFilter:['disabled']})
 $('applyFilters').onclick = () => closeSheets();
 function openHelp() {
@@ -776,9 +776,9 @@ function renderSearchMode() {
     b.setAttribute('aria-pressed',String(on))
   });
   $('searchQueryView').hidden = searchMode !== 'query';
-  $('searchTimelineView').hidden = searchMode !== 'timeline';
+
   $('searchAtlasView').hidden = searchMode !== 'atlas';
-  if (searchMode === 'timeline') renderTimeline();
+
   if (searchMode === 'atlas') renderAtlas();
 }
 function saveRecentSearch(q) {
@@ -826,96 +826,63 @@ function renderSearchResults() {
   if (!matches.length) box.innerHTML = '<div class="emptyQuiet">No matching works. Try another title, author or place.</div>';
 }
 
-const ERAS = [
-  { id: 'ancient', label: 'Before 1500', test: y => y != null && y < 1500 },
-  { id: '1500', label: '1500–1799', test: y => y >= 1500 && y < 1800 },
-  { id: '1800', label: '1800–1859', test: y => y >= 1800 && y < 1860 },
-  { id: '1860', label: '1860–1899', test: y => y >= 1860 && y < 1900 },
-  { id: '1900', label: '1900+', test: y => y >= 1900 },
-  { id: 'undated', label: 'Undated', test: y => y == null }
-];
-function renderTimeline() {
-  const results=matchingBooks()
-  const rail = $('eraRail');
-  rail.replaceChildren();
-  ERAS.forEach(era => {
-    const count = results.filter(b => era.test(b.year)).length;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = state.era === era.id ? 'on' : '';btn.setAttribute('aria-pressed',String(state.era===era.id));
-    btn.innerHTML = `${era.label}<small>${count.toLocaleString()}</small>`;
-    btn.onclick = () => { state.era = state.era === era.id ? null : era.id; renderTimeline(); };
-    rail.append(btn);
-  });
-  $('clearEra').hidden = !state.era;
-  $('clearEra').onclick = () => { state.era = null; renderTimeline(); };
-  const activeEra = ERAS.find(e => e.id === state.era);
-  const list = results.filter(b => !activeEra || activeEra.test(b.year)).sort((a, b) => (a.year ?? 99999) - (b.year ?? 99999)).slice(0, 24);
-  const grid = $('eraResults');
-  grid.replaceChildren();
-  if(!list.length)grid.textContent=results.length?'No matches in this era.':'No matches.';
-  list.forEach(b => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'bookCard gridCard';
-    btn.append(makeCover(b, true));
-    btn.insertAdjacentHTML('beforeend', `<span class="cardTitle">${esc(b.title)}</span><span class="cardAuthor">${esc(b.author)}${b.year ? ' · ' + b.year : ''}</span>`);
-    btn.onclick = () => openBookSheet(b);
-    grid.append(btn);
-  });
-  paintCoversIn(grid);
+const earliest=Math.min(...books.map(b=>Number(b.year)).filter(y=>y&&Number.isFinite(y)))
+const latest=new Date().getFullYear()
+const startYear=$('startYear'),endYear=$('endYear'),low=$('lowYear'),high=$('highYear')
+const place=$('bookPlace'),genre=$('bookGenre')
+const refreshChoices=[]
+for(const [input,title,entries] of [[place,'Places',books.flatMap(b=>b.places)],[genre,'Genres',books.map(b=>b.genre)]]){
+ for(const name of [...new Set(entries.filter(Boolean))].sort())input.add(new Option(name,name))
+ refreshChoices.push(galleryPicker(input,title))
+ input.onchange=()=>renderAtlas()
 }
-
-function renderAtlas() {
-  const counts = new Map();
-  const results=matchingBooks();results.forEach(b => b.places.forEach(p => counts.set(p, (counts.get(p) || 0) + 1)));
-  const topPlaces = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-  const mapEl = $('atlasMap');
-  if(!counts.has(state.place))state.place=''
-  mapEl.hidden=!counts.size
-  {
-    const dots = topPlaces.filter(([name]) => DATA.places[name]).map(([name, c]) => {
-      const [lon, lat] = DATA.places[name];
-      const x = lon + 180, y = 90 - lat;
-      const r = Math.max(2.2, Math.min(6.2, 1.4 + Math.sqrt(c) * 0.28));
-      return `<circle data-place="${esc(name)}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"><title>${esc(name)} (${c})</title></circle>`;
-    }).join('');
-    mapEl.innerHTML = `<svg viewBox="0 0 360 180" aria-label="World literary map"><path d="${DATA.path}"/>${dots}</svg>`;
-    mapEl.querySelectorAll('circle').forEach(ci => {
-      ci.onclick = () => { state.place = state.place === ci.dataset.place ? '' : ci.dataset.place; renderAtlas(); };
-    });
+for(const input of [startYear,endYear,low,high]){
+ input.min=earliest;input.max=latest
+ input.oninput=()=>{
+  if(input===low){startYear.value=low.value;if(+endYear.value<+low.value)endYear.value=low.value}
+  if(input===high){endYear.value=high.value;if(+startYear.value>+high.value)startYear.value=high.value}
+  renderAtlas()
+ }
+}
+function resetBookFilters(){
+ startYear.value=earliest;endYear.value=latest
+ genre.value=place.value=''
+}
+resetBookFilters()
+$('resetBooks').onclick=()=>{resetBookFilters();renderAtlas()}
+function renderAtlas(){
+ const from=startYear.value===''?earliest:+startYear.value,to=endYear.value===''?latest:+endYear.value
+ low.value=from;high.value=to
+ const dated=from!==earliest||to!==latest
+ const results=matchingBooks().filter(b=>(!genre.value||b.genre===genre.value)&&(!dated||b.year!=null&&b.year>=from&&b.year<=to))
+ const counts=new Map()
+ results.forEach(b=>b.places.forEach(p=>counts.set(p,(counts.get(p)||0)+1)))
+ const mapEl=$('atlasMap')
+ const dots=[...counts].filter(([p])=>DATA.places[p]).map(([p,c])=>{
+  const [lon,lat]=DATA.places[p]
+  return '<circle data-place="'+esc(p)+'" cx="'+(180+lon)+'" cy="'+(90-lat)+'" r="'+(p===place.value?4:2.6)+'" class="'+(p===place.value?'on':'')+'"><title>'+esc(p)+' ('+c+')</title></circle>'
+ })
+ mapEl.innerHTML='<svg viewBox="0 0 360 180" aria-label="Book locations"><path d="'+DATA.path+'"/>'+dots.join('')+'</svg>'
+ for(const dot of mapEl.querySelectorAll('circle'))dot.onclick=()=>{place.value=place.value===dot.dataset.place?'':dot.dataset.place;renderAtlas()}
+ refreshChoices.forEach(fn=>fn())
+ const list=results.filter(b=>!place.value||b.places.includes(place.value))
+ $('bookMatches').textContent=from>to?'Check years':list.length+' '+(list.length===1?'book':'books')
+ const grid=$('atlasResults')
+ grid.replaceChildren()
+ let shown=0
+ function more(){
+  for(const b of list.slice(shown,shown+24)){
+   const btn=document.createElement('button')
+   btn.type='button';btn.className='bookCard gridCard'
+   btn.append(makeCover(b,true))
+   btn.insertAdjacentHTML('beforeend','<span class="cardTitle">'+esc(b.title)+'</span><span class="cardAuthor">'+esc([b.author,b.year].filter(Boolean).join(' · '))+'</span>')
+   btn.onclick=()=>openBookSheet(b);grid.append(btn)
   }
-  mapEl.querySelectorAll('circle').forEach(ci => ci.classList.toggle('on', ci.dataset.place === state.place));
-  const pl = $('placeList');
-  pl.replaceChildren();
-  topPlaces.forEach(([name, c]) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = state.place === name ? 'on' : '';
-    btn.setAttribute('aria-pressed',String(state.place===name))
-    btn.textContent = name+' ('+c+')';
-    btn.onclick = () => { state.place = state.place === name ? '' : name; renderAtlas(); document.querySelectorAll('.placeList button')[topPlaces.findIndex(p=>p[0]===name)]?.focus({preventScroll:true}); };
-    pl.append(btn);
-  });
-  $('clearPlace').hidden = !state.place;
-  $('clearPlace').onclick = () => { state.place = ''; renderAtlas(); };
-  const list = (state.place ? results.filter(b => b.places.includes(state.place)) : results).slice(0, 24);
-  const grid = $('atlasResults');
-  grid.replaceChildren();
-  pl.hidden=!counts.size
-  $('searchAtlasView').querySelector('.secMicro span').textContent=counts.size?'Select a place':results.length?'No places recorded':'No matches';
-  list.forEach(b => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'bookCard gridCard';
-    btn.append(makeCover(b, true));
-    btn.insertAdjacentHTML('beforeend', `<span class="cardTitle">${esc(b.title)}</span><span class="cardAuthor">${esc(b.author)}${b.places[0] ? ' · ' + esc(b.places[0]) : ''}</span>`);
-    btn.onclick = () => openBookSheet(b);
-    grid.append(btn);
-  });
-  paintCoversIn(grid);
+  shown+=24;$('moreBooks').hidden=shown>=list.length
+  paintCoversIn(grid)
+ }
+ $('moreBooks').onclick=more;more()
 }
-
 $('searchOpen').onclick = openSearch;
 $('searchClose').onclick = closeSearch;
 $('searchClear').onclick = () => { $('searchInput').value = ''; $('searchInput').oninput(); $('searchInput').focus(); };

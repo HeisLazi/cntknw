@@ -3828,8 +3828,8 @@ dialog.specimen[open]{display:flex;flex-direction:column}
  stage.id='artStage';image.src=art.src;image.alt=art.name;image.draggable=false
  stage.append(image);paper.append(stage)
  const addArtToBoard=document.createElement('button')
- addArtToBoard.id='addArtwork';addArtToBoard.textContent='＋ Sketchboard'
- q('#rt').after(addArtToBoard)
+ addArtToBoard.id='addArtwork';addArtToBoard.textContent='Add full artwork'
+ q('#mapbar').append(addArtToBoard)
  addArtToBoard.onclick=async()=>{
  addArtToBoard.disabled=true
  try{
@@ -4046,3 +4046,37 @@ dialog.specimen[open]{display:flex;flex-direction:column}
  update()
 }})()</script>
 <script src="lexicon.js"></script>
+<style>
+body #folio #spread.study #studio.toolsHidden :is(#format,#mapbar,#inkbar,#railTools,#zoomBar,#stackPanel,#boardExtras,#nibs,#tray,#strokeSettings){display:none!important}
+body #folio #spread.study #studio.toolsHidden #sketch{padding-top:0;gap:0}
+body #folio #spread.study #studio .running{display:flex;gap:10px;align-items:center;white-space:nowrap}
+body #folio #spread.study #studio #savedNote{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+body #folio #spread.study #studio #toggleTools{display:inline-flex;align-items:center;gap:5px;flex:none;font:italic 14px Georgia;color:inherit;letter-spacing:0;text-transform:none;padding:0;min-height:28px}
+#toggleTools svg{width:14px;height:14px}
+#toggleTools[aria-expanded=false] svg{transform:rotate(180deg)}
+</style>
+<script>
+;(()=>{
+ const by=id=>document.getElementById(id),studio=by('studio'),board=by('sketch')
+ const toggle=document.createElement('button')
+ toggle.type='button';toggle.id='toggleTools'
+ toggle.innerHTML='<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10l5-5 5 5"/></svg><span></span>'
+ by('savedNote').before(toggle)
+ const key=()=>board.hidden?'cnt.journal.hideTools':'cnt.sketch.hideTools'
+ function refresh(){
+  const hidden=localStorage.getItem(key())==='1'
+  studio.classList.toggle('toolsHidden',hidden)
+  toggle.setAttribute('aria-expanded',String(!hidden))
+  toggle.setAttribute('aria-controls',board.hidden?'format':'mapbar inkbar railTools zoomBar')
+  toggle.lastChild.textContent=hidden?'Show tools':'Hide tools'
+ }
+ toggle.onmousedown=e=>e.preventDefault()
+ toggle.onclick=()=>{
+  localStorage.setItem(key(),studio.classList.contains('toolsHidden')?'0':'1')
+  refresh()
+  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))
+ }
+ new MutationObserver(refresh).observe(board,{attributes:true,attributeFilter:['hidden']})
+ refresh()
+})()
+</script>

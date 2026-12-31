@@ -1,0 +1,19 @@
+body dialog.galleryPicker{position:fixed;inset:auto 0 0;margin:0 auto;box-sizing:border-box;width:100%;max-width:520px;max-height:82dvh;height:fit-content;padding:0 18px max(12px,env(safe-area-inset-bottom));border:0;border-radius:16px 16px 0 0;background:#1c1815;color:#f5e7d1;text-align:left;font:16px Georgia}
+body dialog.galleryPicker[open]{display:flex;flex-direction:column}
+.galleryPicker::backdrop{background:#080502ad}
+.galleryPicker input{flex:none;width:100%;margin:12px 0 4px;background:#2b251f;color:inherit;font:16px Georgia;padding:12px;border:1px solid #fff1;border-radius:8px}
+.galleryPicker section{min-height:0;overflow:auto;overscroll-behavior:contain}
+.galleryPicker section button{display:flex;align-items:center;justify-content:space-between;text-align:left;background:none;width:100%;min-height:46px;border:0;border-bottom:1px solid #fff1;color:inherit;font:16px Georgia;padding:8px 4px;overflow-wrap:anywhere}
+.galleryPicker section button[aria-pressed=true]{color:#eec390}
+.galleryPicker section button[aria-pressed=true]:after{content:'✓'}
+
+.galleryPicker section,body dialog.artAtlas,body #view .artPanel{scrollbar-width:none}
+
+.galleryPicker>div{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1px solid #ffffff1c;position:sticky;top:0;background:#1c1815;z-index:1}
+.galleryPicker strong{font:italic 18px Georgia}
+.galleryPicker>div button{font:15px Georgia;color:#ebc593;min-height:44px;padding:0;background:none;border:0}
+
+html[data-ui=cream] body dialog.galleryPicker,html[data-ui=cream] body .galleryPicker>div{background:#f5eedf;color:#30261e;border-color:#39261929}
+html[data-ui=cream] .galleryPicker input{background:#ece1cf;border-color:#39261929}
+html[data-ui=cream] body .galleryPicker section button{border-color:#39261929}
+html[data-ui=cream] body .galleryPicker :is(div button,button[aria-pressed=true]){color:#88472c}

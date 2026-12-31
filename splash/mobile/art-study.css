@@ -1,4 +1,4 @@
-body #folio.artMode .rbar{grid-template-columns:44px 1fr auto!important}
+body #folio.artMode .rbar{grid-template-columns:44px minmax(0,1fr) 44px!important}
 body #folio.artMode .rbar>:not(#exit,#rt,#addArtwork){display:none!important}
 body #folio.artMode .rbar #rt{display:block!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:italic 16px Georgia;min-width:0}
 body #folio.artMode .rbar #addArtwork{font:14px Georgia!important;padding:0 10px!important}

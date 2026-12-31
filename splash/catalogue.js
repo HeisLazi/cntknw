@@ -79,7 +79,7 @@ window.artCredit=i=>{
  const x=museumById.get(i)
  credit.textContent=x?[x.title,x.artist,x.date,x.credit].filter(Boolean).join(' · '):artLabel(i)+(window.galleryRecords[i]?' · Artist unknown':'')
  if(x){
-  const a=document.createElement('a');a.textContent='The Met · Public domain ↗';a.href=x.url;a.target='_blank';a.rel='noopener';a.style.cssText='display:block;color:inherit'
+  const a=document.createElement('a');a.textContent=x.source+' · '+(x.license||'Public domain')+' ↗';a.href=x.url;a.target='_blank';a.rel='noopener';a.style.cssText='display:block;color:inherit'
   credit.append(a)
  }
  if(likes.ids.includes(i))credit.append(' · Lazi’s List')
@@ -367,6 +367,20 @@ select.onchange=()=>{clearAtlas();state.active=Number(select.value);browsing=!!s
 if(location.pathname.endsWith('/Gallery.html')){
  const viewer=$('view'),pic=viewer.querySelector('img'),original=window.show
  const desktop=matchMedia('(min-width:761px)')
+ const saveMenu=node(viewer,'div','','artSaveMenu')
+ saveMenu.id='artSaveMenu';saveMenu.popover='auto'
+ const saveAction=node(studyArt.parentElement,'button','Save','artSave')
+ studyArt.before(saveAction)
+ saveAction.popoverTargetElement=saveMenu
+ saveMenu.append($('pin'),$('keep'))
+ saveMenu.addEventListener('beforetoggle',e=>{
+  if(e.newState!=='open')return
+  const rect=saveAction.getBoundingClientRect()
+  saveMenu.style.bottom=(innerHeight-rect.top+8)+'px'
+  saveMenu.style.right=Math.max(12,innerWidth-rect.right)+'px'
+ })
+ saveMenu.onclick=()=>saveMenu.hidePopover()
+ viewer.addEventListener('close',()=>saveMenu.hidePopover())
  const ids=new Map(Object.keys(marks).map(i=>[marks[i].parentElement,+i]))
  const atmosphere=node(viewer,'section','','atmosphere')
  atmosphere.setAttribute('aria-hidden','true')

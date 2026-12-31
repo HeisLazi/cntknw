@@ -25,6 +25,8 @@ for(const name of ['proto.html','proto.css','proto.js','data.json','mobile-reade
    .replaceAll('★ Favourites','Favourites').replaceAll('★ Saved','Saved').replaceAll('☆ Save','Save')
    .replaceAll('▶','▷').replaceAll('↗','↗\uFE0E').replaceAll('↔','↔\uFE0E')
  if(name.endsWith('.html'))source=source.replace('<head>','<head><meta name="robots" content="noindex">')
+ if(name==='proto.js')source=fs.readFileSync('picker.js','utf8')+'\n'+source
+ if(name==='proto.css'||name==='art-grid.css')source+='\n'+fs.readFileSync('picker.css','utf8')
  if(name==='proto.html')source=source.replace('<head>','<head><base href="/">').replace('href="proto.css"','href="/mobile/proto.css"').replace('src="proto.js"','src="/mobile/proto.js"')
  if(name==='proto.js')source=source.replace("fetch('data.json')","fetch('/mobile/data.json')")
  fs.writeFileSync(out+(name==='proto.html'?'index.html':name),source)

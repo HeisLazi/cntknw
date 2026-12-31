@@ -45,11 +45,12 @@
 
   <!-- Row 3: Collections · All books · Filter/Menu trigger -->
   <div class="hRow3" id="subBar">
-    <button type="button" id="quickImport" aria-label="Add books" title="Add TXT, PDF, EPUB, CBR, CBZ or ZIP files">+ Add</button>
+
     <div class="viewTabs" role="tablist" aria-label="Archive view">
       <button type="button" role="tab" data-view="collections" class="on" aria-selected="true">Collections</button>
       <button type="button" role="tab" data-view="all" aria-selected="false">All books</button>
     </div>
+    <button type="button" id="quickImport" aria-label="Add books" title="Add TXT, PDF, EPUB, CBR, CBZ or ZIP files">+</button>
     <button type="button" id="filterOpen" class="iconBtn filterTrig" aria-label="Filters and library actions" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="1.5"/><circle cx="10" cy="12" r="1.5"/><circle cx="18" cy="17" r="1.5"/></svg>
       <i class="activeDot" id="filterDot" hidden></i>
@@ -96,8 +97,7 @@
 <section id="searchPanel" class="searchPanel" hidden aria-label="Search results and exploration">
   <div class="searchModes" role="group" aria-label="Search mode">
     <button type="button" data-smode="query" class="on">Archive</button>
-    <button type="button" data-smode="timeline">Timeline</button>
-    <button type="button" data-smode="atlas">World map</button>
+    <button type="button" data-smode="atlas">Deep search</button>
   </div>
   <div id="searchQueryView">
     <div id="recentWrap" hidden>
@@ -107,16 +107,16 @@
     <div class="secMicro" id="searchCountRow"><span id="searchCount">1,371 works</span></div>
     <div id="searchResults" class="searchResults"></div>
   </div>
-  <div id="searchTimelineView" hidden>
-    <div class="secMicro"><span>Original publication era</span><button type="button" id="clearEra" class="microBtn" hidden>All eras</button></div>
-    <div id="eraRail" class="eraRail"></div>
-    <div id="eraResults" class="bookGrid compactGrid"></div>
-  </div>
   <div id="searchAtlasView" hidden>
-    <div class="secMicro"><span>Select a place</span><button type="button" id="clearPlace" class="microBtn" hidden>All places</button></div>
+    <div class="bookChoices"><select id="bookPlace"><option value="">All places</option></select><select id="bookGenre"><option value="">All genres</option></select></div>
     <div id="atlasMap" class="atlasMap"></div>
-    <div id="placeList" class="placeList"></div>
+    <div class="bookYears"><label>From <input type="number" id="startYear"></label><label>To <input type="number" id="endYear"></label></div>
+    <input type="range" id="lowYear" aria-label="First publication year">
+    <input type="range" id="highYear" aria-label="Last publication year">
+    <small>Original publication years, where known.</small>
+    <div class="bookYears"><button id="resetBooks">Reset</button><span id="bookMatches" aria-live="polite"></span></div>
     <div id="atlasResults" class="bookGrid compactGrid"></div>
+    <button id="moreBooks">More books</button>
   </div>
 </section>
 

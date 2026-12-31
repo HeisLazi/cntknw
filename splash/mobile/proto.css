@@ -1083,6 +1083,29 @@ body.artOpen #artFrame{position:fixed;inset:0;width:100%;height:100dvh;z-index:5
 .portalCrop{position:relative}
 .spaceLabel{position:absolute;inset:0;display:grid;place-items:center;background:#120e0985;color:white;font:italic 15px Georgia;text-shadow:0 1px 4px black;z-index:1}
 
+.pFoot{justify-content:center;gap:8px}.pFoot .microBtn{margin:0;padding:0 8px}
+
+:is(#workspace,#libHeader) #subBar{position:relative;justify-content:flex-start;gap:0;padding:0 var(--gutter);min-height:46px}
+:is(#workspace,#libHeader) #subBar .viewTabs{min-width:0;margin-right:auto;white-space:nowrap}
+:is(#workspace,#libHeader) #subBar :is(#quickImport,#filterOpen){position:static;flex:0 0 44px;height:44px;display:grid;place-items:center;margin:0;padding:0;color:var(--ink)}
+:is(#workspace,#libHeader) #subBar #quickImport{font:24px Georgia}
+:is(#workspace,#libHeader) #subBar #filterOpen{margin-right:-10px;position:relative;right:auto}
+#searchAtlasView{padding:15px 0}
+#searchPanel .searchModes{padding:0;justify-content:center}
+#searchAtlasView .bookChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#searchAtlasView .choiceTrigger,#searchAtlasView input[type=number]{display:block;position:relative;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#2b251f;border:1px solid #fff1;border-radius:7px;height:43px;text-align:left;color:#f5e7d1;padding:0 26px 0 10px;font:16px Georgia}
+#searchAtlasView .choiceTrigger:after{content:'';position:absolute;right:12px;top:42%;width:6px;height:6px;border:solid #d9bc95;border-width:0 1px 1px 0;transform:rotate(45deg)}
+#searchAtlasView .atlasMap{border:0;background:transparent}
+#searchAtlasView .atlasMap path{fill:#574a3d;stroke:none}
+#searchAtlasView .atlasMap svg{max-height:28dvh}
+.bookYears{display:flex;align-items:center;justify-content:space-between;margin:10px 0;font:16px Georgia}
+#searchAtlasView .bookYears input[type=number]{display:inline-block;width:75px;padding:0 6px;color-scheme:dark}
+#searchAtlasView input[type=range]{display:block;appearance:auto;width:100%;min-height:28px;accent-color:#d2a970}
+#searchAtlasView small{color:var(--dim);font:13px Georgia}
+#bookMatches{color:var(--accent);font:italic 17px Georgia}
+#resetBooks,#moreBooks{min-height:44px}
+#moreBooks{width:100%}
+
 .tones{display:flex;align-items:center;justify-content:center;gap:4px}
 .tones button{display:flex;align-items:center;gap:6px;padding:0 6px;min-height:44px;font:15px Georgia;color:inherit}
 .tones button:before{content:'';width:12px;height:12px;border-radius:50%;background:#231f1b;border:1px solid #aa9475}

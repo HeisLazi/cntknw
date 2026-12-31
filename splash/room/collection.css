@@ -144,3 +144,8 @@ body{margin:0;background:#191714}main{margin:0 3vw 3vw}header,nav{display:flex;a
  .boardGrip{cursor:grab}
  .artShelf.over,.artShelf.above{border-top:1px solid #e0b48a}
 }
+
+#view #artSaveMenu{position:fixed;inset:auto;margin:0;background:#211d19;color:#f3e8d5;border:1px solid #fff2;border-radius:12px;padding:6px;box-shadow:0 12px 36px #0006;max-width:min(300px,88vw)}
+#view #artSaveMenu button{display:block;text-align:left;width:100%;background:none;color:inherit;font:16px Georgia;padding:13px 15px;border-radius:7px;overflow-wrap:anywhere}
+#view #artSaveMenu button:is(:hover,:focus-visible){background:#ffffff13}
+#view footer .artSave{font:italic 16px Georgia;color:inherit;padding:9px}

@@ -1,6 +1,6 @@
 const fs=require('fs'),dist='../dist/'
 let page=fs.readFileSync(dist+'Gallery.html','utf8').replace('<head>','<head><base href="/dist/">').replace('<script defer src="offline.js"></script>','')
-page=page.replace('<script type=module src=catalogue.js></script>',()=>'<link rel="stylesheet" href="/art-grid.css"><script type=module>\n'+fs.readFileSync(dist+'catalogue.js','utf8').replace('paintBoards()\n refreshPin()', 'paintBoards()\n arrange()\n refreshPin()').replace(/\nrender\(\)\s*\nif\(deep/,()=> '\nconst sizes='+fs.readFileSync('art-sizes.json','utf8')+'\n'+fs.readFileSync('art-grid.js','utf8')+'\nrender()\nif(deep')+'</script>')
+page=page.replace('<script type=module src=catalogue.js></script>',()=>'<link rel="stylesheet" href="/art-grid.css"><script type=module>\n'+fs.readFileSync(dist+'catalogue.js','utf8').replace('paintBoards()\n refreshPin()', 'paintBoards()\n arrange()\n refreshPin()').replace(/\nrender\(\)\s*\nif\(deep/,()=> '\nconst sizes='+fs.readFileSync('art-sizes.json','utf8')+'\n'+fs.readFileSync('picker.js','utf8')+'\n'+fs.readFileSync('art-grid.js','utf8')+'\nrender()\nif(deep')+'</script>')
 fs.writeFileSync('../dist/mobile/art-grid.html',page.replace("document.querySelector('#view img').nextElementSibling","document.querySelector('#view .artPanel>div')").replaceAll("view.querySelector('img')","view.querySelector('.artStage img')"))
 
 

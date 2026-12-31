@@ -128,10 +128,34 @@ new ResizeObserver(arrange).observe(document.documentElement)
  const save=node(strip,'button','Save')
  const hide=node(strip,'button','×');hide.setAttribute('aria-label','Hide artwork caption')
  hide.onclick=()=>{strip.hidden=true;info.focus()}
- save.onclick=()=>{$('keep').click()}
- caption.onclick=details.onclick=()=>{panel.classList.remove('optionsOnly');expand(true)}
+ const panelHead=node(panel,'div','','infoHead')
+ const panelTitle=node(panelHead,'strong','Details')
+ const done=node(panelHead,'button','Done')
+ done.onclick=()=>expand(false)
+ panel.prepend(panelHead)
+ const openPanel=mode=>{
+  panel.dataset.page=mode
+  panelTitle.textContent={save:'Save to',details:'Artwork details',settings:'Viewing options'}[mode]
+  expand(true);panel.scrollTop=0
+ }
+ save.onclick=()=>openPanel('save')
+ caption.onclick=details.onclick=()=>openPanel('details')
  function expand(on){panel.hidden=!on;info.setAttribute('aria-expanded',String(on))}
- info.onclick=()=>{panel.classList.toggle('optionsOnly',panel.hidden);expand(panel.hidden);strip.hidden=false}
+ info.onclick=()=>panel.hidden?openPanel('settings'):expand(false)
+ function showCredit(i){
+  const x=museumById.get(i)
+  credit.replaceChildren()
+  node(credit,'h2',artLabel(i))
+  node(credit,'p',x?.artist||(window.galleryRecords[i]?'Artist unknown':'My upload'))
+  if(!x)return
+  const fields=node(credit,'dl')
+  for(const [key,val] of [['Date',x.date],['Origin',x.culture||x.place],['Medium',x.medium||x.type],['Credit',x.credit]]){
+   if(!val||val===x.artist)continue
+   node(fields,'dt',key);node(fields,'dd',val)
+  }
+  const source=node(credit,'a',x.source+' ↗')
+  source.href=x.url;source.target='_blank';source.rel='noopener'
+ }
  const openDesk=node(dialog,'button','Study','openDesk')
  openDesk.onclick=()=>{expand(false);studyArt.click()}
  const original=window.show
@@ -157,10 +181,10 @@ new ResizeObserver(arrange).observe(document.documentElement)
    arrows[0].disabled=pos===0;arrows[1].disabled=pos===list.length-1
    const i=list[pos]
    original(i);syncBlur();reset();expand(false);dialog.classList.remove('quiet')
-   strip.hidden=false
+   strip.hidden=false;showCredit(i)
    const record=window.galleryRecords[i]
    caption.replaceChildren()
-   node(caption,'strong',artLabel(i).split(', also known as')[0])
+   node(caption,'strong',artLabel(i).split(' (')[0].split(', also known as')[0])
    node(caption,'span',record?.artist||(record?'Artist unknown':'My upload'))
    pic.alt=artLabel(i);count.textContent=(pos+1)+' / '+list.length
    for(const j of [pos-1,pos+1])if(list[j]!=null)new Image().src=urls[list[j]]
@@ -251,6 +275,13 @@ new ResizeObserver(arrange).observe(document.documentElement)
  new ResizeObserver(paint).observe(stage)
  expand(false)
 }
+
+
+
+galleryPicker(select,'Collections')
+const syncChoices=[...document.querySelectorAll('.artAtlas select')].map((el,i)=>galleryPicker(el,i?'Art forms':'Places'))
+document.querySelector('.artAtlas').addEventListener('click',()=>queueMicrotask(()=>syncChoices.forEach(fn=>fn())))
+find.addEventListener('click',()=>syncChoices.forEach(fn=>fn()))
 
 function galleryTone(){document.documentElement.dataset.ui=localStorage.getItem('cntknw.workspace.theme')||'dark'}
 galleryTone()

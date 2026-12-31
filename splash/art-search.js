@@ -17,7 +17,13 @@ function mountArtSearch(host,before,quick){
  dialog.artAtlas{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(94vw,550px);height:fit-content;max-height:94dvh;overflow:auto;padding:clamp(14px,4vw,26px);border:1px solid #514638;border-radius:14px;background:#1c1814;color:#f4e8d3;font:16px Georgia;text-align:left;overscroll-behavior:contain}
  dialog.artAtlas:not([open]){display:none}dialog.artAtlas[open]{display:block}
  .artAtlas::backdrop{background:#080503bd;backdrop-filter:blur(8px)}
- .artAtlas form{display:grid;gap:10px;margin:0}
+ .artAtlas form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0}
+ .artAtlas form>*{min-width:0;box-sizing:border-box}
+ .artAtlas form>div:has(.choiceTrigger){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .artAtlas form>div .choiceTrigger{width:100%}
+ .artAtlas form label{min-width:0}
+ .artAtlas form label input[type=number]{max-width:65%}
+ .artAtlas form section img{min-width:0}
  .artAtlas form>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
  .artAtlas strong{font:italic 25px Georgia}
  .artAtlas :is(input,select,button){box-sizing:border-box;font:16px Georgia;color:inherit;min-width:0;min-height:36px;border:0;background:transparent;padding:0;accent-color:#d2a970}

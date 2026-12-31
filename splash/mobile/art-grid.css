@@ -96,6 +96,28 @@ body header #artFind input::placeholder{color:#beae98;font-size:14px}
 body header #artFind button{padding:0 6px;color:#ead4ac}
 body header #artFind .closeFind{font:23px Georgia;color:#eee0cb}
 
+#view .artPanel{box-sizing:border-box;max-height:74dvh;padding:0 20px max(18px,env(safe-area-inset-bottom));overscroll-behavior:contain;text-align:left;border-top:1px solid #ffffff20;background:#1c1815}
+#view .artPanel .infoHead,.galleryPicker>div{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1px solid #ffffff1c;position:sticky;top:0;background:#1c1815;z-index:1}
+#view .artPanel .infoHead strong,.galleryPicker strong{font:italic 18px Georgia}
+#view .artPanel .infoHead button,.galleryPicker>div button{font:15px Georgia;color:#ebc593;min-height:44px;padding:0;background:none;border:0}
+#view .artPanel:not([data-page=details])>div:not(.infoHead),#view .artPanel:not([data-page=save]) footer,#view .artPanel:not([data-page=settings]) .artBlur,#view .artPanel footer .studyArt{display:none!important}
+#view .artPanel h2{font:italic 21px/1.25 Georgia;margin:16px 0 5px;text-wrap:pretty;overflow-wrap:anywhere}
+#view .artPanel p{font:16px/1.4 Georgia;color:#ddc6aa;margin:0 0 14px}
+#view .artPanel dl{display:grid;grid-template-columns:64px 1fr;gap:12px;font:15px/1.4 Georgia;border-top:1px solid #ffffff1c;padding-top:14px}
+#view .artPanel dt{color:#bdab94;font-style:italic}
+#view .artPanel dd{margin:0;overflow-wrap:anywhere}
+#view .artPanel a{color:#efcb99;text-decoration:none;display:block;padding:10px 0;font:15px Georgia}
+#view .artPanel[data-page=save] footer{display:block;padding:0}
+#view .artPanel footer :is(#pin,#keep){display:flex;justify-content:flex-start;background:none;border:none;border-bottom:1px solid #fff2;border-radius:0;min-height:52px;color:inherit;font:16px Georgia;text-align:left;padding:8px 0}
+#view .artPanel footer #keep{border:0}
+#view .captionBar .artCaption{min-width:0}
+#view .captionBar .artCaption strong{font-size:16px}
+#view .captionBar button{padding-inline:6px}
+body .artAtlas select[hidden],body header #activeBoard select{display:none!important}
+body .artAtlas form button.choiceTrigger,body header #activeBoard button.choiceTrigger{box-sizing:border-box;display:block;position:relative;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding:0 27px 0 10px;font:15px Georgia;background:#2b251f;border:1px solid #fff1;border-radius:7px;height:43px;color:#f5e7d1}
+.choiceTrigger:after{content:'';position:absolute;right:12px;top:42%;width:6px;height:6px;border:solid #d9bc95;border-width:0 1px 1px 0;transform:rotate(45deg)}
+body header #activeBoard{padding:6px 14px;align-items:center}
+
 html[data-ui=cream],html[data-ui=cream] :is(body,body header,#artActions,#activeBoard select){background:#f5eedf!important;color:#30261e}
 html[data-ui=cream] body header :is(button,input,select,#moreArt){color:#604a36}
 html[data-ui=cream] body header button[aria-pressed=true]{color:#30261e;box-shadow:0 1px #30261e}
