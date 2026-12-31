@@ -204,16 +204,22 @@ export async function temporaryDownload(box,book,cache,prefix,valid,progress,sig
  let at=await cache(checkpoint)||0
  if(!Number.isSafeInteger(at)||at<0||at>book.size||(at!==book.size&&at%block))at=0
  progress(at)
+ let stalled=0
  while(at<book.size){
   stillHere()
   const key=crypto.randomUUID(),request='batch-'+key,end=Math.min(book.size,at+4*block)
-  const cleanup=new Set([request]),until=Date.now()+110000
+  const cleanup=new Set([request]),initial=at,until=Date.now()+105000
   active.add(request)
   try{
    await box.put(request,{id:book.id,size:book.size,at})
    while(at<end){
     stillHere()
-    if(Date.now()>until)throw Error('Keep both devices awake and open the comic again to resume.')
+    // The sender expires old requests after two minutes. Renew from the
+    // last verified offset when a slow upload outlives its request.
+    if(Date.now()>until){
+     if(at===initial&&++stalled>1)throw Error('Keep both devices awake and open the comic again to resume.')
+     break
+    }
     const entries=await box.list()
     for(const x of entries)if(x.name.startsWith('piece-'+key+'-'))cleanup.add(x.name)
     const start='piece-'+key+'-'+at+'-'
@@ -223,6 +229,7 @@ export async function temporaryDownload(box,book,cache,prefix,valid,progress,sig
     stillHere()
     if(part.size!==Math.min(book.size-at,block)||await hash(part)!==name.slice(start.length))throw Error('Transfer interrupted. Open the comic again to resume.')
     await cache(prefix+':'+at,part)
+    stalled=0
     at+=part.size
     await cache(checkpoint,at)
     progress(at)

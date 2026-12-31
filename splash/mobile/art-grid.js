@@ -1,6 +1,6 @@
 const createBoard=$('create')
 const head=document.querySelector('header')
-head.innerHTML='<div class="views"><button id="allArt">All art</button><button id="showBoards">Collections</button><button id="moreArt" aria-label="Add art or collection" aria-expanded="false">＋</button></div><div id="artActions" hidden></div><div id="artFind" hidden><input type="search" placeholder="Search artwork or artist" aria-label="Search artwork or artist"><button>Cancel</button></div><div id="activeBoard"></div>'
+head.innerHTML='<div class="views"><button id="allArt">All art</button><button id="showBoards">Collections</button><button id="moreArt" aria-label="Add art or collection" aria-expanded="false">＋</button></div><div id="artActions" hidden></div><div id="artFind" hidden><input type="search" placeholder="Search art or artist" aria-label="Search artwork or artist"><button aria-label="Close search" class="closeFind">×</button></div><div id="activeBoard"></div>'
 const actions=$('artActions'),find=$('artFind'),field=find.firstChild
 clearAtlas=mountArtSearch(find,find.lastChild,field)
 actions.append(addArt,createBoard)
@@ -13,10 +13,11 @@ $('allArt').onclick=()=>{clearAtlas();state.active=0;switchView(false)}
 $('showBoards').onclick=()=>{searchArt(false);switchView(true)}
 function searchArt(open){
  menu(false)
+ head.querySelector('.views').hidden=open
  find.hidden=!open
  parent.document.getElementById('artSearch').setAttribute('aria-expanded',String(open))
  if(open){if(boardView){state.active=0;switchView(false)}field.focus()}
- else{clearAtlas();field.value='';field.oninput();render()}
+ else{clearAtlas();field.value='';field.oninput();render();scrollTo(0,0)}
 }
 window.toggleFind=()=>searchArt(find.hidden)
 find.lastChild.onclick=()=>searchArt(false)

@@ -7,7 +7,7 @@ const book={size:file.size,id:-23,name:'Example',format:'CBZ'}
 let corrupt=true,peak=0
 const valid=()=>true
 const box={
- list:async()=>[...objects.keys()].map(name=>({name,created_at:new Date().toISOString()})),
+ list:async()=>[...objects.keys()].map(name=>({name,created_at:new Date(Date.now()).toISOString()})),
  get:async k=>objects.get(k),
  put:async(k,v)=>{objects.set(k,v);await listen(box,async id=>id===book.id?file:null,valid)},
  putPart:async(k,v)=>{objects.set(k,v);peak=Math.max(peak,objects.size)},
@@ -27,3 +27,15 @@ assert.equal(peak,5)
 controller.abort()
 await assert.rejects(run(),/paused/)
 console.log('Temporary transfer, corruption, resume, cleanup and cancellation passed')
+
+const clock=Date.now
+let now=clock(),batches=[]
+Date.now=()=>now
+try{
+ const slow={...box,put:async(k,v)=>{batches.push(v.at);await box.put(k,v)},getPart:async k=>{now+=55000;return box.getPart(k)}}
+ const copy=await temporaryDownload(slow,book,cache,'slow',valid,()=>{},new AbortController().signal)
+ assert.deepEqual(await copy.arrayBuffer(),await file.arrayBuffer())
+ assert.deepEqual(batches,[0,8388608,16777216])
+ assert.equal(objects.size,0)
+ console.log('Slow transfers renew automatically from the verified offset')
+}finally{Date.now=clock}
