@@ -135,8 +135,8 @@ html[data-ui=cream] dialog.deepDesk{background:#f5eedf;color:#30261e}
  dialog.deepDesk{inset:70px 0 0;z-index:3;height:calc(100dvh - 70px);background:radial-gradient(ellipse at 60% 14%,#302e2a,#171511 75%);padding-bottom:0}
  dialog.deepDesk .deepTop{height:54px;border:0;margin-bottom:5px}
  .deepTop .reset{padding:0;font:italic 16px Georgia}
- .deepDesk .splitAtlas{grid-template-columns:53% minmax(0,1fr);height:clamp(330px,calc(100dvh - 271px),760px)}
- .deepDesk .deepHits{margin-bottom:20px}
+ .deepDesk .splitAtlas{grid-template-columns:repeat(2,minmax(0,1fr));height:clamp(330px,calc(100dvh - 271px),760px)}
+ .deepDesk .deepHits{margin:0;height:100%}
  .deepDesk .hitLine{border:0}
  .deepDesk .hitLine select{width:auto;field-sizing:content;max-width:28%;border-radius:0;flex-shrink:1}
  .deepDesk .deepWall{scrollbar-color:#796e5b transparent}
@@ -148,3 +148,15 @@ html[data-ui=cream] dialog.deepDesk{background:#f5eedf;color:#30261e}
  }
 }
 @media(min-width:761px){.galleryViews .atlasEntry:not(.filtered){display:none!important}body:has(.deepDesk[open]){scrollbar-gutter:stable}.searchingArt .artQuick input::placeholder{opacity:1}}
+
+@media(min-width:761px){
+ .browse[data-way="1"]:not(.below) section.panel{
+  --atlas-height:clamp(330px,calc(100dvh - 290px),760px);
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:auto auto auto 60px calc(var(--atlas-height) - 60px)
+ }
+ .browse[data-way="1"]:not(.below) #atlas,.browse[data-way="1"]:not(.below) #atlas #globe{height:var(--atlas-height);min-height:0}
+ .browse[data-way="1"]:not(.below) :is(#extra .rail,#grid){box-sizing:border-box;height:100%;min-height:0;max-height:none;align-content:start}
+ .browse[data-way="1"]:not(.below) #extra .rail{align-content:center;flex-wrap:nowrap}
+ .deepDesk #atlas{min-height:0;min-width:0}
+}

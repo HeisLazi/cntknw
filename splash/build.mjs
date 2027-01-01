@@ -158,3 +158,4 @@ for(const name of ['Navigate.html','Reader.html','Gallery.html','Study.html','mo
  const path=new URL(name,dir)
  writeFileSync(path,readFileSync(path,'utf8')+'<script type="module" src="/sync.js"></script>')
 }
+copyFileSync(new URL('watercolour.jpg',root),new URL('watercolour.jpg',dir))

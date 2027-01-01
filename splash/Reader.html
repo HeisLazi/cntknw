@@ -3168,6 +3168,29 @@ function makeWorld(THREE){
  const map=new THREE.CanvasTexture(tex);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4
  const sphere=new THREE.Mesh(new THREE.SphereGeometry(1,128,96),new THREE.MeshPhongMaterial({map,shininess:15,specular:0x263536}))
  sphere.rotation.y=-Math.PI/2;ball.add(sphere)
+ // Use the standard map until the painted plate has decoded, including offline.
+ const painted=new Image()
+ const pigment=new THREE.Texture(painted)
+ pigment.colorSpace=THREE.SRGBColorSpace; pigment.anisotropy=4
+ let usePaint=true
+ const material=sphere.material
+ const compare=document.createElement('button')
+ compare.type='button';compare.textContent='Original'
+ function switchMap(){
+  material.map=usePaint?pigment:map
+  material.specular.setHex(usePaint?0x080705:0x263536)
+  gold.color.setHex(usePaint?0xffc34c:0xffc25f)
+  shadow.color.setHex(usePaint?0x251712:0x342211)
+  compare.textContent=usePaint?'Original':'Watercolour'
+  render()
+ }
+ compare.onclick=()=>{usePaint=!usePaint;switchMap()}
+ painted.onload=()=>{
+  pigment.needsUpdate=true
+  q('#globe').parentElement.querySelector('.spinhelp')?.prepend(compare)
+  switchMap()
+ }
+ painted.src='/watercolour.jpg'
  scene.add(new THREE.AmbientLight(0xfff6dc,1.05))
  const sun=new THREE.DirectionalLight(0xffefd5,2.5);sun.position.set(-3,5,4);scene.add(sun)
  const rim=new THREE.DirectionalLight(0x96e6ff,2.2);rim.position.set(4,1,-2);scene.add(rim)
@@ -3204,7 +3227,23 @@ function makeWorld(THREE){
  canvas.onpointermove=e=>{if(drag){lon=drag[2]-(e.clientX-drag[0])*.32/mag;lat=Math.max(-88,Math.min(88,drag[3]+(e.clientY-drag[1])*.32/mag));hover='';render()}else{let k=find(e);if(k!==hover){hover=k;canvas.style.cursor=k?'pointer':'grab';render()}}}
  canvas.onpointerup=e=>{if(!drag)return;let tap=Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5;drag=null;canvas.style.cursor='grab';let k=find(e);if(tap&&k){place=place===k?'':k;atlas()}}
  canvas.onpointercancel=()=>drag=null
- canvas.onwheel=e=>{if(e.ctrlKey)return;e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0015))}
+ // Precision trackpads send pixel deltas and Chromium pinch gestures send ctrl+wheel.
+ const host=q('#globe')
+ let pinchScale=1,gesturing=false
+ host.addEventListener('wheel',e=>{
+  if(!e.deltaY||e.defaultPrevented)return
+  e.preventDefault()
+  if(gesturing)return
+  const unit=e.deltaMode===1?16:e.deltaMode===2?host.clientHeight:1
+  const step=e.deltaY*unit*(e.ctrlKey ? .009 : .0018)
+  zoomBy(Math.exp(Math.max(-.45,Math.min(.45,-step))))
+ },{passive:false})
+ host.addEventListener('gesturestart',e=>{e.preventDefault();gesturing=true;pinchScale=e.scale||1},{passive:false})
+ host.addEventListener('gesturechange',e=>{
+  e.preventDefault()
+  if(e.scale>0){zoomBy(e.scale/pinchScale);pinchScale=e.scale}
+ },{passive:false})
+ host.addEventListener('gestureend',()=>{gesturing=false;pinchScale=1})
  function zoomBy(f){mag=Math.min(3.6,Math.max(.75,mag*f));render()}
  canvas.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();lon+=e.key==='ArrowLeft'?-12:e.key==='ArrowRight'?12:0;lat=Math.min(88,Math.max(-88,lat+(e.key==='ArrowUp'?10:e.key==='ArrowDown'?-10:0)));render()}}
  addEventListener('resize',render)
