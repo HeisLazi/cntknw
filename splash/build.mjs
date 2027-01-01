@@ -136,6 +136,12 @@ execFileSync(process.execPath,['build.cjs'],{cwd:new URL('mobile/',root),stdio:'
 
 const globeSource=read('Reader.html').match(/function makeWorld\(THREE\)[\s\S]*?return \{mount,render,zoomBy\}\s*\}/)[0]
 const desktopSearch=read('desktop-search.js').replace('// LIBRARY_GLOBE',()=>globeSource)
+const phoneAtlas=desktopSearch.split('// Gallery shares')[0]+read('mobile/atlas.js').replace('// LIBRARY_GLOBE',()=>globeSource.replace('Drag to rotate · Scroll to zoom','').replace('Scroll to zoom','Pinch to zoom'))
+const phoneStyles=read('desktop-search.css').split('#extra .rail select')[0].replace('@media(min-width:761px){','')+read('mobile/atlas.css')
+for(const file of ['mobile/index.html','mobile/art-grid.html']){
+ const path=new URL(file,dir)
+ writeFileSync(path,readFileSync(path,'utf8')+'<style>'+phoneStyles+'</style><script>'+phoneAtlas+'</script>')
+}
 const sliderStyles=read('mobile/mobile-reader.css').match(/body #folio #spread #sketch input\[type=range\]\{[\s\S]*?input\[type=range\]:focus-visible\{[^}]+\}/)[0]
 for(const file of ['Navigate.html','Gallery.html','Reader.html','Study.html']){
  const page=new URL(file,dir)

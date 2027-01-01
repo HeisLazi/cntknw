@@ -10,7 +10,7 @@ function mountArtSearch(host,before,quick){
  <svg viewBox="0 0 360 180" aria-label="Map of recorded origins"></svg>
  <div><label>From <input type="number" required aria-label="From year"></label><label>To <input type="number" required aria-label="To year"></label></div>
  <input type="range" aria-label="Start of timeline"><input type="range" aria-label="End of timeline">
- <small>Negative years are BCE. Dates include estimated ranges.</small>
+ <small>Dates include estimated ranges.</small>
  <section></section><div><button type="button">Reset</button><button type="submit"></button></div></form>`
  const style=node(dialog,'style')
  style.textContent=`
@@ -63,12 +63,35 @@ function mountArtSearch(host,before,quick){
   return clean(f.q).split(/\s+/).every(word=>terms.get(id).includes(word))
  }
  if(quick&&window.desktopArtSearch)quick.matchesArt=(id,text)=>match(id,{from:min,to:max,...artFilter,q:text})
+ let mobileWorld
  function update(e){
+  if(e?.target.closest('.phoneAtlas'))return
   if(e?.target===lo){start.value=lo.value;if(+lo.value>+end.value)end.value=lo.value}
   if(e?.target===hi){end.value=hi.value;if(+hi.value<+start.value)start.value=hi.value}
   lo.value=start.value;hi.value=end.value
   const f=readFilters(),pool=all.ids.filter(i=>match(i,{...f,place:''}))
   const hits=pool.filter(i=>!f.place||museumById.get(i)?.place===f.place)
+  if(window.phoneGlobe){
+   mobileWorld??=phoneGlobe(svg,coords,place,update,min,max,museum.map(x=>x.from),start,end,preview)
+   const counts={}
+   for(const i of pool){const k=museumById.get(i)?.place;if(coords[k])counts[k]=(counts[k]||0)+1}
+   mobileWorld.update(counts)
+   preview.replaceChildren()
+   let n=0
+   function more(){
+    for(const id of hits.slice(n,n+18)){
+     const b=document.createElement('button'),img=new Image()
+     b.type='button';img.loading='lazy';img.src=urls[id];img.alt=artLabel(id)
+     b.append(img);b.onclick=()=>{dialog.close();show(id,hits)};preview.append(b)
+    }
+    n+=18
+    if(n<hits.length){
+     const b=document.createElement('button');b.type='button';b.textContent='Show more'
+     b.onclick=()=>{b.remove();more()};preview.append(b)
+    }
+   }
+   more()
+  }else{
   svg.querySelectorAll('circle').forEach(c=>c.remove())
   for(const p of new Set(pool.map(i=>museumById.get(i)?.place))){
    if(!coords[p])continue
@@ -79,8 +102,9 @@ function mountArtSearch(host,before,quick){
    const title=document.createElementNS(svg.namespaceURI,'title');title.textContent=p;dot.append(title);svg.append(dot)
   }
   preview.replaceChildren(...hits.slice(0,6).map(i=>{const img=new Image();img.src=urls[i];img.alt=artLabel(i);return img}))
+  }
   apply.disabled=!hits.length||f.from>f.to
-  apply.textContent=f.from>f.to?'Check years':hits.length?'Show '+hits.length+(hits.length===1?' work':' works'):'No matches'
+  apply.textContent=f.from>f.to?'Check years':hits.length?(window.phoneGlobe?hits.length.toLocaleString()+(hits.length===1?' work':' works')+' →':'Show '+hits.length+(hits.length===1?' work':' works')):'No matches'
  }
  function fill(f){
   q.value=f?.q||'';place.value=f?.place||'';type.value=f?.type||''
@@ -96,9 +120,10 @@ function mountArtSearch(host,before,quick){
    }})
    return desktop(quick&&!quick.parentElement.hidden?{...artFilter,q:quick.value}:artFilter)
   }
-  fill(artFilter||{q:quick?.value})
+  fill({...artFilter,q:quick?.value||artFilter?.q})
   dialog.showModal()
-  if(!svg.querySelector('path'))fetch('/art-map.json').then(r=>r.json()).then(path=>{
+  if(mobileWorld){dialog.scrollTop=0;dialog.focus({preventScroll:true})}
+  if(!window.phoneGlobe&&!svg.querySelector('path'))fetch('/art-map.json').then(r=>r.json()).then(path=>{
    const land=document.createElementNS(svg.namespaceURI,'path');land.setAttribute('d',path);svg.prepend(land)
   }).catch(()=>{})
  }

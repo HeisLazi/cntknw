@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CNTKNW</title>
+<link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/dist/covers.css">
 <link rel="stylesheet" href="proto.css">
 </head>
@@ -37,7 +38,7 @@
   <div class="hRow2 searchRow" id="searchRow" hidden>
     <svg class="sIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
     <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search titles, authors, themes…" aria-label="Search library">
-    <button type="button" id="searchClear" class="textAct" hidden>Clear</button>
+    <button type="button" id="openAtlas" data-smode="atlas">Deep search</button>
     <button type="button" id="searchClose" class="iconBtn" aria-label="Close search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
@@ -95,10 +96,7 @@
 
 <!-- Expanded Unified Search Panel -->
 <section id="searchPanel" class="searchPanel" hidden aria-label="Search results and exploration">
-  <div class="searchModes" role="group" aria-label="Search mode">
-    <button type="button" data-smode="query" class="on">Archive</button>
-    <button type="button" data-smode="atlas">Deep search</button>
-  </div>
+
   <div id="searchQueryView">
     <div id="recentWrap" hidden>
       <div class="secMicro"><span>Recent</span><button type="button" id="clearRecent" class="microBtn">Clear</button></div>
@@ -114,7 +112,7 @@
     <input type="range" id="lowYear" aria-label="First publication year">
     <input type="range" id="highYear" aria-label="Last publication year">
     <small>Original publication years, where known.</small>
-    <div class="bookYears"><button id="resetBooks">Reset</button><span id="bookMatches" aria-live="polite"></span></div>
+    <div class="bookYears"><button id="resetBooks">Reset</button><button type="button" id="bookMatches" aria-live="polite"></button></div>
     <div id="atlasResults" class="bookGrid compactGrid"></div>
     <button id="moreBooks">More books</button>
   </div>

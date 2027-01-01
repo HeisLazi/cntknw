@@ -3,6 +3,17 @@ const head=document.querySelector('header')
 head.innerHTML='<div class="views"><button id="allArt">All art</button><button id="showBoards">Collections</button><button id="moreArt" aria-label="Add art or collection" aria-expanded="false">＋</button></div><div id="artActions" hidden></div><div id="artFind" hidden><input type="search" placeholder="Search art or artist" aria-label="Search artwork or artist"><button aria-label="Close search" class="closeFind">×</button></div><div id="activeBoard"></div>'
 const actions=$('artActions'),find=$('artFind'),field=find.firstChild
 clearAtlas=mountArtSearch(find,find.lastChild,field)
+const atlasDialog=document.querySelector('.artAtlas')
+const atlasHeader=atlasDialog.querySelector('form>div')
+const atlasClose=atlasHeader.querySelector('button')
+atlasHeader.querySelector('strong').remove()
+atlasHeader.prepend(atlasDialog.querySelector('input[type=search]'))
+atlasHeader.className='atlasSearchRow'
+atlasClose.className='closeFind'
+for(const button of [atlasClose,find.lastChild]){
+ button.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+}
+atlasClose.onclick=()=>{atlasDialog.close();searchArt(false)}
 actions.append(addArt,createBoard)
 $('activeBoard').append(select,browse)
 const noArt=node(document.body,'p','','noArt')

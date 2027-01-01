@@ -120,31 +120,31 @@ const desktopMenu=location.pathname.endsWith('/Gallery.html')&&matchMedia('(min-
 let updateMenu=()=>{},clearAtlas=()=>{}
 if(desktopMenu){
  const row=select.parentElement,head=row.closest('header'),create=$('create')
- const views=node(head,'div','','galleryViews'),add=node(head,'button','+','galleryAdd')
- const menu=node(document.body,'div','','galleryActions')
- menu.id='galleryActions';menu.popover='auto';add.popoverTargetElement=menu
- add.title='Add art or create a collection';add.setAttribute('aria-label',add.title)
- menu.addEventListener('beforetoggle',e=>{
-  if(e.newState==='open'){
-   const rect=add.getBoundingClientRect()
-   menu.style.top=rect.bottom+7+'px';menu.style.right=innerWidth-rect.right+'px'
-  }
- })
- menu.onclick=()=>menu.hidePopover()
+ const views=node(head,'div','','galleryViews')
+ const actions=node(document.body,'div','','collectionActions')
+ shelf.before(actions)
  const collectionTab=node(views,'button','All works','allTab')
  collectionTab.onclick=()=>{state.active=0;switchView(false)}
  const strip=node(head,'div','','artQuick')
  strip.hidden=true
  const quick=node(strip,'input')
- quick.type='search';quick.placeholder='Search art or artist';quick.setAttribute('aria-label',quick.placeholder)
+ quick.type='search';quick.placeholder='Quick search     /';quick.setAttribute('aria-label','Search art or artist')
  const count=node(strip,'output')
  const closeQuick=node(strip,'button','×')
  closeQuick.setAttribute('aria-label','Close quick search')
  clearAtlas=mountArtSearch(views,null,quick)
  const atlasButton=views.lastChild
+ atlasButton.classList.add("atlasEntry")
  const lens=node(head,'button','','galleryLens')
  lens.setAttribute('aria-label','Search art')
  lens.innerHTML='<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>'
+ strip.before(lens)
+ head.addEventListener('click',e=>{
+  if(e.target.closest('.galleryViews')&&e.target!==atlasButton){
+   if(quick.deep?.open)quick.deep.close()
+   if(!strip.hidden)finish(false)
+  }
+ },true)
  const empty=node(document.body,'p','No matching artwork.','quickEmpty')
  empty.hidden=true
  let previous,frame
@@ -165,6 +165,7 @@ if(desktopMenu){
   positionGrid()
  }
  function finish(restore){
+  if(quick.deep?.open)quick.deep.close()
   cancelAnimationFrame(frame)
   strip.hidden=empty.hidden=true
   head.classList.remove('searchingArt')
@@ -183,10 +184,18 @@ if(desktopMenu){
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(true)}
   if(e.key==='Enter'&&e.target===quick)e.preventDefault()
  }
+ quick.addEventListener('blur',()=>requestAnimationFrame(()=>{
+  if(!strip.hidden&&!quick.value&&!strip.contains(document.activeElement)&&!quick.deep?.open)finish(true)
+ }))
+ document.addEventListener('keydown',e=>{
+  if(!desktopMenu.matches||document.querySelector('dialog:modal')||e.target.closest('input,textarea,select,[contenteditable]'))return
+  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();lens.click()}
+  if(e.key==='Escape'&&quick.deep?.open)quick.deep.close()
+ })
  closeQuick.onclick=()=>finish(true)
  lens.setAttribute('aria-expanded','false')
  lens.onclick=()=>{
-  if(!strip.hidden)return finish(true)
+  if(!strip.hidden){if(quick.deep?.open)quick.deep.close();quick.focus();quick.select();return}
   previous={active:state.active,board:boardView,browsing,scroll:scrollY}
   boardView=browsing=false
   paintBoards()
@@ -199,12 +208,13 @@ if(desktopMenu){
  }
  function arrangeHeader(){
   const wide=desktopMenu.matches
-  views.hidden=add.hidden=lens.hidden=!wide
+  views.hidden=lens.hidden=!wide
   if(!wide){if(!strip.hidden)finish(true);row.append(atlasButton);atlasButton.hidden=false}
-  if(wide){views.append(select,boardsTab,browse,atlasButton);atlasButton.hidden=!artFilter;menu.append(addArt,create)}
-  else{if(menu.matches(':popover-open'))menu.hidePopover();row.append(boardsTab,select,browse,create,addArt)}
+  if(wide){views.append(select,boardsTab,browse,atlasButton);atlasButton.hidden=!artFilter;actions.append(create,addArt)}
+  else{row.append(boardsTab,select,browse,create,addArt)}
  }
  updateMenu=()=>{
+  atlasButton.classList.toggle("filtered",!!artFilter)
   atlasButton.hidden=strip.hidden&&desktopMenu.matches&&!artFilter;if(!strip.hidden)quickResults();collectionTab.hidden=!boardView||curatingArt
   boardsTab.onclick=()=>switchView(desktopMenu.matches?true:!boardView)
  }

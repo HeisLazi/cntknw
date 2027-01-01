@@ -163,11 +163,12 @@ function syncHeader() {
   $('galleryPreview').hidden = state.space !== 'gallery';
 
   const f = state.filters;
-  const hasFilter = f.fav || f.audio || f.genre || f.tag || f.date || f.sort;
+  const atlasActive=state.view==='all'&&customAllSubset&&customAllSubset===atlasSubset;
+  const hasFilter = atlasActive || f.fav || f.audio || f.genre || f.tag || f.date || f.sort;
   $('filterDot').hidden = !hasFilter;
   $('activeFilters').hidden = !(isLib && state.section === 'archive' && hasFilter);
   if (hasFilter) {
-    const bits = [];
+    const bits = atlasActive?['Search results ('+atlasSubset.length+')']:[];
     if (f.fav) bits.push('Favourites');
     if (f.audio) bits.push('Audiobooks');
     if (f.genre) bits.push(f.genre);
@@ -177,8 +178,9 @@ function syncHeader() {
     if (f.sort) bits.push(({ asc: 'Oldest first', desc: 'Newest first', title: 'Title A–Z', author: 'Author A–Z' })[f.sort]);
     $('activeFilters').innerHTML = bits.map(x => `<span>${esc(x)}</span>`).join(' · ') + ' <button type="button" id="inlineClear">Clear</button>';
     $('inlineClear').onclick = () => {
+      if(customAllSubset===atlasSubset)customAllSubset=atlasSubset=null;
       state.filters = { fav: false, audio: false, genre: '', tag: '', date: '', sort: '' };
-      persist(); syncFiltersUI(); renderArchive();
+      persist(); syncFiltersUI(); syncHeader(); renderArchive();
     };
   }
 }
@@ -324,7 +326,7 @@ function renderCollections() {
   }
 }
 
-let customAllSubset = null;
+let customAllSubset = null,atlasSubset=null;
 function renderAllBooks(subset = null) {
   customAllSubset = subset;
   const list = getFilteredBooks(subset || books);
@@ -583,6 +585,7 @@ $('togAudio').onclick = () => { state.filters.audio = !state.filters.audio; pers
   $(id).onchange = e => { state.filters[key] = e.target.value; allLimit = 40; persist(); syncHeader(); renderArchive(); };
 });
 $('resetFilters').onclick = () => {
+      if(customAllSubset===atlasSubset)customAllSubset=atlasSubset=null;
   state.filters = { fav: false, audio: false, genre: '', tag: '', date: '', sort: '' };
   persist(); syncFiltersUI(); syncHeader(); renderArchive();
 };
@@ -749,6 +752,7 @@ savedIndex();defineWord('passage')
 // Expanded Unified Search + Timeline + World Map
 let searchMode = 'query';
 function openSearch() {
+  searchMode='query'
   savedScrollY = window.scrollY;
   $('navRow').hidden = true;
   $('subBar').hidden = true;
@@ -770,11 +774,7 @@ function closeSearch() {
   requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
 }
 function renderSearchMode() {
-  document.querySelectorAll('.searchModes button').forEach(b => {
-    const on=b.dataset.smode===searchMode
-    b.classList.toggle('on',on)
-    b.setAttribute('aria-pressed',String(on))
-  });
+  $('openAtlas').hidden=searchMode==='atlas'
   $('searchQueryView').hidden = searchMode !== 'query';
 
   $('searchAtlasView').hidden = searchMode !== 'atlas';
@@ -800,7 +800,7 @@ function matchingBooks(){
 }
 function renderSearchResults() {
   const q = $('searchInput').value.trim().toLowerCase();
-  $('searchClear').hidden = !q;
+  if(searchMode==='atlas')return;
   $('recentWrap').hidden = !!q || !state.recentSearches.length;
   if (!$('recentWrap').hidden) {
     $('recentList').innerHTML = state.recentSearches.map(t => `<button type="button" data-q="${esc(t)}">${esc(t)}</button>`).join('');
@@ -850,6 +850,7 @@ function resetBookFilters(){
 }
 resetBookFilters()
 $('resetBooks').onclick=()=>{resetBookFilters();renderAtlas()}
+let mobileWorld
 function renderAtlas(){
  const from=startYear.value===''?earliest:+startYear.value,to=endYear.value===''?latest:+endYear.value
  low.value=from;high.value=to
@@ -858,15 +859,20 @@ function renderAtlas(){
  const counts=new Map()
  results.forEach(b=>b.places.forEach(p=>counts.set(p,(counts.get(p)||0)+1)))
  const mapEl=$('atlasMap')
- const dots=[...counts].filter(([p])=>DATA.places[p]).map(([p,c])=>{
-  const [lon,lat]=DATA.places[p]
-  return '<circle data-place="'+esc(p)+'" cx="'+(180+lon)+'" cy="'+(90-lat)+'" r="'+(p===place.value?4:2.6)+'" class="'+(p===place.value?'on':'')+'"><title>'+esc(p)+' ('+c+')</title></circle>'
- })
- mapEl.innerHTML='<svg viewBox="0 0 360 180" aria-label="Book locations"><path d="'+DATA.path+'"/>'+dots.join('')+'</svg>'
- for(const dot of mapEl.querySelectorAll('circle'))dot.onclick=()=>{place.value=place.value===dot.dataset.place?'':dot.dataset.place;renderAtlas()}
+ mobileWorld??=phoneGlobe(mapEl,DATA.places,place,renderAtlas,earliest,latest,books.map(b=>b.year),startYear,endYear,$('atlasResults'))
+ mobileWorld.update(Object.fromEntries(counts))
  refreshChoices.forEach(fn=>fn())
  const list=results.filter(b=>!place.value||b.places.includes(place.value))
- $('bookMatches').textContent=from>to?'Check years':list.length+' '+(list.length===1?'book':'books')
+ const show=$('bookMatches')
+ show.disabled=!list.length
+ show.textContent=list.length?list.length.toLocaleString()+(list.length===1?' book':' books')+' →':'No matches'
+ show.onclick=()=>{
+  saveRecentSearch($('searchInput').value)
+  savedScrollY=0;closeSearch()
+  state.section='archive';state.view='all';allLimit=40
+  state.filters={fav:false,audio:false,genre:'',tag:'',date:'',sort:''}
+  atlasSubset=list;renderAllBooks(list);syncFiltersUI();syncHeader();persist()
+ }
  const grid=$('atlasResults')
  grid.replaceChildren()
  let shown=0
@@ -885,13 +891,15 @@ function renderAtlas(){
 }
 $('searchOpen').onclick = openSearch;
 $('searchClose').onclick = closeSearch;
-$('searchClear').onclick = () => { $('searchInput').value = ''; $('searchInput').oninput(); $('searchInput').focus(); };
 $('searchInput').oninput = () => { state.era=null;state.place='';renderSearchMode();renderSearchResults(); };
 $('searchInput').onkeydown = e => { if (e.key === 'Enter') saveRecentSearch($('searchInput').value); };
 $('clearRecent').onclick = () => { state.recentSearches = []; persist(); renderSearchResults(); };
-document.querySelectorAll('.searchModes button').forEach(b => {
-  b.onclick = () => { searchMode = b.dataset.smode; renderSearchMode(); };
-});
+$('openAtlas').onclick=()=>{
+  searchMode='atlas'
+  $('searchInput').blur()
+  $('searchPanel').scrollTop=0
+  renderSearchMode()
+}
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (activeSheet) closeSheets();
