@@ -160,3 +160,17 @@ html[data-ui=cream] dialog.deepDesk{background:#f5eedf;color:#30261e}
  .browse[data-way="1"]:not(.below) #extra .rail{align-content:center;flex-wrap:nowrap}
  .deepDesk #atlas{min-height:0;min-width:0}
 }
+
+@media(min-width:761px){
+ body #atlas .spinhelp:not([hidden]){display:flex;align-items:center;gap:0;bottom:6px;right:10px;padding:2px;border:1px solid #caae8060;border-radius:28px;background:#201c18ed;color:#f7ebd4;box-shadow:0 3px 12px #0002}
+ body #atlas .spinhelp button:not([hidden]){display:grid;place-items:center;width:36px;height:36px;min-height:0;cursor:pointer;border:0;margin:0;padding:0;border-radius:50%;background:none;color:inherit}
+ body #atlas .spinhelp button[aria-pressed=true]{color:#eabe77}
+ body #atlas .spinhelp button:is(:hover,:focus-visible){background:#fff2;color:white}
+ body #atlas .spinhelp button:active{background:#ffffff30}
+ body #atlas .spinhelp button[hidden]{display:none}
+}
+
+@media(min-width:761px){
+ .deepDesk .deepWall img{height:auto;max-height:260px;object-position:center top}
+ #atlas:has(.magnified) .intro,#atlas:has(.magnified) output{opacity:0;pointer-events:none}
+}

@@ -111,7 +111,7 @@ window.desktopArtSearch=function({open,placeList,forms,coords,min,max,all,museum
   open.hidden=true;strip.append(dismiss)
   box.show()
   scrollTo(0,0);box.scrollTop=0
-  reset=timeSearch(q('.timeBand'),{min,max,from:f?.from,to:f?.to,dates:[...museumById.values()].map(x=>x.from),change(a,b){from=a;to=b;atlas()}})
+  reset=timeSearch(q('.timeBand'),{min,max,from:f?.from,to:f?.to,dates:[...museumById.values()].map(x=>x.from).filter(Number.isInteger),change(a,b){from=a;to=b;atlas()}})
   from=f?.from??min;to=f?.to??max
   atlas();dismiss.focus()
   if(!world){

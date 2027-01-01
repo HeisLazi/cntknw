@@ -1,4 +1,4 @@
-const shell='cnt-shell-type-43',pack='cnt-reading-3'
+const shell='cnt-shell-type-44',pack='cnt-reading-3'
 const core=['art-map.json','public-art/list.json','rar/reader.js','rar/unrar.js','rar/unrar.bin','rar/Extractor.js','sync.js','direct.js','account.js','Account.html','formats.js','book-import.js','device-reader.js','pdf/pdf.js','pdf/worker.js','covers.js','covers.css','cover-art.json','pronunciation-license.txt','Reader.html','Study.html','Navigate.html','Gallery.html','Study-Next.html','bridge.js','imports.js','shelves.css','collection.css','catalogue.js','lexicon.js','lexicon.css','offline.js','reading.json','favicon.svg']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(shell)
@@ -25,11 +25,19 @@ self.addEventListener('fetch',e=>{
  e.respondWith(fetch(r).then(x=>x.ok?x:Promise.reject()).catch(()=>Response.redirect(new URL('Reader.html',self.location).href)));return
  }
  if(core.includes(k)||k==='three.module.js'||k==='three.core.js'){
- e.respondWith((async()=>{const c=await caches.open(shell)
- try{const x=await fetch(r);if(x.ok){await c.put(k,x.clone());return x}}catch{}
- return await c.match(k)||Response.error()})());return
+ // Stream the response while its copy is being saved for offline use.
+ const task=(async()=>{
+  const c=await caches.open(shell)
+  try{
+   const response=await fetch(r)
+   if(response.ok)return {response,saved:c.put(k,response.clone()).catch(()=>{})}
+  }catch{}
+  return {response:await c.match(k)||Response.error()}
+ })()
+ e.waitUntil(task.then(t=>t.saved))
+ e.respondWith(task.then(t=>t.response));return
  }
- if(/^editions\/\d+\.txt$|^public-art\/.*\.(jpg|webp)$|^covers\/\d+\.jpg$|^lex\/[a-z]\.bin$|^assets\/.*\.(txt|json|jpeg|webp|woff2|png|jpg)$/.test(k)){
+ if(k==='watercolour.jpg'||/^editions\/\d+\.txt$|^public-art\/.*\.(jpg|webp)$|^covers\/\d+\.jpg$|^lex\/[a-z]\.bin$|^assets\/.*\.(txt|json|jpeg|webp|woff2|png|jpg)$/.test(k)){
  e.respondWith((async()=>{const c=await caches.open(pack),old=await c.match(k);if(old)return old
  const x=await fetch(r);if(x.ok)await c.put(k,x.clone()).catch(()=>{});return x})())
  }

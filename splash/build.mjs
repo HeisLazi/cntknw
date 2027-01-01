@@ -109,7 +109,11 @@ copyFileSync(new URL('entrance.html',root),new URL('index.html',dir))
 writeFileSync(new URL('Study-Next.html',dir),'<!doctype html><title>CNTKNW</title><script>location.replace("Navigate.html"+(location.hash==="#med"?"?book=2680":"")+(location.hash==="#study"?"#study":"#library"))</script>')
 for (const page of ['Gallery.html','Reader.html','Study.html']) {
  const space=page==='Reader.html'?'library':page.split('.')[0].toLowerCase()
- const early = `<script>if(parent!==window&&parent.bind)parent.bind(window);else if(parent===window&&matchMedia('(min-width:761px) and (hover:hover)').matches){const params=new URLSearchParams(location.search);if(location.hash)params.set('_section',location.hash.slice(1));location.replace('Navigate.html'+(params.size?'?'+params:'')+'#${space}')}</script>`
+ const early = (page==='Gallery.html'?'<link rel="preload" as="fetch" href="public-art/list.json" crossorigin>':'')+`<style>html[data-preparing] body{visibility:hidden!important;opacity:0!important}html[data-preparing]{background:#201d19}</style><script>
+ document.documentElement.dataset.preparing=''
+ function revealSpace(){requestAnimationFrame(()=>requestAnimationFrame(()=>delete document.documentElement.dataset.preparing))}
+ addEventListener('DOMContentLoaded',()=>{if(!${page==='Gallery.html'}||window.catalogueReady)revealSpace();else setTimeout(revealSpace,2200)},{once:true})
+ if(parent!==window&&parent.bind)parent.bind(window);else if(parent===window&&matchMedia('(min-width:761px) and (hover:hover)').matches){const params=new URLSearchParams(location.search);if(location.hash)params.set('_section',location.hash.slice(1));location.replace('Navigate.html'+(params.size?'?'+params:'')+'#${space}')}</script>`
  writeFileSync(new URL(page,dir),read(page).replace('</title>','</title>'+early))
 }
 writeFileSync(new URL('Navigate.html',dir),read('Navigate.html').replace('function bind(w){','function bind(w){if(w.document.boundSpaces)return;w.document.boundSpaces=true;'))

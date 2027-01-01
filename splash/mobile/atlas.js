@@ -11,12 +11,14 @@ window.phoneGlobe=function(map,places,selector,refresh,min,max,dates,start,end,r
  function atlas(){selector.value=place;selector.dispatchEvent(new Event('change'));if(panel.tagName==='FORM')refresh()}
  function expand(on){
   root.classList.toggle('expanded',on)
-  toggle.textContent=on?'Collapse ↙':'Expand ↗'
+  toggle.setAttribute('aria-label',on?'Collapse globe':'Expand globe')
+  toggle.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+(on?'M3 14h7v7m-7 0 7-7m4-11v7h7m0-7-7 7':'M3 14v7h7m-7 0 7-7m4-11h7v7m0-7-7 7')+'"/></svg>'
   toggle.setAttribute('aria-expanded',String(on))
   if(on)scroll.scrollTop=0
   else mag=1
   world?.render()
  }
+ expand(false)
  toggle.onclick=()=>expand(!root.classList.contains('expanded'))
  // Keep the filters together while the catalogue scrolls underneath.
  const tools=document.createElement('cnt-atlas-tools')

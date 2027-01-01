@@ -185,7 +185,7 @@ if(desktopMenu){
   if(e.key==='Enter'&&e.target===quick)e.preventDefault()
  }
  quick.addEventListener('blur',()=>requestAnimationFrame(()=>{
-  if(!strip.hidden&&!quick.value&&!strip.contains(document.activeElement)&&!quick.deep?.open)finish(true)
+  if(document.hasFocus()&&!strip.hidden&&!quick.value&&!strip.contains(document.activeElement)&&!quick.deep?.open)finish(true)
  }))
  document.addEventListener('keydown',e=>{
   if(!desktopMenu.matches||document.querySelector('dialog:modal')||e.target.closest('input,textarea,select,[contenteditable]'))return
@@ -533,3 +533,5 @@ if(location.pathname.endsWith('/Gallery.html')){
 
 render()
 if(deep!==null&&urls[+deep]){show(+deep);if(detailRoute)studyArt.click()}
+window.catalogueReady=true
+if(document.readyState!=="loading")window.revealSpace?.()

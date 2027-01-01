@@ -58,7 +58,8 @@ function arrange(){
  for(const card of wall.children){
    if(card.hidden)continue
    const id=ids.get(card),img=card.querySelector('img')
-   const match=!query||[img.alt,window.artLabel(id),museumById.get(id)?.artist].join(' ').toLowerCase().includes(query)
+   const work=museumById.get(id)
+   const match=!query||[img.alt,window.artLabel(id),work?.artist,work?.place,work?.culture,work?.type,work?.medium].join(' ').toLowerCase().includes(query)
    card.classList.toggle('filtered',!match)
    if(!match)continue
    const [x,y]=sizes[urls[id]]||[img.naturalWidth||1,img.naturalHeight||1]

@@ -12,7 +12,12 @@ for(const w of works){
  assert.equal(covers.get(id),w.src)
  assert.equal(sources[id][0],w.src)
  assert(sizes[w.src].every(n=>n>0))
- assert(Number.isInteger(w.from)&&Number.isInteger(w.to)&&w.from<=w.to)
+ if(w.date==='Undated'&&w.from===null)assert.equal(w.to,null)
+ else assert(Number.isInteger(w.from)&&Number.isInteger(w.to)&&w.from<=w.to)
+ if(w.place==='Namibia'){
+  assert.equal(new URL(w.url).hostname,'commons.wikimedia.org')
+  assert(w.artist&&w.credit&&w.license)
+ }
  const bytes=readFileSync('dist/'+w.src)
  if(w.src.endsWith('.webp')){
   assert.equal(w.license,'CC0')
