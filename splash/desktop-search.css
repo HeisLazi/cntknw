@@ -174,3 +174,5 @@ html[data-ui=cream] dialog.deepDesk{background:#f5eedf;color:#30261e}
  .deepDesk .deepWall img{height:auto;max-height:260px;object-position:center top}
  #atlas:has(.magnified) .intro,#atlas:has(.magnified) output{opacity:0;pointer-events:none}
 }
+
+body #atlas .spinhelp:is([hidden],:not(:has(svg))){display:none!important}

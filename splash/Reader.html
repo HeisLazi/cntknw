@@ -3136,6 +3136,11 @@ async function loadGlobe(globe,counts){
  controls.hidden=true
  globe.querySelector('output').textContent='Loading globe…'
  try{
+  if(!document.querySelector('link[data-globe-paint]')){
+   const hint=document.createElement('link')
+   hint.rel='preload';hint.as='image';hint.href='/watercolour.jpg';hint.dataset.globePaint=''
+   document.head.append(hint)
+  }
   const module=await import('/three.module.js')
   if(!globe.isConnected)return
   world??=makeWorld(module)

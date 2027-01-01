@@ -75,7 +75,12 @@ window.phoneGlobe=function(map,places,selector,refresh,min,max,dates,start,end,r
   world?.mount(counts)
  }
  new ResizeObserver(()=>world?.render()).observe(q('#globe'))
- Promise.all([import('/three.module.js'),fetch('/art-map.json').then(r=>r.json())]).then(([module,path])=>{
+ if(!document.querySelector('link[data-globe-paint]')){
+   const hint=document.createElement('link')
+   hint.rel='preload';hint.as='image';hint.href='/watercolour.jpg';hint.dataset.globePaint=''
+   document.head.append(hint)
+  }
+  Promise.all([import('/three.module.js'),fetch('/art-map.json').then(r=>r.json())]).then(([module,path])=>{
   originalPath=path
   world=makeWorld(module)
   world.mount(counts)

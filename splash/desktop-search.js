@@ -78,7 +78,7 @@ window.desktopArtSearch=function({open,placeList,forms,coords,min,max,all,museum
  function paint(start){
   for(const id of hits.slice(start,limit)){
    const b=document.createElement('button'),img=new Image()
-   img.src=urls[id];img.alt=artLabel(id);img.loading='lazy'
+   img.loading='lazy';img.fetchPriority='low';img.alt=artLabel(id);img.src=urls[id]
    b.append(img);b.onclick=()=>{box.close();show(id,hits)}
    b.type='button';wall.append(b)
   }
@@ -117,7 +117,12 @@ window.desktopArtSearch=function({open,placeList,forms,coords,min,max,all,museum
   if(!world){
    q('output').textContent='Loading globe…'
    try{
-    pending??=Promise.all([import('/three.module.js'),fetch('/art-map.json').then(r=>r.json())])
+    if(!document.querySelector('link[data-globe-paint]')){
+   const hint=document.createElement('link')
+   hint.rel='preload';hint.as='image';hint.href='/watercolour.jpg';hint.dataset.globePaint=''
+   document.head.append(hint)
+  }
+  pending??=Promise.all([import('/three.module.js'),fetch('/art-map.json').then(r=>r.json())])
     const [module,path]=await pending;originalPath=path
     world??=makeWorld(module);if(box.open)atlas()
    }catch{pending=null;q('output').textContent='Globe unavailable. Choose a place above.'}
