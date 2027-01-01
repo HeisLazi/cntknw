@@ -62,6 +62,7 @@ function mountArtSearch(host,before,quick){
   if(!terms.has(id))terms.set(id,clean([artLabel(id),x?.title,x?.artist,x?.culture,x?.medium,x?.date,x?.type,x?.source,x?.place].join(' ')))
   return clean(f.q).split(/\s+/).every(word=>terms.get(id).includes(word))
  }
+ if(quick&&window.desktopArtSearch)quick.matchesArt=(id,text)=>match(id,{from:min,to:max,...artFilter,q:text})
  function update(e){
   if(e?.target===lo){start.value=lo.value;if(+lo.value>+end.value)end.value=lo.value}
   if(e?.target===hi){end.value=hi.value;if(+hi.value<+start.value)start.value=hi.value}
@@ -85,7 +86,16 @@ function mountArtSearch(host,before,quick){
   q.value=f?.q||'';place.value=f?.place||'';type.value=f?.type||''
   start.value=f?.from??min;end.value=f?.to??max;update()
  }
+ let desktop
  open.onclick=()=>{
+  if(window.desktopArtSearch&&innerWidth>=761){
+   desktop??=window.desktopArtSearch({open,placeList:place,forms:type,coords,min,max,all,museumById,urls,match,artLabel,show,apply(f,hits){
+    artFilter=f.q||f.place||f.type||f.from!==min||f.to!==max?{...f,ids:new Set(hits)}:null
+    open.textContent=artFilter?'Deep search · '+hits.length:'Deep search'
+    quick?.applied?.();state.active=0;switchView(false)
+   }})
+   return desktop(quick&&!quick.parentElement.hidden?{...artFilter,q:quick.value}:artFilter)
+  }
   fill(artFilter||{q:quick?.value})
   dialog.showModal()
   if(!svg.querySelector('path'))fetch('/art-map.json').then(r=>r.json()).then(path=>{

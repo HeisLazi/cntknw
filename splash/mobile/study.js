@@ -422,7 +422,7 @@ get('#search').onclick=()=>{if(!desktop)return archive(true);if(!pinned)toggleSi
 get('#plus').onclick=add
 get('#pass').onclick=()=>{
  if(parent!==window&&parent.openPassage){parent.openPassage();return}
- sheet('Spaces','<div id="spaces"><a target="_top" href="/mobile/index.html?space=gallery">Gallery</a><a target="_top" href="/mobile/index.html?space=library">Library</a><button>Study boards</button></div><div class="tones" role="group" aria-label="Appearance"><button type="button" data-tone="dark">Ink</button><button type="button" data-tone="cream">Ivory</button></div><div class="options"><a href="/Account.html" target="_top">Account</a><button id="studyHelp">Help</button></div>')
+ sheet('Spaces','<div id="spaces"><a target="_top" href="/mobile/index.html?space=gallery">Gallery</a><a target="_top" href="/mobile/index.html?space=library">Library</a><button>Study boards</button></div><div class="spaceFooter"><div class="tones" role="group" aria-label="Appearance"><button type="button" data-tone="dark">Ink</button><button type="button" data-tone="cream">Ivory</button></div><div class="options"><a href="/Account.html" target="_top">Account</a><button id="studyHelp">Help</button></div></div>')
  if(parent!==window&&parent.routeSpace)for(const [i,a] of [...get('#spaces').querySelectorAll('a')].entries())a.onclick=e=>{e.preventDefault();dialog.close();parent.routeSpace(i?'Reader.html':'Gallery.html')}
  const tones=get('.tones')
  const reflect=()=>tones.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===document.documentElement.dataset.ui)))

@@ -133,17 +133,79 @@ if(desktopMenu){
  menu.onclick=()=>menu.hidePopover()
  const collectionTab=node(views,'button','All works','allTab')
  collectionTab.onclick=()=>{state.active=0;switchView(false)}
- clearAtlas=mountArtSearch(views)
+ const strip=node(head,'div','','artQuick')
+ strip.hidden=true
+ const quick=node(strip,'input')
+ quick.type='search';quick.placeholder='Search art or artist';quick.setAttribute('aria-label',quick.placeholder)
+ const count=node(strip,'output')
+ const closeQuick=node(strip,'button','×')
+ closeQuick.setAttribute('aria-label','Close quick search')
+ clearAtlas=mountArtSearch(views,null,quick)
  const atlasButton=views.lastChild
+ const lens=node(head,'button','','galleryLens')
+ lens.setAttribute('aria-label','Search art')
+ lens.innerHTML='<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>'
+ const empty=node(document.body,'p','No matching artwork.','quickEmpty')
+ empty.hidden=true
+ let previous,frame
+ function quickResults(){
+  if(strip.hidden)return
+  const query=quick.value.trim()
+  const unrestricted=!artFilter&&!query
+  let n=0
+  for(const id of all.ids){
+   const card=marks[id]?.parentElement
+   if(!card)continue
+   const hit=unrestricted||quick.matchesArt(id,query)
+   if(hit)n++
+   if(card.hidden===hit)card.hidden=!hit
+  }
+  count.textContent=n.toLocaleString()+(n===1?' work':' works')
+  empty.hidden=!!n
+  positionGrid()
+ }
+ function finish(restore){
+  cancelAnimationFrame(frame)
+  strip.hidden=empty.hidden=true
+  head.classList.remove('searchingArt')
+  lens.setAttribute('aria-expanded','false')
+  views.append(atlasButton)
+  atlasButton.textContent=artFilter?'Deep search · '+artFilter.ids.size:'Deep search'
+  atlasButton.hidden=!artFilter
+  if(restore){
+   state.active=previous.active;boardView=previous.board;browsing=previous.browsing
+   render();scrollTo(0,previous.scroll);lens.focus()
+  }
+ }
+ quick.applied=()=>finish(false)
+ quick.oninput=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(quickResults);scrollTo(0,0)}
+ strip.onkeydown=e=>{
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(true)}
+  if(e.key==='Enter'&&e.target===quick)e.preventDefault()
+ }
+ closeQuick.onclick=()=>finish(true)
+ lens.setAttribute('aria-expanded','false')
+ lens.onclick=()=>{
+  if(!strip.hidden)return finish(true)
+  previous={active:state.active,board:boardView,browsing,scroll:scrollY}
+  boardView=browsing=false
+  paintBoards()
+  head.classList.add('searchingArt')
+  strip.hidden=false;quick.value=artFilter?.q||''
+  strip.insertBefore(atlasButton,closeQuick)
+  atlasButton.hidden=false;atlasButton.textContent='Deep search ↗'
+  lens.setAttribute('aria-expanded','true')
+  quickResults();scrollTo(0,0);quick.focus();quick.select()
+ }
  function arrangeHeader(){
   const wide=desktopMenu.matches
-  views.hidden=add.hidden=!wide
-  if(!wide)row.append(atlasButton)
-  if(wide){views.append(select,boardsTab,browse,atlasButton);menu.append(addArt,create)}
+  views.hidden=add.hidden=lens.hidden=!wide
+  if(!wide){if(!strip.hidden)finish(true);row.append(atlasButton);atlasButton.hidden=false}
+  if(wide){views.append(select,boardsTab,browse,atlasButton);atlasButton.hidden=!artFilter;menu.append(addArt,create)}
   else{if(menu.matches(':popover-open'))menu.hidePopover();row.append(boardsTab,select,browse,create,addArt)}
  }
  updateMenu=()=>{
-  collectionTab.hidden=!boardView||curatingArt
+  atlasButton.hidden=strip.hidden&&desktopMenu.matches&&!artFilter;if(!strip.hidden)quickResults();collectionTab.hidden=!boardView||curatingArt
   boardsTab.onclick=()=>switchView(desktopMenu.matches?true:!boardView)
  }
  desktopMenu.addEventListener('change',arrangeHeader)

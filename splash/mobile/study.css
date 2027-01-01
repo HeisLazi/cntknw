@@ -173,3 +173,8 @@ aside .row img{pointer-events:none}
 .tones button:before{content:'';width:12px;height:12px;border-radius:50%;background:#231f1b;border:1px solid #aa9475}
 .tones [data-tone=cream]:before{background:#f3e7ce}
 .tones [aria-pressed=true]{text-decoration:underline;text-underline-offset:5px}
+
+.spaceFooter,.spaceFooter .options{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 8px}
+.spaceFooter{margin-top:8px}
+.spaceFooter .options :is(a,button){display:grid;place-items:center;min-height:44px;min-width:44px;padding:0 4px;font:italic 15px Georgia;text-decoration:none}
+@media(max-width:355px){.spaceFooter,.spaceFooter .options,.spaceFooter .tones{column-gap:2px}.spaceFooter .tones button{padding:0 3px}}
