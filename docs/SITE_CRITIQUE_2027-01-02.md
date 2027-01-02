@@ -24,7 +24,7 @@
 - **Problem:** The three-figures-in-puffer-jackets image (Study hero) shows "Artist unknown" in the viewer. The Library and Study passage images look soft and blocky at full screen. Many Lazi's List works are contemporary pieces shown with a description instead of title and artist.
 - **Fix:** Credit every artist (title, artist, year, source), or replace with licensed or public-domain art. Export passage images at least 2560 px wide and serve a ~1280 px version to phones via `srcset`.
 - **Related:** Tracker 06 (descriptions for uncredited works). This finding is about the hero images and licensing, not the labels.
-- **Status:** Open
+- **Status:** c5f5f00 · Open. Blender source jacket.jpg is 474×468. Verify creator and obtain better originals before replacing the selected artwork. No inferred credits.
 
 ### C02 · No real 404 page and no favicon
 - **Where:** All routes.
@@ -36,13 +36,13 @@
 - **Where:** Library › Archive › All books. All sizes.
 - **Problem:** Examples: "John F. (John Fitzgerald) Kennedy", "L. M. (Lucy Maud) Montgomery", "Baroness Emmuska Orczy Orczy" (surname twice), "The strange case of Dr. Jekyll and Mr. Hyde" (lowercase, and a second Jekyll and Hyde beside the first), "The 1990 United States Census [incomplete]" plus "The 1990 United States Census" plus "United States Census Figures Back to 1630". Census datasets sit oddly in a literature shelf.
 - **Fix:** At import, strip parenthetical full names, dedupe repeated surnames, title-case titles, merge duplicate editions, and filter out datasets by subject or type.
-- **Status:** Open
+- **Status:** c5f5f00 · Corrected reported names and distinguished Gutenberg 42 from 43. Desktop and 390px search checked. Kept distinct editions and census records to preserve saved references. Shelf grouping remains a design decision.
 
 ### C04 · "Inagural" typo on three covers
 - **Where:** Library covers for John F. Kennedy's Inaugural Address and both Abraham Lincoln inaugural addresses.
 - **Problem:** The cover images read "Inagural Address".
 - **Fix:** Correct the cover text, or if the images come from the source unchanged, use a generated CNTKNW cover for these three.
-- **Status:** Open
+- **Status:** c5f5f00 · Three typeset jackets checked at desktop and 390px. Personal cover overrides remain first.
 
 ### C05 · Passage titles missing on slides 2 and 3 at desktop
 - **Where:** Home passage (`/#passage`), 1440 × 900.
@@ -155,7 +155,7 @@
 - **Problem:** Meditations, The Republic and Give Me Liberty or Give Me Death have no year.
 - **Fix:** Approximate dates ("c. 180 CE", "c. 375 BCE", "1775").
 - **Related:** Tracker 26 (publication era).
-- **Status:** Open
+- **Status:** c5f5f00 · Verified dates for 6, 1497 and 2680 on desktop and Meditations at 390px. Composition or speech dates use separate labels. Timeline uses 175 as midpoint for 170–180 CE.
 
 ### C23 · "↑ Search & filters" button covers text
 - **Where:** Library, desktop, scrolled.
@@ -191,7 +191,7 @@
 
 ## P3 · Nitpicks
 
-Each line is one finding. Status for all: Open.
+Each line is one finding. Open unless individually noted.
 
 - **C28** Study empty state: "art." wraps alone onto its own line. Narrow the box or use `text-wrap: balance`.
 - **C29** Study: the Board view header starts at a different x position from the Read view (about 389 vs 534 px at 1440), so the title jumps between tabs.
@@ -210,7 +210,9 @@ Each line is one finding. Status for all: Open.
 - **C42** Gallery › Collections: the drag handle is announced as "⠿". Add an aria-label such as "Reorder Lazi's List".
 - **C43** Gallery: "Lazi's List" appears for every guest. Decide whether it is public (then consider a name like "Curator's picks") or personal.
 - **C44** Art metadata repeats dates: "Norway, Hardanger, 19th century · 19th century", "Thailand, Sukhothai Period, 14th century · 1300s". "Sketchbook- The Granite Shore…" has a stray hyphen. Strip the century from the culture field when the date field has it.
+  - c5f5f00 · Cleaned 68 catalogue labels and linked Study and cover records. Checked Peasant Blouse in desktop search and viewer.
 - **C45** Art metadata: "Fragments · Iran or Iraq · 1420–1955" (535-year range) looks like a source error. Check the record.
+  - c5f5f00 · Source confirmed by https://openaccess-api.clevelandart.org/api/artworks/143792. Kept the documented date range and identified Iran or Iraq as the region.
 - **C46** Library: accessible names on generated-cover books repeat title and author twice ("Persuasion Jane Austen Persuasion Jane Austen · 1817"). Hide the cover text from assistive tech.
 - **C47** Audiobook lengths use two formats: "1:21:50" in one panel, "09:30:14" in another.
 - **C48** Reader at 500 px: "Dictionary" is larger than "Contents" and "Highlights", and "Study this book" wraps onto a second row.

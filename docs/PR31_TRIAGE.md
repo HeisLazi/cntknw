@@ -27,11 +27,11 @@ Reproduce broken routes, missing slide titles, layout shifts and keyboard access
 Check source credits and resolution separately. Compare editions before deduplicating. Verify title spelling, date ranges and missing data against primary records.
 
 - [ ] C01 · P1 · Uncredited and low-resolution hero art
-- [ ] C03 · P1 · Library shows raw catalogue metadata and duplicates
-- [ ] C04 · P1 · "Inagural" typo on three covers
-- [ ] C22 · P2 · Missing dates on some books
-- [ ] C44 · P3 · Art metadata repeats dates: "Norway, Hardanger, 19th century · 19th century", "Thailand, Sukhothai Period, 14th century · 1300s". "Sketchbook- The Granite Shore…" has a stray hyphen. Strip the century from the culture field when the date field has it.
-- [ ] C45 · P3 · Art metadata: "Fragments · Iran or Iraq · 1420–1955" (535-year range) looks like a source error. Check the record.
+- [x] C03 · P1 · Library shows raw catalogue metadata and duplicates
+- [x] C04 · P1 · "Inagural" typo on three covers
+- [x] C22 · P2 · Missing dates on some books
+- [x] C44 · P3 · Art metadata repeats dates: "Norway, Hardanger, 19th century · 19th century", "Thailand, Sukhothai Period, 14th century · 1300s". "Sketchbook- The Granite Shore…" has a stray hyphen. Strip the century from the culture field when the date field has it.
+- [x] C45 · P3 · Art metadata: "Fragments · Iran or Iraq · 1420–1955" (535-year range) looks like a source error. Check the record.
 
 ## 3. Mobile usability and accessibility (11)
 
@@ -121,3 +121,21 @@ First verification: C06 stayed at 1189px with and without results. C15 title rec
 - C14 Partial verification in 666fbd6. Escape dismissed Spaces from Ink and the closed Passage panel disappeared from the snapshot. Native artwork modal and inert book background already present. Full keyboard and screen reader sweep pending.
 - C15 Fixed locally in 666fbd6. Desktop and 360px New Nodus opened with title focused. Checked 390px layout as well.
 - C56 Partial verification in 666fbd6. Ink and Ivory switched on 360px board. Read and Nodus screenshots checked in Ink. Reproduced light dialog at 390px and desktop. Original all-Ivory board symptom not reproduced here. Retest affected browser.
+
+### Phase 2 reproduction
+
+- C01 video dimensions measured at 736×1024, 474×394 and 474×468. Study record 68 has a descriptive label only. No verified artist or higher-resolution source yet.
+- C03 Archive search confirmed expanded Kennedy and Montgomery names, duplicate Orczy surname, and distinct Gutenberg IDs 42 and 43. Census records 29, 37 and 115 differ.
+- C04 visually confirmed Inagural embedded in the three edition JPEGs (3, 8, 9).
+- C22 publication metadata missing on 6, 1497 and 2680. Confirmed blank Meditations year in search.
+- C44 Peasant Blouse repeats 19th century in search. Catalogue also contains redundant Sukhothai dates and Sketchbook- prefixes.
+- C45 Cleveland API record 143792 gives 1420–1955 explicitly. Preserve the museum range.
+
+### Phase 2 local results · c5f5f00
+
+- C01 Open. Blender source jacket.jpg is 474×468. Verify creator and obtain better originals before replacing the selected artwork. No inferred credits.
+- C03 Corrected reported names and distinguished Gutenberg 42 from 43. Desktop and 390px search checked. Kept distinct editions and census records to preserve saved references. Shelf grouping remains a design decision.
+- C04 Three typeset jackets checked at desktop and 390px. Personal cover overrides remain first.
+- C22 Verified dates for 6, 1497 and 2680 on desktop and Meditations at 390px. Composition or speech dates use separate labels. Timeline uses 175 as midpoint for 170–180 CE.
+- C44 Cleaned 68 catalogue labels and linked Study and cover records. Checked Peasant Blouse in desktop search and viewer.
+- C45 Source confirmed by https://openaccess-api.clevelandart.org/api/artworks/143792. Kept the documented date range and identified Iran or Iraq as the region.
