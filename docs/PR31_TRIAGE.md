@@ -83,18 +83,18 @@ Compare before and after screenshots. Keep these separate from functional fixes.
 
 Keep the first-visit sign-in choice, public Lazi’s List and current mobile navigation unless explicitly revised. Bring proposed labels and interaction changes to the owner before implementation.
 
-- [ ] C07 · P1 · First Enter lands on a sign-in form
-- [ ] C09 · P2 · Three names for one place
-- [ ] C10 · P2 · "Archive" means two things
-- [ ] C11 · P2 · Unexplained jargon in the UI
-- [ ] C16 · P2 · ↗ used on internal actions, missing on some external links
-- [ ] C17 · P2 · Read buttons disagree
-- [ ] C20 · P2 · No bottom tab bar on Study (phone)
-- [ ] C34 · P3 · Passage: the counter reads "03 —— 03" on the last slide. Show "3 / 3" or only highlight the current dash.
-- [ ] C39 · P3 · Phone: the "Quick search /" placeholder shows a keyboard shortcut that doesn't exist on phones.
-- [ ] C43 · P3 · Gallery: "Lazi's List" appears for every guest. Decide whether it is public (then consider a name like "Curator's picks") or personal.
-- [ ] C54 · P3 · Library: the Dorian Gray card is tinted in the accent colour with no explanation (seems to mark the current book). Add a "Reading" label or drop the tint.
-- [ ] C55 · P3 · Book panels: "Change cover" is offered to guests. If changes only save locally, say so.
+- [x] C07 · P1 · First Enter lands on a sign-in form
+- [x] C09 · P2 · Three names for one place
+- [x] C10 · P2 · "Archive" means two things
+- [x] C11 · P2 · Unexplained jargon in the UI
+- [x] C16 · P2 · ↗ used on internal actions, missing on some external links
+- [x] C17 · P2 · Read buttons disagree
+- [x] C20 · P2 · No bottom tab bar on Study (phone)
+- [x] C34 · P3 · Passage: the counter reads "03 —— 03" on the last slide. Show "3 / 3" or only highlight the current dash.
+- [x] C39 · P3 · Phone: the "Quick search /" placeholder shows a keyboard shortcut that doesn't exist on phones.
+- [x] C43 · P3 · Gallery: "Lazi's List" appears for every guest. Decide whether it is public (then consider a name like "Curator's picks") or personal.
+- [x] C54 · P3 · Library: the Dorian Gray card is tinted in the accent colour with no explanation (seems to mark the current book). Add a "Reading" label or drop the tint.
+- [x] C55 · P3 · Book panels: "Change cover" is offered to guests. If changes only save locally, say so.
 
 ## Added during Phase 1
 
@@ -213,3 +213,18 @@ First pass verified C13, C18, C25, C28–32, C36–38, C41 and C48 at 500px. C21
 - C41 Thin scrolling already present. Darkened track and thumb verified by computed style. Browser overlay scrollbar not continuously visible.
 - C48 Single row at 500 and two grouped rows at 360 and 390. Checked Study entry at 360.
 - C51 Already centred with equal 117.5px margins at 1440×900. No change.
+
+### Owner decisions · b2b165a
+
+- C07 · Keep the first entry account screen with guest access.
+- C09 · Study in navigation, Forma for the canvas and Nodus for a board.
+- C10 · Materia for saved Study items. Library retains Archive.
+- C11 · Study C with smaller help icon and New board. Book details A retains edition metadata. Checked desktop and 390px.
+- C16 · Reserve ↗ for outbound links. Removed from internal navigation, search and connected works.
+- C17 · Read and Resume for built-in editions. Kennedy shows Open on Gutenberg on desktop and phone. Verified Dorian Gray opens internally. Mobile now uses the same corrected narration records.
+- C20 · Keep Spaces and existing mobile Study tools without a second tab bar.
+- C34 · Keep the cinematic counter and progress dashes.
+- C39 · Hide the keyboard shortcut at phone widths. Checked Gallery at 390px.
+- C43 · Keep the public Lazi’s List name.
+- C54 · Option C. Verified 2% on Dorian Gray after turning pages and reloading desktop and mobile layouts on the same local origin. Unread covers are unmarked.
+- C55 · Guest-only storage notice in the cover editor checked on desktop and 390px.

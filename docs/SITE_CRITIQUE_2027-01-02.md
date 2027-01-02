@@ -61,7 +61,7 @@
 - **Problem:** The first click on Enter opens `Account.html?welcome`, so a new visitor's first real screen is a login form with guest mode as a small link above it.
 - **Fix:** Send first-time visitors straight into the passage as guests. Offer "Sign in to sync" after they save something.
 - **Related:** Tracker 02 chose the current layout. This is a product decision for the owner, not a bug.
-- **Status:** Open (needs owner decision)
+- **Status:** b2b165a · Keep the first entry account screen with guest access.
 
 ### C08 · Very heavy pages
 - **Where:** Gallery grid, Gallery › Collections, homepage.
@@ -78,18 +78,18 @@
 - **Problem:** "Study" on the splash, passage and tab title; "Study boards" in the Spaces menu and phone tab bar; "Forma" as the board heading.
 - **Fix:** Pick one name and use it everywhere (owner to choose).
 - **Related:** Tracker 32.
-- **Status:** Open (wording, owner to confirm)
+- **Status:** b2b165a · Study in navigation, Forma for the canvas and Nodus for a board.
 
 ### C10 · "Archive" means two things
 - **Where:** Library tab "Archive" and Study's saved-notes drawer "Archive".
 - **Fix:** Rename one (for example Library › "All books" or "Shelves").
-- **Status:** Open (wording, owner to confirm)
+- **Status:** b2b165a · Materia for saved Study items. Library retains Archive.
 
 ### C11 · Unexplained jargon in the UI
 - **Where:** Study ("Forma", "Nodus"), Gallery ("Deep search"), passage ("Look closer", "Find a voice", "Make a mark"), book panels ("Gutenberg · 41 / Online edition", "455 KB").
 - **Problem:** The empty Study state says "A Nodus is a board for notes, quotes and art" but not why you'd make one. File sizes and catalogue IDs mean nothing to readers.
 - **Fix:** Plain labels for actions ("New board"), keep the poetic lines as subtitles, drop file sizes and catalogue IDs.
-- **Status:** Open (wording, owner to confirm)
+- **Status:** b2b165a · Study C with smaller help icon and New board. Book details A retains edition metadata. Checked desktop and 390px.
 
 ### C12 · Three toggles for the Study archive; edge tab floats over dialogs
 - **Where:** Study, desktop.
@@ -117,13 +117,13 @@
 ### C16 · ↗ used on internal actions, missing on some external links
 - **Where:** "View all ↗", "Study ↗", Connected books "↗", "Deep search ↗" (internal); "Listen now" (external, ↗ in the Archive panel but not on the Reading desk).
 - **Fix:** Reserve ↗ for links that leave the site, and use it on all of those.
-- **Status:** Open
+- **Status:** b2b165a · Reserve ↗ for outbound links. Removed from internal navigation, search and connected works.
 
 ### C17 · Read buttons disagree
 - **Where:** Library › Archive book panel vs Reading desk.
 - **Problem:** The Archive panel offers "Read or download ↗" (goes to Project Gutenberg); the desk offers "Read now" (built-in reader). Both also show a separate "Project Gutenberg ↗" link to the same URL.
 - **Fix:** "Read" always opens the built-in reader; download and source credit become secondary links.
-- **Status:** Open
+- **Status:** b2b165a · Read and Resume for built-in editions. Kennedy shows Open on Gutenberg on desktop and phone. Verified Dorian Gray opens internally. Mobile now uses the same corrected narration records.
 
 ### C18 · Four button styles in one action row
 - **Where:** Book panels (Archive and Reading desk).
@@ -141,7 +141,7 @@
 - **Where:** Study, 500 px.
 - **Problem:** Gallery and Library show the Gallery / Library / Study boards bar; Study does not.
 - **Fix:** Show the same bar on Study.
-- **Status:** Open
+- **Status:** b2b165a · Keep Spaces and existing mobile Study tools without a second tab bar.
 
 ### C21 · Inconsistent cover framing
 - **Where:** Library grid, all sizes.
@@ -206,6 +206,7 @@ Each line is one finding. Open unless individually noted.
 - **C33** Desktop: the Spaces button's text sits on a busy art thumbnail with weak contrast.
   - f220cf2 · Desktop Gallery and Study show white lettering on dimmed artwork.
 - **C34** Passage: the counter reads "03 —— 03" on the last slide. Show "3 / 3" or only highlight the current dash.
+  - b2b165a · Keep the cinematic counter and progress dashes.
 - **C35** Passage, phone: the progress dashes between "01" and "03" don't render.
   - f220cf2 · 360x640 shows all three lines between counters.
 - **C36** Passage: "PAUSE" and "SCROLL OR DRAG" use small uppercase sans-serif beside italic serif nav. "Scroll or drag" should read "Swipe" on touch.
@@ -215,6 +216,7 @@ Each line is one finding. Open unless individually noted.
 - **C38** Gallery search: the clear × is the browser's default blue. Style it to match.
   - 33ef4b1 · Clear icon uses text colour at 1024 with wave query.
 - **C39** Phone: the "Quick search /" placeholder shows a keyboard shortcut that doesn't exist on phones.
+  - b2b165a · Hide the keyboard shortcut at phone widths. Checked Gallery at 390px.
 - **C40** Gallery, desktop: with search open, "Deep search ↗" almost touches the Spaces button.
   - f220cf2 · Desktop search gap increased from 12 to 22px.
 - **C41** Gallery › Collections: rows use the default grey scrollbar with arrow buttons. Style it thin and dark, or hide it and add arrows.
@@ -222,6 +224,7 @@ Each line is one finding. Open unless individually noted.
 - **C42** Gallery › Collections: the drag handle is announced as "⠿". Add an aria-label such as "Reorder Lazi's List".
   - f220cf2 · Desktop Collections retains its grips with Reorder plus collection name in the accessibility snapshot.
 - **C43** Gallery: "Lazi's List" appears for every guest. Decide whether it is public (then consider a name like "Curator's picks") or personal.
+  - b2b165a · Keep the public Lazi’s List name.
 - **C44** Art metadata repeats dates: "Norway, Hardanger, 19th century · 19th century", "Thailand, Sukhothai Period, 14th century · 1300s". "Sketchbook- The Granite Shore…" has a stray hyphen. Strip the century from the culture field when the date field has it.
   - c5f5f00 · Cleaned 68 catalogue labels and linked Study and cover records. Checked Peasant Blouse in desktop search and viewer.
 - **C45** Art metadata: "Fragments · Iran or Iraq · 1420–1955" (535-year range) looks like a source error. Check the record.
@@ -243,7 +246,9 @@ Each line is one finding. Open unless individually noted.
 - **C53** 1024 px: the left-edge Switch spaces tab is only about 6 px from the first Gallery column.
   - f220cf2 · 1024px screenshot shows the first column at 48px with a 22px gap.
 - **C54** Library: the Dorian Gray card is tinted in the accent colour with no explanation (seems to mark the current book). Add a "Reading" label or drop the tint.
+  - b2b165a · Option C. Verified 2% on Dorian Gray after turning pages and reloading desktop and mobile layouts on the same local origin. Unread covers are unmarked.
 - **C55** Book panels: "Change cover" is offered to guests. If changes only save locally, say so.
+  - b2b165a · Guest-only storage notice in the cover editor checked on desktop and 390px.
 
 ---
 
