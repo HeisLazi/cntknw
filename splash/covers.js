@@ -240,7 +240,7 @@ function jacket(img,value){
  position(img,value)
  if(value.lettering===false)return
  const print=document.createElement('div'),heading=document.createElement('div'),author=document.createElement('div')
- print.className='jPrint';print.setAttribute('aria-hidden','true')
+ print.className='jPrint';if(!value.title&&!value.author)print.classList.add('defaultType');print.setAttribute('aria-hidden','true')
  heading.textContent=f.querySelector('span')?.textContent||''
  author.textContent=f.dataset.author??f.querySelector('i')?.textContent??''
  print.append(heading,author);f.append(print)
@@ -295,7 +295,10 @@ function paint(img,id,edit=false){
  img.afterLoad?.(false);return
  }
  clearEdition(frame);jacket(img,null);frame.classList.remove('jacketReady')
- img.onload=()=>{if(token===img.stamp&&img.naturalWidth){frame.classList.add('jacketReady');jacket(img,custom?value:null);img.afterLoad?.(custom)}}
+ img.onload=()=>{if(token===img.stamp&&img.naturalWidth){frame.classList.add('jacketReady')
+ if(!custom&&frame.classList.contains('cover'))frame.style.setProperty('--jacket-edge','url('+JSON.stringify(img.src)+')')
+ else frame.style.removeProperty('--jacket-edge')
+ jacket(img,custom?value:null);img.afterLoad?.(custom)}}
  img.onerror=()=>{
  if(token!==img.stamp)return
  if(custom)showLocal(original(id),false)

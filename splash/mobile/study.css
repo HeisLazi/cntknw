@@ -178,3 +178,11 @@ aside .row img{pointer-events:none}
 .spaceFooter{margin-top:8px}
 .spaceFooter .options :is(a,button){display:grid;place-items:center;min-height:44px;min-width:44px;padding:0 4px;font:italic 15px Georgia;text-decoration:none}
 @media(max-width:355px){.spaceFooter,.spaceFooter .options,.spaceFooter .tones{column-gap:2px}.spaceFooter .tones button{padding:0 3px}}
+
+.empty p{text-wrap:balance}
+.desktop.B #heading{width:100%;margin:0;padding:21px 90px 21px 3vw}
+.desktop #archive small{display:inline-block;font:15px/1 Georgia;font-variant-numeric:tabular-nums;opacity:.88}
+.desktop aside .tools{display:grid;grid-template-columns:1fr auto auto;gap:5px}
+.desktop aside .tools :is(select,button){font:14px Georgia;color:inherit;min-width:0;max-width:100%;min-height:38px;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:22px;padding:4px 8px;background:transparent}
+.desktop aside .tools [aria-pressed=true]{background:var(--ink);color:var(--paper);text-decoration:none}
+.desktop aside select option{background:var(--paper);color:var(--ink)}

@@ -348,7 +348,13 @@ function prepare(){
  if(heading)new MutationObserver(passageTitle).observe(heading,{subtree:true,childList:true,characterData:true})
  passageTitle()
  resolve()})
- frame.srcdoc=page+`<style>header b{display:none}#destinations{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9;display:flex;gap:0;background:#18130ec9;border-radius:24px;padding:0 6px;font:italic 17px Georgia}#destinations a{padding:12px 14px}</style><nav id="destinations" aria-label="Skip to a space"><a target="_parent" href="Navigate.html#gallery">Gallery</a><a target="_parent" href="Navigate.html#library">Library</a><a target="_parent" href="Navigate.html#study">Study</a></nav>`
+ frame.srcdoc=page.replace('Scroll or drag',matchMedia('(pointer:coarse),(max-width:760px)').matches?'Swipe':'Scroll or drag')+`<style>
+#motion,#hint,#peek{font:italic 17px Georgia;text-transform:none;letter-spacing:0}
+#motion{min-height:44px}
+#hint{white-space:nowrap}
+main #peek{background:#180f0bea;color:#fff5df;border:1px solid #fff8;border-radius:30px;padding:9px 20px;box-shadow:0 2px 12px #16090040}
+@media(max-width:760px){footer #hint{display:block;left:calc(50% - 8px);transform:translateX(-50%);font-size:16px}#hint i{display:none}}
+</style>`+`<style>header b{display:none}#destinations{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9;display:flex;gap:0;background:#18130ec9;border-radius:24px;padding:0 6px;font:italic 17px Georgia}#destinations a{padding:12px 14px}</style><nav id="destinations" aria-label="Skip to a space"><a target="_parent" href="Navigate.html#gallery">Gallery</a><a target="_parent" href="Navigate.html#library">Library</a><a target="_parent" href="Navigate.html#study">Study</a></nav>`
  document.body.prepend(frame)
 }
 function reset(){

@@ -198,3 +198,5 @@ body #atlas .spinhelp:is([hidden],:not(:has(svg))){display:none!important}
 .gRow .atlasEntry:not(.filtered),.searchingArt .galleryViews select{display:none}
 @media(min-width:960px){.searchingArt .artQuick output{display:block}}
 @media(max-width:760px){.gRow .atlasEntry.filtered{order:5}.gRow select{max-width:100%}}
+
+.artQuick input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;width:22px;height:22px;cursor:pointer;background:linear-gradient(45deg,transparent 45%,currentColor 46% 54%,transparent 55%) center/12px 12px no-repeat,linear-gradient(-45deg,transparent 45%,currentColor 46% 54%,transparent 55%) center/12px 12px no-repeat}

@@ -64,8 +64,8 @@ svg{width:25px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:rou
 #rail.film.choosing button.picked{height:clamp(100px,17vh,170px);outline:2px solid #f4e6c8;outline-offset:-2px}
 #rail.film.choosing button.picked video{filter:none}
 
-#rail.right{left:auto;right:14px;transform:translate(135%,-50%)}
-body.open #rail.right{transform:translate(0,-50%)}
+#rail.right{left:auto;right:3vw;top:min(70px,10vh);max-height:calc(100dvh - min(70px,10vh) - 10px);overflow:auto;transform:translateX(135%)}
+body.open #rail.right{transform:translateX(0)}
 #rail.film button#tips{width:100%;height:36px;border-radius:8px;text-align:center;font:italic 16px Georgia;color:#f4ead7;background:none}
 #rail.film button#tips:is(:hover,:focus-visible){background:#ffffff17;outline:1px solid #fff6}
 body:not(.open) #rail{visibility:hidden}

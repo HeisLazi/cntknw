@@ -162,7 +162,7 @@ function labels(){
  get('#linkCards').hidden=reading||ids.length<2
  get('#linkCards').setAttribute('aria-pressed',String(linking))
  get('#map').setAttribute('aria-pressed',String(map))
- get('#map').hidden=reading
+ get('#map').hidden=reading||!ids.length
  get('#reset').hidden=reading||!ids.length
  get('#archive small').textContent=all().length
  for(const b of root.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String((b.dataset.mode==='B')===reading))
@@ -177,7 +177,6 @@ function layout(){
  studio.classList.toggle('desktop',desktop)
  studio.classList.toggle('pinned',desktop&&pinned)
  side.hidden=!desktop||!pinned
- zoom.hidden=!desktop||reading
  sizeBar.hidden=faceButton.hidden=!reading
  get('#archive').setAttribute('aria-expanded',String(!side.hidden))
  if(!side.hidden)archive(false,true)
@@ -185,6 +184,7 @@ function layout(){
  const prior=views.get(current)
  points.clear();drag=null;linking=false;from=null;cards.clear()
  ids=group();labels()
+ zoom.hidden=!desktop||reading||!ids.length
  if(reading)field.prepend(get('#heading'));else get('main').prepend(get('#heading'))
  plane.replaceChildren();resetView()
  const W=activeWidth=field.clientWidth,w=Math.min(215,(W-44)/2),mid=W/2,table=mode==='C'

@@ -87,7 +87,7 @@ progress{accent-color:#8f5739}
 <style>.browse #ways #shelfRow button{font:15px Georgia}#ways #shelfRow{margin-left:auto}.browse #ways #shelfRow+small{margin-left:0}#shelfRow{display:flex;align-items:center;gap:9px;font:14px Georgia;white-space:nowrap}#shelfRow select{max-width:190px;width:auto;color:inherit;background:transparent;border:1px solid #98897566;border-radius:20px;padding:6px 11px;font:inherit}#shelfRow option{color:black}#manageShelf{position:fixed;inset:0;margin:auto;max-width:90vw;width:370px;height:fit-content;max-height:75vh;overflow:auto;padding:24px;border:none;border-radius:14px;background:#f6edd8;color:#2a221d;font:16px Georgia}#manageShelf:not([open]){display:none}#manageShelf[open]{display:block}#manageShelf button,#manageShelf input{display:block;padding:10px;color:inherit;background:none;border:1px solid #ad9f87;border-radius:8px;width:100%;margin-top:9px;text-align:left;font:inherit}#manageShelf::backdrop{background:#16110e80}@media(max-width:1050px){#shelfRow{font-size:12px;gap:3px}#shelfRow select{max-width:100px}header{flex-wrap:wrap}}</style><header><div class=logo>cntknw</div><nav><button id=desk>Reading desk</button><button class=active id=archive>Archive</button><button id="dictionaryNav">Dictionary</button></nav><div id=tools><input type=search placeholder="Quick search　 /" aria-label="Search titles, authors or themes"><button id=timeline>Timeline　↗</button></div></header>
 <main><section class=panel><div class=bar><span id=heading>The archive</span><small id=count></small></div><div class=toolbar><button id=all>All books</button><button id=saved>★ Favourites</button><button id=spoken aria-pressed=false>♫ Audio</button><select aria-label="Collection"><option>All collections</option></select><select id=topic aria-label="Subject tag"><option value="">All tags</option></select><select id=dated aria-label="Publication dates"><option value="">All dates</option><option value="known">Dated</option><option value="unknown">Undated</option></select><select id=order aria-label="Sort books"><option value="">Sort by</option><option value="asc">Oldest first</option><option value="desc">Newest first</option><option value="title">Title A–Z</option><option value="author">Author A–Z</option></select><button id=removeYear></button><button id=layout>▦　Grid</button></div><div id=grid class=lines></div></section><aside class=panel><button id=dismiss>← Back to archive</button><div class=info></div></aside></main>
 <dialog id=folio>
-<div id=lit hidden></div><div class=rbar><button id=exit>← Library</button><button id=tocOpen>☰　Contents</button><div id=rt></div><button id="wordBook">Dictionary</button><button id=styleOpen>Aa</button><button id=mark title="Bookmark page" aria-label="Bookmark page"><svg width="15" height="20" viewBox="0 0 16 21"><path d="M2 1H14V19L8 15L2 19Z" stroke="currentColor" stroke-width="1.4"/></svg></button><button id=studyOpen>Study this book</button></div>
+<div id=lit hidden></div><div class=rbar><button id=exit>← Library</button><button id=tocOpen><span>☰　</span>Contents</button><div id=rt></div><button id="wordBook">Dictionary</button><button id=styleOpen>Aa</button><button id=mark title="Bookmark page" aria-label="Bookmark page"><svg width="15" height="20" viewBox="0 0 16 21"><path d="M2 1H14V19L8 15L2 19Z" stroke="currentColor" stroke-width="1.4"/></svg></button><button id=studyOpen>Study this book</button></div>
 <div id=spread>
 <div id=paper><div class=running><span id=bookLabel></span><span id=partLabel></span></div>
 <article tabindex=0></article>
@@ -549,7 +549,7 @@ function draw(){
 let ids=books.map((b,i)=>i).filter(i=>match(i));if(!desk&&order.value)ids.sort(compare);else if(!desk&&lib.active)sortShelf(ids,lib.active);if(desk&&!stars&&!input.value&&!filter.selectedIndex)ids=store.recent?.length?store.recent.filter(availableBook):[0,1,2,3];if(!ids.includes(id))id=ids[0]
 q('#heading').textContent=desk?'On the desk':'The archive';q('#count').textContent=ids.length+' / '+books.length+' volumes'
 if(!renderBatch(ids)&&desk)grid.innerHTML='<p>No matches. <button onclick="view(false)">Show all books</button></p>'
-q('#paint').querySelectorAll('img').forEach((im,i)=>im.classList.toggle('live',i===(id??0)))
+q('#paint').querySelectorAll('img').forEach((im,i)=>im.classList.toggle('live',!desk&&i===(id??0)))
 if(id==null){q('.info').textContent='Select a book to see its details.';return}
 const [n,t,a,...tags]=books[id],pos=store.pos[n]||0
 
@@ -2817,7 +2817,7 @@ draw=()=>{
  q('.info .controls')?.before(note);for(const t of topics[id].slice().reverse()){if(books[id].slice(3).includes(t))continue;const tag=document.createElement('button');tag.className='tag';tag.dataset.tag=t;tag.textContent=t;q('.info .controls')?.after(tag)}
  }
  if(id==null)dismiss()
- else q('aside').style.setProperty('--art','url('+images[id]+')')
+ else q('aside').style.setProperty('--art','radial-gradient(ellipse at 74% 20%,#493d31,#241f19 55%,#151411)')
 
 }
 q('#dismiss').onclick=q('#veilBooks').onclick=dismiss
@@ -3757,7 +3757,7 @@ draw=()=>{
  btn.textContent='Manage shelves';btn.onclick=()=>chooseShelf(books[id]);q('.info .controls').append(btn)
  if(!lib.files[id-sourceCount]?.visual&&texts[id]&&!narration[books[id][0]]){
  const speak=document.createElement('button')
- speak.textContent='▷ Read aloud';speak.onclick=()=>{openListening=true;q('#read').click()}
+ speak.className='listen';speak.textContent='▷ Read aloud';speak.onclick=()=>{openListening=true;q('#read').click()}
  q('#read')?.after(speak)
  }
  if(id<sourceCount&&laziBooks.has(books[id][0]))q('.info small').append(' · Lazi’s List')
@@ -3772,6 +3772,20 @@ draw=()=>{
    q('.info .controls').append(original)
   }
   q('.info a[href*="gutenberg.org"]')?.closest('p')?.remove()
+ }
+ const actions=q('.info .controls')
+ const extra=[...actions.children].filter(el=>!el.matches('.primary,.listen,small'))
+ if(extra.length){
+  const more=document.createElement('details')
+  more.className='bookMore'
+  more.innerHTML='<summary>More</summary><div></div>'
+  more.lastChild.append(...extra)
+  actions.append(more)
+  more.onkeydown=e=>{
+   if(e.key==='Escape'){e.stopPropagation();more.open=false;more.firstChild.focus()}
+  }
+  const duration=actions.querySelector('small')
+  if(duration)actions.append(duration)
  }
 }
 

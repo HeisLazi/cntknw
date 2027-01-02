@@ -136,7 +136,7 @@ body{margin:0;background:#191714}main{margin:0 3vw 3vw}header,nav{display:flex;a
  .artHead .artTitle{font:italic 26px Georgia;overflow-wrap:anywhere;text-align:left}
  .artHead small,.boardGrip{color:#beaf99}
  .artHead .viewBoard{margin-left:auto;white-space:nowrap;font:italic 15px Georgia}
- .artRun{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:#f6e9cf44 transparent}
+ .artRun{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:#786959 #211e19}
  .artItem{flex:none;position:relative}
  .artItem>button:first-child{padding:0;display:block}
  .artItem img{width:auto;height:clamp(150px,16vw,265px);max-width:32vw;object-fit:cover}

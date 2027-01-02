@@ -145,3 +145,7 @@ body .vol .cover.editionJacket::after,.editionJacket.jPreview::after,.editionJac
  #coverPicker :is(button,select){font-size:15px;min-height:40px}
  #coverPicker input:not([type=range]):not([type=color]):not([type=checkbox]){font-size:16px;min-height:40px}
 }
+
+body .vol .cover.jacketReady:not(.artJacket) img[data-jacket]{background:transparent}
+body .vol .cover.jacketReady:not(.artJacket)::before{content:'';position:absolute;inset:-6%;background:var(--jacket-edge) center/cover;filter:blur(7px) brightness(.85)}
+#grid .vol .artJacket .jPrint.defaultType{background:linear-gradient(#100a06d9,transparent 54%,#100a06b8);text-shadow:0 1px 4px #100900}

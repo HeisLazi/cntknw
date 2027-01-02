@@ -279,3 +279,26 @@ body:is(.peek,.onShelves,:has(dialog[open])) #backToSearch,#backToSearch[hidden]
 
 #backToSearch{width:44px;height:44px;right:4px;padding:0;font-size:22px}
 @media(max-width:1150px){body.browse:not([data-way="1"]) #grid{padding-right:max(0px,calc(56px - 5vw))}}
+
+body:not(.browse) #paint{background:radial-gradient(ellipse at 74% 20%,#493d31,#241f19 55%,#151411)}
+body:not(.browse) #paint img{display:none}
+.info .controls .bookMore summary,.info .controls button.listen{border:1px solid #f5e6bd88;border-radius:28px;padding:10px 15px;font:italic 17px Georgia;cursor:pointer;list-style:none}
+.bookMore summary::-webkit-details-marker{display:none}
+.bookMore summary:after{content:' +'}
+.bookMore[open] summary:after{content:' −'}
+.bookMore[open]{display:contents}
+.bookMore>div{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px 18px;padding:6px 0;border-block:1px solid #eadbbf33}
+body .info .controls .bookMore>div button{font:16px Georgia;min-height:42px;padding:6px 0;border:0;color:inherit}
+.info .bookMore button:hover,.bookMore summary:hover{text-decoration:underline}
+.info .controls>small{flex-basis:100%}
+@media(max-width:620px){
+ body #folio:not(.artMode) .rbar :is(#wordBook,#tocOpen,#showHighlights,#exit,#studyOpen){font:13px Georgia!important;padding-inline:5px;white-space:nowrap}
+ body #folio .rbar #tocOpen span{display:none}
+ body #folio:not(.artMode) .rbar{gap:3px;justify-content:space-between}
+}
+
+@media(max-width:479px){
+ body #folio:not(.artMode) .rbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:5px}
+ body #folio:not(.artMode) .rbar #studyOpen{grid-column:span 2}
+ body #folio:not(.artMode) .rbar :is(#styleOpen,#mark){margin:0;justify-self:center;min-width:44px}
+}
