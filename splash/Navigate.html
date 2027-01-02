@@ -117,11 +117,11 @@ function closeNav(){
  picked=-1;delta=lastWheel=0
  rail.classList.remove('choosing')
  rail.querySelector('.picked')?.classList.remove('picked')
- mode='D';rail.hidden=false;opened=held=mid=false;surface.hidden=true;document.body.classList.remove('open');rail.querySelectorAll('video').forEach(v=>v.pause());choice=-1
+ mode='D';rail.hidden=true;rail.inert=true;opened=held=mid=false;surface.hidden=true;document.body.classList.remove('open');rail.querySelectorAll('video').forEach(v=>v.pause());choice=-1
 }
 function setMode(){
  closeNav()
- rail.hidden=mode==='E';rail.className=mode==='D'?'film':''
+ rail.hidden=true;rail.className=mode==='D'?'film':''
  rail.innerHTML=names.map((n,i)=>'<button aria-label="'+(i===2?'Study boards':n)+'">'+(mode==='D'?'<video muted loop playsinline preload=auto src="'+clips[i]+'"></video>':icons[i])+'<span>'+(i===2?'Study boards':n)+'</span></button>').join('')
  ;[...rail.querySelectorAll(':scope > button:not(#tips)')].forEach((b,i)=>{b.onclick=()=>go(i);let v=b.querySelector('video');if(v){b.onmouseenter=()=>{if(picked<0)v.play().catch(()=>{})};b.onmouseleave=()=>{if(picked!==i)v.pause()}}})
 }
@@ -143,7 +143,7 @@ tips.onclick=()=>{
 }
 function show(right=false){
  if(opened)return
- rail.classList.toggle('right',right);opened=true;document.body.classList.add('open')
+ rail.hidden=mode==='E';rail.inert=rail.hidden;rail.classList.toggle('right',right);opened=true;document.body.classList.add('open')
  if(mode!=='E'){rail.append(appearance,utilities);[...rail.querySelectorAll(':scope > button:not(#tips)')].forEach((b,i)=>b.classList.toggle('active',i===current));return}
  surface.hidden=false;cx=Math.min(innerWidth-177,Math.max(177,x));cy=Math.min(innerHeight-177,Math.max(177,y));ring.style.left=cx+'px';ring.style.top=cy+'px'
  ring.querySelectorAll('button').forEach(b=>b.remove())
@@ -194,7 +194,7 @@ function bind(w){
    stops[(stops.indexOf(e.target)+step+stops.length)%stops.length].focus()
    return
   }
-  if((e.target===account||e.target===tips||appearance.contains(e.target))&&!step)return
+  if(e.key!=='Escape'&&(e.target===account||e.target===tips||appearance.contains(e.target))&&!step)return
   if(step||e.key==='Enter'||e.code==='Space'||e.key===' '){
    e.preventDefault();e.stopImmediatePropagation()
    const i=picked<0?current:picked
@@ -202,7 +202,7 @@ function bind(w){
    return
   }
  }
- if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();closeNav();return}
+ if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();closeNav();$('passage').focus({preventScroll:true});return}
  if(e.target.isContentEditable||e.target.closest?.('input,textarea,select,[role=textbox]')||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
  if(e.code==='KeyQ'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)radial(false)}
  },true)

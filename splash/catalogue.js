@@ -68,7 +68,29 @@ for(const [k,entry] of uploads.entries()){
 }
 personal.ids=uploads.map((_,i)=>originalCount+i).filter(i=>urls[i])
 const initial=Array.from({length:originalCount},(_,i)=>i)
-for(const [i,x] of museumById)appendImage(x.src,[x.title,x.artist,x.date].filter(Boolean).join(' · '),i)
+for(const [i,x] of museumById)urls[i]=x.src
+let galleryOrder=[],wallLimit=72,searchOrder=null
+function ensureCards(order){
+ for(const i of order.slice(0,wallLimit)){
+  const x=museumById.get(i)
+  if(x&&!marks[i])appendImage(x.src,[x.title,x.artist,x.date].filter(Boolean).join(' · '),i)
+ }
+}
+function visibleOrder(){return searchOrder??galleryOrder}
+function moreCards(){
+ if(boardView||wallLimit>=visibleOrder().length)return
+ wallLimit+=72
+ render()
+}
+window.addEventListener('scroll',()=>{
+ if(!boardView&&wall.getBoundingClientRect().bottom<innerHeight+1000)moreCards()
+},{passive:true})
+wallFocusSetup()
+function wallFocusSetup(){
+ document.querySelector('main').addEventListener('focusin',e=>{
+  if(e.target.closest('article')===wall.lastElementChild)moreCards()
+ })
+}
 const visibleOriginal=initial.filter(i=>likes.ids.includes(i))
 all.ids=[...publicArt.ids,...visibleOriginal,...personal.ids]
 const credit=document.createElement('div')
@@ -153,19 +175,19 @@ if(desktopMenu){
   const query=quick.value.trim()
   const unrestricted=!artFilter&&!query
   let n=0
-  for(const id of all.ids){
-   const card=marks[id]?.parentElement
-   if(!card)continue
-   const hit=unrestricted||quick.matchesArt(id,query)
-   if(hit)n++
-   if(card.hidden===hit)card.hidden=!hit
-  }
+  searchOrder=unrestricted?all.ids:all.ids.filter(id=>quick.matchesArt(id,query))
+  n=searchOrder.length
+  ensureCards(searchOrder)
+  const wanted=new Set(searchOrder.slice(0,wallLimit))
+  for(const id of Object.keys(marks))marks[id].parentElement.hidden=!wanted.has(+id)
+  for(const id of wanted)if(marks[id])wall.append(marks[id].parentElement)
   count.textContent=n.toLocaleString()+(n===1?' work':' works')
   empty.hidden=!!n
   positionGrid()
  }
  function finish(restore){
   if(quick.deep?.open)quick.deep.close()
+  searchOrder=null
   cancelAnimationFrame(frame)
   strip.hidden=empty.hidden=true
   head.classList.remove('searchingArt')
@@ -237,7 +259,7 @@ function paintBoards(){
  boardsTab.hidden=curatingArt
  boardsTab.setAttribute('aria-pressed',visible)
  document.body.classList.toggle('boardsOpen',visible);updateMenu()
- if(!visible)return
+ if(!visible){shelf.replaceChildren();return}
  const positions=new Map([...shelf.children].map(x=>[x.dataset.num,x.lastChild.scrollLeft]))
  shelf.replaceChildren()
  const own=state.list.filter(b=>b!==all&&!b.curated)
@@ -277,7 +299,11 @@ function paintBoards(){
  node(head,'button','View all ↗','viewBoard').onclick=visit
  const strip=node(block,'div','','artRun')
  if(!b.ids.length)node(strip,'span',b.curated?'—':'Drop artwork here')
- for(const i of b.ids){
+ let cursor=0
+ function extend(){
+ const end=b.curated?Math.min(b.ids.length,cursor+32):b.ids.length
+ for(;cursor<end;cursor++){
+ const i=b.ids[cursor]
  if(!urls[i])continue
  const item=node(strip,'div','','artItem');item.dataset.art=i
  const open=node(item,'button'),img=node(open,'img');img.loading='lazy';img.decoding='async';img.src=urls[i];img.alt=artLabel(i);img.draggable=false
@@ -290,7 +316,13 @@ function paintBoards(){
  remove.onclick=()=>{b.ids=b.ids.filter(v=>v!==i);render()}
  }
  }
- strip.scrollLeft=positions.get(String(index))||0
+ }
+ extend()
+ const saved=positions.get(String(index))||0
+ while(cursor<b.ids.length&&strip.scrollWidth<saved+strip.clientWidth)extend()
+ strip.scrollLeft=saved
+ strip.onscroll=()=>{if(strip.scrollLeft+strip.clientWidth>strip.scrollWidth-700)extend()}
+ strip.onfocusin=e=>{if(e.target.closest('.artItem')===strip.lastElementChild)extend()}
  function insert(e){return [...strip.querySelectorAll('.artItem')].find(x=>{const r=x.getBoundingClientRect();return e.clientX<r.left+r.width/2})}
  block.ondragover=e=>{
  if(!dragRow&&(!dragArt||b.curated))return
@@ -409,7 +441,9 @@ function render(){
  select.replaceChildren(...[all,likes,publicArt,personal,...state.list.filter(b=>b!==all&&!b.curated)].filter(b=>b===current()||!b.curated||b.ids.length).map(b=>new Option(b.name+' · '+b.ids.length,state.list.indexOf(b),false,b===current())))
  browse.hidden=!state.active||!!current().curated
  browse.textContent=browsing?'View collection':'＋ Curate'
- const shown=new Set(curatingArt?[...initial,...publicArt.ids,...personal.ids]:browsing&&!current().curated?all.ids:current().ids)
+ galleryOrder=(curatingArt?[...initial,...publicArt.ids,...personal.ids]:browsing&&!current().curated?all.ids:current().ids).filter(i=>urls[i]&&(!artFilter||artFilter.ids.has(i)))
+ if(!boardView)ensureCards(galleryOrder)
+ const shown=new Set(galleryOrder.slice(0,wallLimit))
  if(curatingArt)select.replaceChildren(new Option('Lazi’s List · '+likes.ids.length))
  for(const key of Object.keys(marks)){
  const i=Number(key),m=marks[i]
@@ -505,7 +539,7 @@ if(location.pathname.endsWith('/Gallery.html')){
   for(const j of [pos-1,pos+1])if(list[j]!=null)new Image().src=urls[list[j]]
  }
  window.show=(i,group)=>{
-  list=group?group.filter(k=>urls[k]):Array.from(wall.querySelectorAll('article:not([hidden])'),el=>ids.get(el)).filter(k=>urls[k])
+  list=group?group.filter(k=>urls[k]):visibleOrder().slice()
   if(!list.includes(i))list=[i]
   pos=list.indexOf(i);last=total=locked=0;display()
  }

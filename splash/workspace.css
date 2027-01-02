@@ -130,3 +130,12 @@
  #folio.artMode .rbar:has(#artSpaces) #appearance{display:none}
  #folio.artMode .rbar #artSpaces{display:block;grid-area:1/4;width:70px;height:34px;padding:0;border:0;border-radius:0;color:white;text-shadow:0 1px 4px black;font:italic 16px Georgia;background:linear-gradient(#10090066,#10090066),url(assets/29d8a4b19d3dea1a4447.jpeg) center/cover}
 }
+
+#detail .nodusForm .primary{margin-top:16px}
+html[data-ui=dark] body.phoneStudy #detail{background:#24211d;color:#f4ead7;color-scheme:dark}
+html[data-ui=dark] body.phoneStudy #detail :is(input,select,textarea,.pick,.row,.pick label,.tools,.editor,[contenteditable]){background-color:#302b25;color:#f4ead7;border-color:#ffffff38}
+html[data-ui=dark] body.phoneStudy #detail :is(input,textarea)::placeholder{color:#cbbfae}
+html[data-ui=dark] body.phoneStudy #detail :is(small,h2,p,label,#close){color:inherit}
+html[data-ui=dark] body.phoneStudy #detail .primary{background:#efd9b8;color:#282019}
+
+html[data-ui=dark] body.phoneStudy #detail #findSource{background:#39332b;color:#fff2df}

@@ -15,6 +15,8 @@ for(let f of ['preface.mp3','dorian1.mp3','meditations.mp3'])copyFileSync(new UR
 let index=read('index.html').replace(/const page='([^']+)'/,(_,encoded)=>{
  const hub=media(Buffer.from(encoded,'base64').toString()).replace('<video muted loop playsinline','<video muted loop playsinline preload="auto"')
  .replace("if(busy||open)return;if(index){parent.location.href='Study-Next.html'+(index===2?'#study':'');return}", "if(open)return;if(index===1){parent.openLibrary();return}if(busy)return;if(index===2){parent.location.href='Study-Next.html#study';return}")
+ .replace("window.titleTimer=setTimeout(()=>main.classList.add('quiet'),3200)","")
+ .replace('#focus{position:fixed','#focus[inert]{display:none}#focus{position:fixed')
  .replace("q('h1').innerHTML=", "q('h1').onclick=()=>preview();q('h1').innerHTML=")
  return 'const page='+JSON.stringify(hub).replaceAll('<','\\u003c')
 })
@@ -31,12 +33,11 @@ const warm=()=>{
 const entrance=()=>{warm();prepare();play()}
 let started=false
 function begin(){if(started)return;started=true;entrance()}
-movie.addEventListener('playing',begin,{once:true})
-movie.addEventListener('error',begin,{once:true})
+// Wait for entry before starting Passage media and the artwork montage.
 let warming=false;function prefetch(){if(warming)return;warming=true
 fetch('Study-Next.html',{priority:'high',credentials:'include'}).then(r=>r.arrayBuffer()).catch(()=>{})}
 `)
-.replace('prepare();play()\n</script>',"play();if(low.matches||location.hash==='#passage')begin()\n</script>")
+.replace('prepare();play()\n</script>',"play();if(location.hash==='#passage')begin()\n</script>")
 .replace('busy=true;nav.hidden=true;go.disabled=true',`begin();prefetch();busy=true;nav.hidden=true;go.disabled=true
 go.style.cursor='progress'`)
 .replace('await Promise.allSettled(refs.map(i=>i.decode()))',`await Promise.allSettled([firstArt,...Array.from(doc.querySelectorAll('video'),v=>v.readyState>=2?null:new Promise(r=>{v.addEventListener('loadeddata',r,{once:true});setTimeout(r,4500)}))]);go.style.cursor=''`)
@@ -103,7 +104,7 @@ for(let [name,html] of [['index.html',index],['Study-Next.html',library]]){write
 
 
 
-for(const name of ['Navigate.html','Study.html','Reader.html','Gallery.html','bridge.js','font-licenses.txt'])copyFileSync(new URL(name,root),new URL(name,dir))
+for(const name of ['404.html','Navigate.html','Study.html','Reader.html','Gallery.html','bridge.js','font-licenses.txt'])copyFileSync(new URL(name,root),new URL(name,dir))
 for(const [name,data] of Object.entries(JSON.parse(read('typefaces.json'))))writeFileSync(new URL('assets/'+name,dir),Buffer.from(data,'base64'))
 copyFileSync(new URL('entrance.html',root),new URL('index.html',dir))
 writeFileSync(new URL('Study-Next.html',dir),'<!doctype html><title>CNTKNW</title><script>location.replace("Navigate.html"+(location.hash==="#med"?"?book=2680":"")+(location.hash==="#study"?"#study":"#library"))</script>')
@@ -149,7 +150,7 @@ for(const file of ['mobile/index.html','mobile/art-grid.html']){
 const sliderStyles=read('mobile/mobile-reader.css').match(/body #folio #spread #sketch input\[type=range\]\{[\s\S]*?input\[type=range\]:focus-visible\{[^}]+\}/)[0]
 for(const file of ['Navigate.html','Gallery.html','Reader.html','Study.html']){
  const page=new URL(file,dir)
- const search=file==='Gallery.html'||file==='Reader.html'?'<style>'+read('desktop-search.css')+'</style><script>'+(file==='Gallery.html'?desktopSearch:desktopSearch.split('// Gallery shares')[0])+'</script>':''
+ const search=file==='Gallery.html'||file==='Reader.html'?'<style>@media(min-width:761px){html{scrollbar-gutter:stable}}'+read('desktop-search.css')+'</style><script>'+(file==='Gallery.html'?desktopSearch:desktopSearch.split('// Gallery shares')[0])+'</script>':''
  writeFileSync(page,readFileSync(page,'utf8')+search+'<style>'+read('workspace.css')+(file==='Reader.html'?read('compact-study.css'):'')+(file==='Reader.html'?'@media(min-width:761px){'+sliderStyles+'}':'')+'</style><script>'+read('workspace.js')+'\n'+(file==='Reader.html'?read('compact-study.js'):'')+'</script>')
 }
 

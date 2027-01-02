@@ -5,6 +5,9 @@ host.id='pocketStudy'
 const root=host.attachShadow({mode:'open'})
 root.append(document.getElementById('studyTemplate').content.cloneNode(true))
 const get=q=>root.querySelector(q),studio=get('.studio'),field=get('#field'),plane=get('#plane'),dialog=get('dialog')
+function reflectTheme(){studio.dataset.tone=document.documentElement.dataset.ui||'dark'}
+new MutationObserver(reflectTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-ui']})
+reflectTheme()
 const side=document.createElement('aside')
 studio.append(side)
 let pinned=localStorage.getItem('cntknw.study.sidebar')!=='closed',desktop=false

@@ -38,7 +38,7 @@ field.oninput=()=>{
  url.searchParams.set('space','gallery')
  if(field.value)url.searchParams.set('artSearch',field.value);else url.searchParams.delete('artSearch')
  parent.history.replaceState(null,'',url)
- arrange();scrollTo(0,0)
+ render();scrollTo(0,0)
 }
 if(queryURL.searchParams.has('artSearch')){
  field.value=queryURL.searchParams.get('artSearch')
@@ -52,8 +52,18 @@ function arrange(){
  $('activeBoard').hidden=boardView||!state.active
  noArt.hidden=true
  if(boardView)return
- for(const k of Object.keys(marks))ids.set(marks[k].parentElement,+k)
  const query=field.value.trim().toLowerCase()
+ searchOrder=query?galleryOrder.filter(id=>{
+   const work=museumById.get(id)
+   return [marks[id]?.parentElement.querySelector('img').alt,window.artLabel(id),work?.artist,work?.place,work?.culture,work?.type,work?.medium].join(' ').toLowerCase().includes(query)
+ }):null
+ ensureCards(visibleOrder())
+ const wanted=new Set(visibleOrder().slice(0,wallLimit))
+ for(const k of Object.keys(marks)){
+  const card=marks[k].parentElement
+  ids.set(card,+k);card.hidden=!wanted.has(+k)
+ }
+ if(query)for(const id of wanted)if(marks[id])wall.append(marks[id].parentElement)
  const column=[0,0],gap=8,w=(wall.clientWidth-gap)/2
  for(const card of wall.children){
    if(card.hidden)continue
@@ -202,7 +212,7 @@ new ResizeObserver(arrange).observe(document.documentElement)
    for(const j of [pos-1,pos+1])if(list[j]!=null)new Image().src=urls[list[j]]
  }
  window.show=(i,group)=>{
-   list=group?group.filter(k=>urls[k]):[...wall.querySelectorAll('article:not([hidden]):not(.filtered)')].map(el=>ids.get(el))
+   list=group?group.filter(k=>urls[k]):visibleOrder().slice()
    if(!list.includes(i))list=[i]
    pos=list.indexOf(i)
    parent.document.body.classList.add('artOpen')
