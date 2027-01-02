@@ -15,7 +15,7 @@ The original P grades indicate reviewer severity. Work order below reflects evid
 
 Reproduce broken routes, missing slide titles, layout shifts and keyboard access. Record cold and warm loads before picking a performance fix.
 
-- [ ] C02 · P1 · No real 404 page and no favicon
+- [x] C02 · P1 · No real 404 page and no favicon
 - [x] C05 · P1 · Passage titles missing on slides 2 and 3 at desktop
 - [x] C06 · P1 · Header jumps sideways when the scrollbar appears or disappears
 - [x] C08 · P1 · Very heavy pages
@@ -235,7 +235,7 @@ C02 live unknown path still resolves to 200. C14 Escape returns to the edge tab 
 
 - C01 · cd0c68a · Partial. Added a linked credit for Jacob Lawrence, Pool Parlor (1942), https://www.metmuseum.org/art/collection/search/488043. Checked it clears mobile navigation and disappears on Library. No verified higher-resolution masters or reuse permissions yet. Library and Study remain unattributed. Local references in board-art/sources.json end in 5493cbd83911ac8363098918996ad2fa.jpg and 3f3f1548596d8fa480acbbae820407cd.jpg. Screenshots credit and next.
 
-- C02 · cd0c68a · Local checks passed. Missing page 404. SVG, ICO, 32px PNG, Apple icon, mobile entry, Navigate, Study and Account with a simulated callback query returned 200. Checked the account screen with access denied. Hosted preview, real OAuth round trip and offline entry pending. Screenshots 404 and account.
+- C02 · cd0c68a · Local checks passed. Missing page 404. SVG, ICO, 32px PNG, Apple icon, mobile entry, Navigate, Study and Account with a simulated callback query returned 200. Checked the account screen with access denied. Production verified below. Real OAuth round trip and offline entry were outside the routing test. Screenshots 404 and account.
 
 - C08 · cd0c68a · Fixed locally. Gallery appends batches and releases distant image sources while retaining card positions. At 864 works the longest observed task fell from 189 ms to below the 50 ms reporting threshold at 390px and from 209 to 51 ms at 1280px. Through 1,456 works, peaks were 95 and 92 ms. 89 main images retained src at the end. Cards still accumulate. Verified return to top, Collections, viewer and zero initial splash iframes. Screenshots end, top, shelf (390), collections (1280), view and home. Local timings vary with load.
 
@@ -244,3 +244,7 @@ C02 live unknown path still resolves to 200. C14 Escape returns to the edge tab 
 - C56 · cd0c68a · Fixed locally. Restored hidden theme controls in narrow Navigate. Verified Ivory to Ink and return from Library in both layouts. Screenshots nav, Ivory, Ink and back. Original device not tested.
 
 Local Edge screenshots are in the workspace work folder as five390NAME.jpg and five1280NAME.jpg (800px high, emulated touch at 390px). The names above replace NAME. These checks cover the local build only.
+
+### C02 production verification · e12e9d8
+
+Vercel production deployment dpl_2agkAwQxXaTMVXsBHNvUNtjLbViq reached READY automatically from release/public-splash. Both cntknw.com and www.cntknw.com (redirects to apex) returned the custom HTML with HTTP 404 for /nonexistent-qa-e12e9d8. SVG, ICO, 32px PNG and Apple touch icon all returned HTTP 200 with correct MIME types and matched the build byte for byte. Visually checked five390live404.jpg and five1280live404.jpg. The home link worked. Account.html with a simulated denial query returned the correct document.

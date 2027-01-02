@@ -30,7 +30,7 @@
 - **Where:** All routes.
 - **Problem:** Any unknown path, including `/favicon.ico`, returns the homepage with a 200. Crawlers see endless duplicate homepages, and browser tabs have no icon.
 - **Fix:** Add a 404 page and narrow the catch-all rewrite in `vercel.json` (`"source": "/(.*)"` → `/index.html`) to the routes the app really uses, and add `favicon.ico`, a 32 px PNG and `apple-touch-icon` with matching `<link rel="icon">` tags.
-- **Status:** cd0c68a · Local checks passed. Missing page 404. SVG, ICO, 32px PNG, Apple icon, mobile entry, Navigate, Study and Account with a simulated callback query returned 200. Checked the account screen with access denied. Hosted preview, real OAuth round trip and offline entry pending. Screenshots 404 and account.
+- **Status:** cd0c68a · Local checks passed. Missing page 404. SVG, ICO, 32px PNG, Apple icon, mobile entry, Navigate, Study and Account with a simulated callback query returned 200. Checked the account screen with access denied. Production verified below. Real OAuth round trip and offline entry were outside the routing test. Screenshots 404 and account.
 
 ### C03 · Library shows raw catalogue metadata and duplicates
 - **Where:** Library › Archive › All books. All sizes.
@@ -268,3 +268,7 @@ Each line is one finding. Open unless individually noted.
 C02 live unknown path still resolves to 200. C14 Escape returns to the edge tab instead of the Study trigger. C56 Navigate at 390px hides the theme buttons. C08 after eleven jumps to the end, 864 works mounted. Longest observed tasks 189 ms at 390px and 209 ms at 1280px in local Edge. C01 source check remains open.
 
 Local Edge screenshots are in the workspace work folder as five390NAME.jpg and five1280NAME.jpg (800px high, emulated touch at 390px). The names above replace NAME. These checks cover the local build only.
+
+### C02 production verification · e12e9d8
+
+Vercel production deployment dpl_2agkAwQxXaTMVXsBHNvUNtjLbViq reached READY automatically from release/public-splash. Both cntknw.com and www.cntknw.com (redirects to apex) returned the custom HTML with HTTP 404 for /nonexistent-qa-e12e9d8. SVG, ICO, 32px PNG and Apple touch icon all returned HTTP 200 with correct MIME types and matched the build byte for byte. Visually checked five390live404.jpg and five1280live404.jpg. The home link worked. Account.html with a simulated denial query returned the correct document.
