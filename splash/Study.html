@@ -121,6 +121,14 @@ const root=D.querySelector('.pick');if(!ids.length){root.innerHTML='<p class=emp
 root.innerHTML='<div class=searchline><input id=findSource placeholder="Search titles, quotes, authors or notes…" aria-label="Search sources"><label class="sourceFilter">Sort by<select id=sortSources><option>Recent</option><option>Title</option><option>Oldest</option></select></label></div><div class=selectors><label class="sourceFilter">Item type<select id=typesSource><option value="">All types</option></select></label><label class="sourceFilter">Study board<select id=folderSource><option value="">All study boards</option></select></label><button type=button id=stars aria-pressed=false>★ Favourites</button><button type=button id=only aria-pressed=false></button></div><div id=matches></div><div id=pager><button type=button id=prior aria-label="Previous results">←</button><small id=total></small><button type=button id=after aria-label="Next results">→</button></div>'
 for(let t of new Set(ids.map(i=>items[i].t)))$('typesSource').add(new Option(t,t))
 s.folders.forEach((f,k)=>$('folderSource').add(new Option(f.n,k)))
+if('HTMLSelectedContentElement' in window){
+ for(const select of root.querySelectorAll('.sourceFilter select')){
+  const trigger=document.createElement('button')
+  trigger.type='button'
+  trigger.append(document.createElement('selectedcontent'))
+  select.prepend(trigger)
+ }
+}
 let page=0,only=false,stars=false
 let lookup=ids.map(i=>{let a=items[i];return [i,[a.n,a.d,a.src,a.t].join(' ').toLowerCase()]})
 function draw(reset=true){

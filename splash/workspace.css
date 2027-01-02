@@ -242,3 +242,14 @@ html body #detail>article #folders label{display:flex;align-items:center;gap:7px
 html body #detail>article #progress{display:block;background:transparent;border:none;border-bottom:1px solid var(--rule);padding:10px 0;font:italic 16px Georgia;color:inherit;width:100%}
 #detail>article #done{border-radius:24px;padding:10px 24px;margin:18px 16px 0 0}
 @media(max-width:700px){body.mix #detail:has(>article){inset:0;height:fit-content;max-height:94dvh;padding:42px 20px 24px}#detail>article{display:flex;flex-direction:column;gap:16px}#detail>article>section{width:100%}#detail>article>div:first-child img{max-height:34dvh}}
+
+/* Keep the selected text and picker arrow on one baseline in Materia. */
+#detail .pick .sourceFilter select{
+ min-width:0;width:100%;border-radius:0;padding-inline:0 4px;
+ align-items:center;justify-content:space-between;gap:8px;white-space:nowrap
+}
+@supports (appearance:base-select){
+ #detail .pick .sourceFilter select::picker-icon{flex:none;align-self:center}
+ #detail .pick .sourceFilter select>button{display:contents;font:inherit;color:inherit}
+ #detail .pick .sourceFilter selectedcontent{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
