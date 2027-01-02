@@ -348,7 +348,7 @@ function renderAllBooks(subset = null) {
     t.textContent = b.title;
     const a = document.createElement('span');
     a.className = 'cardAuthor';
-    a.textContent = b.year ? `${b.author} · ${b.year}` : b.author;
+    a.textContent = b.year ? `${b.author} · ${b.dateLabel||b.year}` : b.author;
     btn.append(t, a);
     btn.onclick = () => openBookSheet(b);
     grid.append(btn);
@@ -488,7 +488,7 @@ function openBookSheet(b) {
   body.innerHTML = `
     <div class="bdTop" id="bdTop">
       <div>
-        <div class="bdMeta">${esc(b.genre || 'Archive')}${b.year ? ' · ' + b.year : ''}${b.places[0] ? ' · ' + esc(b.places[0]) : ''}</div>
+        <div class="bdMeta">${esc(b.genre || 'Archive')}${b.year ? ' · ' + (b.dateLabel||b.year) : ''}${b.places[0] ? ' · ' + esc(b.places[0]) : ''}</div>
         <h2>${esc(b.title)}</h2>
         <div class="bdAuthor">${esc(b.author)}</div>
         ${hasAudio && b.duration ? `<div class="bdMeta">Full audiobook · ${esc(b.duration)}</div>` : ''}
@@ -817,7 +817,7 @@ function renderSearchResults() {
     row.type = 'button';
     row.className = 'srRow';
     row.append(makeCover(b, true));
-    const meta = [b.genre, b.year, b.places[0]].filter(Boolean).join(' · ');
+    const meta = [b.genre, b.dateLabel||b.year, b.places[0]].filter(Boolean).join(' · ');
     row.insertAdjacentHTML('beforeend', `<div><strong>${esc(b.title)}</strong><em>${esc(b.author)}</em>${meta ? `<small>${esc(meta)}</small>` : ''}</div>`);
     row.onclick = () => { if (q) saveRecentSearch($('searchInput').value); openBookSheet(b); };
     box.append(row);
@@ -881,7 +881,7 @@ function renderAtlas(){
    const btn=document.createElement('button')
    btn.type='button';btn.className='bookCard gridCard'
    btn.append(makeCover(b,true))
-   btn.insertAdjacentHTML('beforeend','<span class="cardTitle">'+esc(b.title)+'</span><span class="cardAuthor">'+esc([b.author,b.year].filter(Boolean).join(' · '))+'</span>')
+   btn.insertAdjacentHTML('beforeend','<span class="cardTitle">'+esc(b.title)+'</span><span class="cardAuthor">'+esc([b.author,b.dateLabel||b.year].filter(Boolean).join(' · '))+'</span>')
    btn.onclick=()=>openBookSheet(b);grid.append(btn)
   }
   shown+=24;$('moreBooks').hidden=shown>=list.length

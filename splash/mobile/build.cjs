@@ -14,7 +14,7 @@ for(const name of ['proto.html','proto.css','proto.js','data.json','mobile-reade
   const publication=JSON.parse(fs.readFileSync('../Reader.html','utf8').match(/^const pub=(.*)$/m)[1])
   const narration=JSON.parse(fs.readFileSync('../Reader.html','utf8').match(/^const narration=(.*)$/m)[1])
   for(const book of catalogue.books){
-   book.year=publication[book.id]?.year??null
+   book.year=publication[book.id]?.year??null;book.dateLabel=publication[book.id]?.label
    book.duration=narration[book.id]?.time
   }
   source=JSON.stringify(catalogue)

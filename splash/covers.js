@@ -216,7 +216,8 @@ function renderEdition(img,id){
 }
 function original(id){
  let n=+id===2680?55317:+id
- return n>0&&local.has(n)?'covers/'+n+'.jpg':''
+ // Gutenberg scans 3, 8 and 9 misspell Inaugural. Use the typeset edition.
+ return n>0&&![3,8,9].includes(n)&&local.has(n)?'covers/'+n+'.jpg':''
 }
 function choice(id,edit){
  if(!edit&&load(personal)[id])return load(personal)[id]
