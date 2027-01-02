@@ -2,7 +2,7 @@
 
 [Release handoff](PUBLIC_HANDOFF.md) · [Next session](AGY_HANDOFF.md) · [Earlier 42-issue tracker](REVIEW_TRACKER.md)
 
-**Status:** Open. 55 findings, none fixed yet.
+**Status:** 55 original findings plus C56. See [Phase 1 verification](PR31_TRIAGE.md) for local results.
 **Source:** A visual and interaction review of the live site at cntknw.com. It was the production deploy of `release/public-splash` at `e98c430` ("Load paint alongside globe code and hide uninitialized controls").
 **Method:** Cloud browser, guest mode, no account created and nothing saved. Viewports were 1440 × 900, 1024 × 800 and 500 × 844. 500 px was the browser's minimum width, so **true 390 and 360 px phones were not rendered**. Causes are inferred from behaviour, not from reading the code.
 
@@ -30,7 +30,7 @@
 - **Where:** All routes.
 - **Problem:** Any unknown path, including `/favicon.ico`, returns the homepage with a 200. Crawlers see endless duplicate homepages, and browser tabs have no icon.
 - **Fix:** Add a 404 page and narrow the catch-all rewrite in `vercel.json` (`"source": "/(.*)"` → `/index.html`) to the routes the app really uses, and add `favicon.ico`, a 32 px PNG and `apple-touch-icon` with matching `<link rel="icon">` tags.
-- **Status:** Open
+- **Status:** Partial verification in 666fbd6. Local HTTP 404 and desktop screenshot passed. SVG icon preserved. Verify Vercel routes and OAuth callbacks in preview.
 
 ### C03 · Library shows raw catalogue metadata and duplicates
 - **Where:** Library › Archive › All books. All sizes.
@@ -48,13 +48,13 @@
 - **Where:** Home passage (`/#passage`), 1440 × 900.
 - **Problem:** "Gallery" shows large on slide 1. After Next, the Library and Study slides showed no large title for over 30 seconds; only the small hover label appeared. At 500 px the titles do show. Screenshot evidence was taken on the Library slide.
 - **Fix:** Check the desktop title animation for slides after the first (likely a class that only runs on first load or depends on pointer position).
-- **Status:** Open
+- **Status:** Fixed locally in 666fbd6. 1440x900 Passage screenshots showed Library and Study at opacity 1 beyond the old timer.
 
 ### C06 · Header jumps sideways when the scrollbar appears or disappears
 - **Where:** Gallery (All works vs Collections, empty search results) and Library. Desktop.
 - **Problem:** The header and nav shift about 14 px whenever the page gains or loses a scrollbar.
 - **Fix:** `scrollbar-gutter: stable` on the scrolling container (or `html`).
-- **Status:** Open
+- **Status:** Fixed locally in 666fbd6. 1280x720 Gallery and Library header widths stayed at 1189px across empty and populated searches. Screenshots checked.
 
 ### C07 · First Enter lands on a sign-in form
 - **Where:** Home › Enter, first visit, desktop.
@@ -67,7 +67,7 @@
 - **Where:** Gallery grid, Gallery › Collections, homepage.
 - **Problem:** All 1,456 Gallery items (and every Public art thumbnail in its Collections row) are in the DOM at once. The accessibility tree alone was about 600,000 characters. The homepage loads the whole passage in an iframe behind the splash.
 - **Fix:** Paginate or virtualise the grid (for example 60 at a time, more on scroll), lazy-load thumbnails, and only load the passage after Enter.
-- **Status:** Open
+- **Status:** Partial verification in 666fbd6. Desktop initial articles 1504 to 161. Collections images 2965 to 227. Confirmed 72 to 144 visible works, final-record search and deferred splash frame. Check long-session performance and mobile scrolling separately.
 
 ---
 
@@ -107,12 +107,12 @@
 - **Where:** Spaces menu, artwork viewer, book panel, passage.
 - **Problem:** After closing Spaces, its Gallery/Library/Study boards/Ink/Ivory/Help buttons remain in the accessibility tree. The grid behind the artwork viewer and book panel stays reachable. The passage always exposes a hidden "Return to the passage" panel with an empty heading and paragraph.
 - **Fix:** `inert` or `hidden` on closed menus and on content behind open dialogs.
-- **Status:** Open
+- **Status:** Partial verification in 666fbd6. Escape dismissed Spaces from Ink and the closed Passage panel disappeared from the snapshot. Native artwork modal and inert book background already present. Full keyboard and screen reader sweep pending.
 
 ### C15 · New Nodus dialog focuses Close instead of the field
 - **Where:** Study › Create your first Nodus.
 - **Fix:** Autofocus the title input. Add ~16 px between the input underline and the Create button, which currently touch.
-- **Status:** Open
+- **Status:** Fixed locally in 666fbd6. Desktop and 360px New Nodus opened with title focused. Checked 390px layout as well.
 
 ### C16 · ↗ used on internal actions, missing on some external links
 - **Where:** "View all ↗", "Study ↗", Connected books "↗", "Deep search ↗" (internal); "Listen now" (external, ↗ in the Archive panel but not on the Reading desk).
@@ -229,3 +229,8 @@ Each line is one finding. Status for all: Open.
 - True 390 × 844 and 360 × 640 rendering (browser minimum was 500 px).
 - Console errors and load timings (not exposed by the review browser).
 - Ivory theme, signed-in flows, sync, and anything that creates an account or saves data.
+
+## Owner report added during Phase 1
+
+### C56 · Study stays Ivory when Ink is selected
+- **Status:** Partial verification in 666fbd6. Ink and Ivory switched on 360px board. Read and Nodus screenshots checked in Ink. Reproduced light dialog at 390px and desktop. Original all-Ivory board symptom not reproduced here. Retest affected browser.
