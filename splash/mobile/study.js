@@ -328,12 +328,33 @@ function details(i){
   tools.append(copy,download);dialog.append(tools)
  }
  loadCrops(dialog)
- if(sourceURL(o))action(o.artId?'Open detail':o.anchor?'Return to passage':'Open source',()=>visit(i))
- if(!overview&&cards.has(i))action('Find on board',()=>focusCard(i))
- else if(!overview&&folder())action('Add to this Nodus',()=>{if(!folder().ids.includes(i))folder().ids.unshift(i);reset(i);focusCard(i)})
- action('Details',()=>{openItem(i);if(o.artId||fileId(o)){D.querySelector('article>div').innerHTML=picture(o);loadCrops(D)}})
- if(!o.artId)action('Edit',()=>editor(i))
- action(o.fav?'Remove favourite':'Favourite',()=>{o.fav=!o.fav;save();details(i)})
+ const star=document.createElement('button')
+ star.className='itemStar'
+ function reflect(){
+  star.textContent=o.fav?'★':'☆'
+  star.setAttribute('aria-pressed',String(!!o.fav))
+  star.setAttribute('aria-label',o.fav?'Remove favourite':'Add favourite')
+ }
+ reflect()
+ star.onclick=()=>{o.fav=!o.fav;save();reflect();if(!side.hidden)archive(false,true)}
+ dialog.prepend(star)
+ const bar=document.createElement('div')
+ bar.className='itemActions';dialog.append(bar)
+ action('Open in Study',()=>{
+  const url=sourceURL(o)
+  if(!url)return editor(i)
+  const dest=o.artId?url:o.gallery!=null?url+'&study=1':url+'#study'
+  if(parent.routeSpace)parent.routeSpace(dest);else location.href=dest
+ },bar,'openStudy')
+ action('Details',()=>{
+  openItem(i)
+  if(o.artId||fileId(o)){D.querySelector('article>div').innerHTML=picture(o);loadCrops(D)}
+  if(!overview&&cards.has(i)){
+   const find=document.createElement('button');find.textContent='Find on board'
+   find.onclick=()=>{D.close();focusCard(i)}
+   D.querySelector('#related').after(find)
+  }
+ },bar,'seeDetails')
 }
 function archive(focus,docked=false){
  const panel=docked?side:dialog

@@ -270,9 +270,8 @@ body:is(.peek,.onShelves,:has(dialog[open])) #backToSearch,#backToSearch[hidden]
 }
 @media(max-width:760px){
  body #folio.artMode .rbar{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;gap:5px!important}
- body #folio.artMode .rbar>:not(#exit,#rt,#addArtwork){display:none!important}
+ body #folio.artMode .rbar>:not(#exit,#rt){display:none!important}
  body #folio.artMode .rbar #rt{display:block!important;position:static;transform:none;max-width:none;width:100%;font:italic 16px Georgia;cursor:pointer}
- body #folio.artMode .rbar #addArtwork{font-size:12px;padding-inline:2px}
  body #folio #drawTab{font-size:13px;letter-spacing:-.3px}
  body #folio #clip:not([hidden]){max-width:calc(100vw - 24px);flex-wrap:wrap}
 }

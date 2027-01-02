@@ -111,7 +111,7 @@ const items=s.items,all=()=>items.map((_,i)=>i).filter(i=>!items[i].retired),sav
 const requestedBoard=new URLSearchParams(location.search).get('nodus');if(requestedBoard!==null&&(requestedBoard==='-1'||s.folders[requestedBoard]))s.folder=+requestedBoard;if(new URLSearchParams(location.search).has('annotations'))s.folder=-1;let mode,chosen=members()[0],fav=false,sort=false,type=new URLSearchParams(location.search).has('annotations')?'Annotation':'All',query='',zoom=1,dx=0,dy=0,drag,plane,z=30,base,ph,shown=[]
 function age(v){let n=Math.floor((Date.now()-v)/60000);return n<1?'Just now':n<60?n+'m ago':n<1440?Math.floor(n/60)+'h ago':new Date(v).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
 const badge=o=>o.t==='Quote'?'“':o.t==='Idea'?'✳':o.t==='Note'?'¶':null
-const thumb=o=>o.artId?cropTag(o):badge(o)?'<i class=badge>'+badge(o)+'</i>':'<img src="'+(o.image||pics[o.p])+'">'
+const thumb=o=>o.artId?cropTag(o):badge(o)?'<i class=badge>'+badge(o)+'</i>':(o.image||pics[o.p]?'<img alt="" src="'+esc(o.image||pics[o.p])+'">':'')
 function pop(h){D.className=h.includes('id=body')?'writing':'';D.innerHTML='<button id=close aria-label="Close">×</button>'+h;$('close').onclick=()=>D.close();if(!D.open)D.showModal()}
 let picked
 function checks(ids,selected){
@@ -422,7 +422,7 @@ if(standalone){
   close:()=>$('close').click(),
   ready(){ready=true;button.disabled=false;loading.remove()},
   update(state){
-   work={entries:state.entries,map:state.map,drawing:state.drawing}
+   work={entries:state.entries,map:state.map,drawing:state.drawing,assets:state.assets}
    if(!ready)return
    if(drawing&&button.textContent==='Draw first')button.textContent='Save'
    const entries=state.entries||[]
@@ -483,13 +483,13 @@ D.close();reset(i)}
 }
 function openItem(i){
 let o=items[i],back=all().filter(j=>items[j].refs.includes(i))
-pop('<article><div>'+(badge(o)?'<blockquote>'+esc(o.d)+'</blockquote>':'<img src="'+(o.image||pics[o.p])+'">')+'</div><section><small>'+o.t+'　·　'+age(o.time)+'</small><h2>'+esc(o.n)+'</h2><em>'+esc(o.src)+'</em>'+(badge(o)?'':'<p>'+esc(o.d)+'</p>')+'<div id=related></div><p>Nodi</p><div id=folders></div><label class=progress>Progress<input id=progress placeholder="Page, region or status" value="'+esc(o.progress)+'"></label><button class=primary id=done>Save</button> <button id=change>Edit item</button></section></article>')
+pop('<article><div>'+(badge(o)?'<blockquote>'+esc(o.d)+'</blockquote>':(o.image||pics[o.p]?'<img alt="" src="'+esc(o.image||pics[o.p])+'">':''))+'</div><section><small>'+o.t+'　·　'+(o.time?age(o.time):'')+'</small><h2>'+esc(o.n)+'</h2><em>'+esc(o.src)+'</em>'+(badge(o)?'':'<p>'+esc(o.d)+'</p>')+'<div id=related></div><p>Study boards</p><div id=folders></div><label class=progress>Progress<input id=progress placeholder="Page, region or status" value="'+esc(o.progress||'')+'"></label><button class=primary id=done>Save</button> <button id=change>Edit item</button></section></article>')
 if(o.rich){let p=document.createElement('div');p.className='prose';p.innerHTML=cleanNote(o.rich);D.querySelector('article blockquote,article section>p')?.replaceWith(p)}
 for(let [label,ids] of [['Sources',o.refs],['Used in',back]])if(ids.length)$('related').innerHTML+='<p>'+label+'</p>'+ids.map(j=>'<button data-j="'+j+'">'+esc(items[j].n)+'</button>').join('')
 if(sourceURL(o)){let a=document.createElement('a');a.href=sourceURL(o);a.className='original';a.textContent=o.anchor?'Return to passage':'Open source';$('related').before(a)}
 D.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>visit(+b.dataset.j))
-$('folders').innerHTML=s.folders.map(f=>'<label><input type=checkbox '+(f.ids.includes(i)?'checked':'')+'>'+esc(f.n)+'</label>').join('')
-$('change').onclick=()=>editor(i)
+$('folders').previousElementSibling.hidden=!s.folders.length; $('folders').innerHTML=s.folders.map(f=>'<label><input type=checkbox '+(f.ids.includes(i)?'checked':'')+'>'+esc(f.n)+'</label>').join('')
+$('change').hidden=!!o.artId; $('change').onclick=()=>editor(i)
 $('done').onclick=()=>{D.querySelectorAll('#folders input').forEach((c,j)=>{let f=s.folders[j];if(c.checked&&!f.ids.includes(i))f.ids.push(i);if(!c.checked)f.ids=f.ids.filter(k=>k!==i)})
 if(o.progress!==$('progress').value){o.progress=$('progress').value;o.time=Date.now()}D.close();reset(i)}
 }

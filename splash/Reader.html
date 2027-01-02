@@ -97,7 +97,7 @@ progress{accent-color:#8f5739}
 <button data-cmd=bold title="Bold · Ctrl+B"><b>B</b></button><button data-cmd=italic title="Italic · Ctrl+I"><i>I</i></button><button data-cmd=underline title="Underline · Ctrl+U"><u>U</u></button><button data-cmd=strikeThrough title="Strikethrough"><s>S</s></button><button data-cmd=hiliteColor title="Highlight">Mark</button><button data-cmd=fontName title="Inline code">&lt;/&gt;</button><button data-cmd=removeFormat title="Clear formatting">Clear</button></div><div id=notebook><div id=clips></div><div id=entries></div><button id=restoreNote hidden>Undo removal</button><button id=addNote>＋ Write a note</button></div>
 </div><div id=sketch>
 <div id=mapbar><button id=brushToggle>Draw</button>
-<button id=newIdea>＋ Note</button><button id=branch title="Select an object, then press Enter to branch">Branch</button><button hidden id=materialsOpen>Materials</button><button hidden id=editImage>Cut & rotate</button><button id=importPhoto title="Add a local image">Image</button><input id=filePick type=file accept="image/jpeg,image/png,image/webp" hidden><button id=linker title="Connect two objects (C)">Connect</button>
+<button id=newIdea>＋ Note</button><button id=branch title="Select an object, then press Enter to branch">Branch</button><button hidden id=materialsOpen>Materials</button><button hidden id=editImage>Cut & rotate</button><button id=importPhoto title="Add a local image">Image</button><input id=filePick type=file accept="image/jpeg,image/png,image/webp" hidden><button id=browseWorks title="Add from Gallery or Library">Works</button><button hidden id=linker title="Connect two objects (C)">Connect</button>
 <button id=mapUndo title="Undo (Ctrl Z)">↶</button><button id=mapRedo title="Redo (Ctrl Y)">↷</button>
 <span id=mapHint></span>
 <button id=clearDemo hidden>Clear sample</button>
@@ -1199,7 +1199,7 @@ R('flip').onclick=()=>{spread.classList.toggle('left');makeLines();store.left=sp
 R('shut').onclick=()=>study(false)
 function tab(sketch){
  if(viewer.detailJump&&!sketch)viewer.detailJump.hidden=true
- R('format').hidden=sketch;R('notebook').hidden=sketch;R('sketch').hidden=!sketch;R('notesTab').classList.toggle('active',!sketch);R('drawTab').classList.toggle('active',sketch);state.board=boardMode=sketch;if(sketch){paint();cardsOnBoard()}else journal()
+ R('format').hidden=sketch;R('notebook').hidden=sketch;R('sketch').hidden=!sketch;R('notesTab').classList.toggle('active',!sketch);R('drawTab').classList.toggle('active',sketch);state.board=boardMode=sketch;if(sketch){paint();cardsOnBoard();viewer.seedArtwork?.()}else journal()
 }
 R('notesTab').onclick=()=>{tab(false);persist()};R('drawTab').onclick=()=>{tab(true);persist()}
 
@@ -1791,6 +1791,87 @@ function reveal(o){
  B.z=Math.min(B.z,(W-90)/o.w,(H-65)/o.h)
  }
 }
+
+viewer.placeWork=async(source,name,seed=false)=>{
+ const current=state
+ if(source instanceof HTMLImageElement)await source.decode()
+ if(current!==state||!viewer.open)return
+ const c=document.createElement('canvas'),w=source.naturalWidth||source.width,h=source.naturalHeight||source.height
+ const scale=Math.min(1,1400/Math.max(w,h))
+ c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale))
+ c.getContext('2d').drawImage(source,0,0,c.width,c.height)
+ const blob=await new Promise(resolve=>c.toBlob(resolve))
+ if(!blob||current!==state||!viewer.open)throw Error()
+ const ok=await R('filePick').onchange({target:{files:[new File([blob],name,{type:blob.type})]},seed,fromWorks:true})
+ if(!ok)throw Error()
+}
+R('browseWorks').onclick=()=>{
+ const dialog=document.createElement('dialog')
+ dialog.className='workPicker'
+ dialog.setAttribute('aria-label','Add to sketchboard')
+ dialog.innerHTML='<header><button aria-pressed="true">Gallery</button><button aria-pressed="false">Library</button><button aria-label="Close">×</button></header><input type=search aria-label="Search works" placeholder="Search art or artist"><div role=status></div><section></section><footer><button>Connect objects</button><button>More</button></footer>'
+ const [gallery,library,close,connect,more]=dialog.querySelectorAll('button')
+ const grid=dialog.querySelector('section'),input=dialog.querySelector('input'),status=dialog.querySelector('[role=status]')
+ const art=window.frameElement?.artwork
+ let records=[],offset=0,version=0,adding=false
+ function draw(append=false){
+  if(!append){offset=0;grid.replaceChildren();grid.scrollTop=0}
+  const words=input.value.toLowerCase().trim().split(/\s+/)
+  const matches=records.filter(x=>words.every(w=>x.name.toLowerCase().includes(w)))
+  status.textContent=matches.length?'':'No matches'
+  for(const item of matches.slice(offset,offset+24)){
+   const b=document.createElement('button'),img=new Image(),label=document.createElement('span')
+   label.textContent=item.name
+   img.alt=''
+   const frame=document.createElement('div')
+   frame.append(img);b.append(frame,label);grid.append(b)
+   if(item.book){
+    const [id,title,author,genre]=item.book
+    frame.className='cover'
+    frame.dataset.genre=genre||''
+    const t=document.createElement('span'),a=document.createElement('i')
+    t.textContent=title;a.textContent=author;frame.append(t,a)
+    window.bookJackets.paint(img,id)
+   }else if(item.current)img.src=art.src
+   else window.bookJackets.resolve(item).then(src=>{if(src&&b.isConnected)img.src=src}).catch(()=>{})
+   b.onclick=async()=>{
+    if(adding)return
+    adding=true;status.textContent='Adding…'
+    try{
+     if(item.book&&!img.getAttribute('src')){
+      const [,title,author]=item.book
+      const [x,y]=openPlace(260,166)
+      before()
+      const card={...style,id:uid(),type:'Card',text:title+'\n'+author,x,y,w:260,h:166,label:'Book',k:chapter,p:page}
+      B.items.push(card);setTool('Select');sel.clear();sel.add(card.id);if(visible().length<=4)fit();else reveal(card);commit()
+     }else await viewer.placeWork(img,item.current?art.name:item.name)
+     dialog.close()
+    }catch{status.textContent='Could not add this work. Try again.'}
+    finally{adding=false}
+   }
+  }
+  offset+=24;more.hidden=offset>=matches.length
+ }
+ async function choose(isBook){
+  const request=++version
+  gallery.setAttribute('aria-pressed',!isBook);library.setAttribute('aria-pressed',isBook)
+  input.value='';input.placeholder=isBook?'Search title or author':'Search art or artist'
+  records=[];grid.replaceChildren();more.hidden=true;status.textContent='Loading…'
+  try{
+   const rows=isBook?books.filter(b=>b&&typeof b[0]==='number').map(book=>({book,name:book[1]+' · '+book[2]})):await window.bookJackets.boardArt()
+   if(request!==version)return
+   records=rows
+   if(art&&!isBook)records.unshift({name:'Current artwork · '+art.name,current:true})
+   draw()
+  }catch{if(request===version)status.textContent='Could not load works. Try again.'}
+ }
+ gallery.onclick=()=>choose(false);library.onclick=()=>choose(true)
+ input.oninput=()=>draw();more.onclick=()=>draw(true)
+ close.onclick=()=>dialog.close()
+ connect.onclick=()=>{dialog.close();R('linker').click()}
+ dialog.onclose=()=>dialog.remove()
+ document.body.append(dialog);dialog.showModal();choose(false)
+}
 R('importPhoto').onclick=()=>R('filePick').click()
 R('filePick').onchange=async e=>{
  let file=e.target.files[0];if(!file)return
@@ -1799,11 +1880,17 @@ R('filePick').onchange=async e=>{
  const src=await createImageBitmap(file);if(book!==state){src.close();return}
  const image=document.createElement('canvas'),fac=Math.min(1,1400/Math.max(src.width,src.height))
  image.width=Math.max(1,Math.round(src.width*fac));image.height=Math.max(1,Math.round(src.height*fac));image.getContext('2d').drawImage(src,0,0,image.width,image.height);src.close()
- const key=uid(),data=image.toDataURL('image/webp',.92);const saved=await artStore(key,data);if(book!==state)return;if(!saved){state.assets??={};state.assets[key]=data};const loaded=new Image();loaded.src=data;await loaded.decode();imagesOnBoard.set(key,loaded);if(book!==state)return
+ const key=uid(),data=image.toDataURL('image/webp',.92);const saved=await artStore(key,data);if(book!==state)return;if(!saved||window.frameElement?.studyItem){state.assets??={};state.assets[key]=data};const loaded=new Image();loaded.src=data;await loaded.decode();imagesOnBoard.set(key,loaded);if(book!==state)return
  let ratio=Math.min(1,390/image.width,300/image.height),w=image.width*ratio,h=image.height*ratio,[x,y]=openPlace(w,h)
  let o={id:uid(),type:'Image',asset:key,text:file.name,x,y,w,h,alpha:1,brightness:100,contrast:100,saturation:100}
  if(e.detail&&typeof e.detail==='object')o.detail=e.detail
- before();B.items.push(o);setTool('Select');sel.clear();sel.add(o.id);reveal(o);commit()
+ if(!viewer.open||e.seed&&(!boardMode||W<1||H<1))return false
+ before();B.items.push(o)
+ if(e.seed)B.artworkPlaced=true
+ setTool('Select');sel.clear();sel.add(o.id)
+ if(e.fromWorks&&visible().length>1&&visible().length<=4)fit();else reveal(o)
+ commit()
+ return true
  }catch{R('mapHint').textContent='Could not open this image.'}
 }
 
@@ -3997,24 +4084,20 @@ dialog.specimen[open]{display:flex;flex-direction:column}
  const paper=q('#paper'),stage=document.createElement('div'),image=new Image()
  stage.id='artStage';image.src=art.src;image.alt=art.name;image.draggable=false
  stage.append(image);paper.append(stage)
- const addArtToBoard=document.createElement('button')
- addArtToBoard.id='addArtwork';addArtToBoard.textContent='Add full artwork'
- q('#mapbar').append(addArtToBoard)
- addArtToBoard.onclick=async()=>{
- addArtToBoard.disabled=true
- try{
- await image.decode()
- const c=document.createElement('canvas')
- const ratio=Math.min(1,1400/Math.max(image.naturalWidth,image.naturalHeight))
- c.width=Math.max(1,Math.round(image.naturalWidth*ratio));c.height=Math.max(1,Math.round(image.naturalHeight*ratio))
- c.getContext('2d').drawImage(image,0,0,c.width,c.height)
- const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'))
- if(!blob)throw Error()
- q('#drawTab').click()
- await q('#filePick').onchange({target:{files:[new File([blob],art.name,{type:blob.type})]}})
- }catch{addArtToBoard.textContent='Retry adding artwork'}
- finally{addArtToBoard.disabled=false}
+ let placing=false
+ viewer.seedArtwork=async()=>{
+  if(saved.map.artworkPlaced||placing||!viewer.open)return
+  placing=true
+  try{
+   if(saved.map.items.some(o=>o.type==='Image'&&!o.detail&&o.text===art.name)){
+    saved.map.artworkPlaced=true
+    return
+   }
+   await viewer.placeWork(image,art.name,true)
+  }catch{q('#mapHint').textContent='Open Works to add this artwork.'}
+  finally{placing=false}
  }
+ if(saved.board)requestAnimationFrame(viewer.seedArtwork)
  const bar=document.createElement('div');bar.id='artZoom';paper.append(bar)
  let z=1,x=0,y=0,start
  const status=document.createElement('span')
@@ -4260,4 +4343,29 @@ body #folio.standalone #spread.study #studio{grid-template-rows:0 minmax(0,1fr) 
 body #folio.standalone #spread.study #stabs{visibility:hidden!important;height:0!important;min-height:0!important;overflow:hidden}
 body #folio.standalone #savedNote{display:none!important}
 body #folio.standalone #notebook{padding-inline:max(16px,calc((100% - 780px)/2))!important}
+</style>
+<style>
+body dialog.workPicker[open]{position:fixed;inset:0;margin:auto;padding:20px 24px;border:none;border-radius:14px;box-sizing:border-box;width:min(740px,95vw);height:min(720px,90dvh);background:#24211d;color:#f3e7d4;display:flex;flex-direction:column;gap:12px;font:16px Georgia}
+.workPicker::backdrop{background:#110e0bb0;backdrop-filter:blur(5px)}
+body .workPicker :is(header,footer){position:static;display:flex;width:auto;height:auto;background:none;padding:0;gap:20px;align-items:center}
+body .workPicker button{font:italic 17px Georgia;color:inherit;background:none;border:none;min-height:38px;padding:0}
+.workPicker button[aria-pressed=true]{text-decoration:underline;text-underline-offset:6px}
+.workPicker header button:last-child,.workPicker footer button:last-child{margin-left:auto}
+body .workPicker input{width:100%;font:italic 16px Georgia;padding:10px 0;background:none;color:inherit;border:0;border-bottom:1px solid #fff3}
+.workPicker [role=status]:empty{display:none}
+body .workPicker section{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(128px,42%),1fr));grid-auto-rows:194px;gap:20px 14px;overflow:auto;flex:1;align-content:start;overscroll-behavior:contain}
+body .workPicker section button{display:block;position:relative;width:100%;height:194px;min-width:0;text-align:left;font:14px/1.35 Georgia}
+.workPicker section button>div{position:relative;display:grid;place-items:center;height:148px;background:#ffffff08;overflow:hidden}
+.workPicker section button>div.cover{width:100px;margin:auto;container-type:inline-size}
+.workPicker section button img{width:100%;height:148px;object-fit:contain}
+.workPicker section button>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:7px;height:38px}
+.workPicker section button:hover{color:#ffbb8b}
+.workPicker button[hidden],#folio #linker[hidden]{display:none!important}
+</style>
+<style>
+body .workPicker section button>div.cover>span,body .workPicker section button>div.cover>i{display:none}
+body .workPicker section button>div.cover:not(.jacketReady):not(.editionJacket)>span{display:block;position:absolute;inset:20px 6px;font:italic 14px Georgia}
+body .workPicker section button>div.cover img:not([src]){visibility:hidden}
+body .workPicker section button>div.cover img{position:absolute;inset:0;object-fit:cover}
+body .workPicker section button>div:not(.cover) img{position:static}
 </style>

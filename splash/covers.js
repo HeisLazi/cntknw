@@ -497,5 +497,11 @@ async function choose(id,title,edit,done,by,genre){
  q('.jReset').onclick=()=>apply(edit?null:'original')
  q('.jDefault').onclick=()=>apply(null)
 }
-window.bookJackets={choose,paint,bind}
+async function boardArt(){
+ const uploads=load('cntknw.art.files.1',[]).map(f=>({file:f.key,name:f.name}))
+ const permitted=load('cntknw.editor.art',null)
+ const gallery=artData??=await fetch('/cover-art.json').then(r=>{if(!r.ok)throw Error();return r.json()})
+ return uploads.concat(gallery.filter(([i])=>i>=100000||!permitted||permitted.includes(i)).map(([i,src,name])=>({src,name:i<100000?'Artwork '+(i+1):name})))
+}
+window.bookJackets={choose,paint,bind,boardArt,resolve}
 })()

@@ -31,7 +31,7 @@
    spaces.onclick=()=>parent.parent.openPassage()
    find('.rbar').append(spaces)
   }
-  find('#addArtwork').title='Add the full artwork to your sketchboard'
+
   find('#artZoom button').setAttribute('aria-label','Zoom out')
   find('#artZoom button:nth-of-type(2)').setAttribute('aria-label','Zoom in')
  }

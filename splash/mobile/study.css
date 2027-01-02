@@ -194,3 +194,25 @@ aside .row img{pointer-events:none}
 #formaHelp:is(:hover,:focus-visible) span{opacity:1;background:var(--ink);color:var(--paper)}
 .formaGuide p{line-height:1.52;margin:12px 0;text-wrap:pretty}
 @media(pointer:coarse){#formaHelp{width:44px;height:44px}}
+
+.studio :is(aside,dialog) .tools select[aria-label=Type]{
+ box-sizing:border-box;align-items:center;justify-content:center;text-align:center;text-align-last:center;
+ height:38px;line-height:normal;padding:0 9px;gap:5px;border-radius:24px;border:1px solid color-mix(in srgb,currentColor 27%,transparent);
+ background:transparent;color:inherit;font:14px Georgia
+}
+@supports(appearance:base-select){
+ .studio .tools select[aria-label=Type]:not([multiple]):not([size]){display:flex;align-items:center;justify-content:center}
+}
+.studio dialog:has(.itemActions){padding-top:32px}
+.studio dialog:has(.itemActions) h2{padding-right:72px;text-wrap:balance}
+.studio dialog:has(.itemActions) :is(.close,.itemStar){position:absolute;top:14px;right:12px;width:40px;height:44px;display:grid;place-items:center;font:24px Georgia;text-decoration:none}
+.studio dialog:has(.itemActions) .itemStar{right:52px;font-size:23px}
+.studio dialog .itemStar[aria-pressed=true]{color:var(--rust)}
+.studio dialog:has(.itemActions) p{line-height:1.5;margin:12px 0;overflow-wrap:anywhere}
+.itemActions{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);display:flex;align-items:center;justify-content:space-between;margin-top:22px;padding-top:14px}
+.studio .itemActions button{min-height:44px;font:italic 17px Georgia}
+.studio .itemActions .openStudy{background:var(--ink);color:var(--paper);border-radius:28px;padding:0 20px}
+.studio .itemActions .seeDetails{text-decoration:underline;text-underline-offset:5px;padding-inline:10px}
+
+.studio dialog:has(.itemActions)>img{max-height:36dvh;object-fit:contain;margin-block:10px}
+.studio dialog:has(.itemActions) h2{padding-right:80px}

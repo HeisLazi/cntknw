@@ -31,7 +31,7 @@ function setup(){
  brushToggle:['Draw','M4 16L16 4l4 4L8 20H4zM13 7l4 4'],
  newIdea:['Note','M4 3h16v12l-6 6H4zM14 21v-6h6M8 9h8M12 5v8'],
  importPhoto:['Image','M3 4h18v16H3zM3 17l5-5 4 4 4-5 5 6M8 8h1'],
- linker:['Connect','M9 15l6-6M7 11l-2 2a4 4 0 0 0 6 6l2-2M11 7l2-2a4 4 0 0 1 6 6l-2 2']
+ browseWorks:['Works','M9 15l6-6M7 11l-2 2a4 4 0 0 0 6 6l2-2M11 7l2-2a4 4 0 0 1 6 6l-2 2']
  }
  for(const btn of [...barBoard.querySelectorAll('button')]){
  const item=icons[btn.id]
@@ -456,8 +456,7 @@ function setup(){
  fonts.observe(document.body,{childList:true})
  if(viewer.classList.contains('artMode')){
    button('exit','Back to artwork','M20 12H4m7-7-7 7 7 7')
-   const add=$('addArtwork')
-   add.id='addArtwork'
+
    const title=$('rt'),full=window.frameElement.artwork.name
    const short=full.split(/\s+\(|, from the series/i)[0]||full
    title.textContent=short
@@ -468,7 +467,7 @@ function setup(){
    title.onclick=()=>toggleTitle(pop.hidden)
    title.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();title.click()}}
    viewer.addEventListener('pointerdown',e=>{if(!title.contains(e.target))toggleTitle(false)},true)
-   add.title='Add the full artwork to your sketchboard'
+
    $('exit').blur()
    $('artZoom').querySelector('button:last-child').textContent='Fit'
    window.dispatchEvent(new Event('resize'))

@@ -1,7 +1,6 @@
 body #folio.artMode .rbar{grid-template-columns:44px minmax(0,1fr) 44px!important}
-body #folio.artMode .rbar>:not(#exit,#rt,#addArtwork){display:none!important}
+body #folio.artMode .rbar>:not(#exit,#rt){display:none!important}
 body #folio.artMode .rbar #rt{display:block!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:italic 16px Georgia;min-width:0}
-body #folio.artMode .rbar #addArtwork{font:14px Georgia!important;padding:0 10px!important}
 body #folio.artMode #paper{padding:0!important;position:relative;overflow:hidden;background:#191714}
 body #folio.artMode #artStage{position:absolute;inset:0 0 42px;width:100%;height:auto;touch-action:none}
 body #folio.artMode #artZoom{display:none}
@@ -10,7 +9,6 @@ body #folio.artMode #detailTools>*{font:13px Georgia;padding:0 3px;border:0;colo
 body #folio.artMode #detailTools button{height:42px}
 body #folio.artMode #turns{display:none!important}
 body #folio.artMode .rbar #rt{position:static!important;transform:none!important;max-width:none!important;width:auto!important;text-align:left;margin:0 5px}
-body #folio.artMode .rbar #addArtwork{width:auto!important}
 body #folio.artMode .rbar{grid-template-columns:44px minmax(0,1fr) auto!important}
 body #folio.artMode #detailTools{font:13px Georgia}
 body #folio.artMode #detailTools button[aria-pressed=true]{color:#f2bc86;text-decoration:underline;text-underline-offset:4px}

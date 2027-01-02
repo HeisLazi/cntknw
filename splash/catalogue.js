@@ -596,6 +596,6 @@ if(location.pathname.endsWith('/Gallery.html')){
 }
 
 render()
-if(deep!==null&&urls[+deep]){show(+deep);if(detailRoute)studyArt.click()}
+if(deep!==null&&urls[+deep]){show(+deep);if(detailRoute||new URLSearchParams(location.search).get('study')==='1')studyArt.click()}
 window.catalogueReady=true
 if(document.readyState!=="loading")window.revealSpace?.()
