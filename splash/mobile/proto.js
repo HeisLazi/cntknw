@@ -647,10 +647,18 @@ window.addEventListener('storage',e=>{if(e.key==='cntknw.workspace.theme')refres
 $('pHelp').onclick = () => { closePassage(); openHelp(); };
 
 // Passage Full-Screen Navigation Overlay
+const passageBackground=[]
 function openPassage() {
   savedScrollY = window.scrollY;
   const ov = $('passageOverlay');
   ov.hidden = false;
+  for(const el of document.body.children){
+    if(!el.contains(ov)&&!el.inert&&!el.matches('script,style,link')){
+      passageBackground.push(el)
+      el.inert=true
+    }
+  }
+  $('pClose').focus({preventScroll:true})
   $('passageBtn').setAttribute('aria-expanded', 'true');
   document.body.style.overflow = 'hidden';
   ov.querySelectorAll('.pCard').forEach(c => {
@@ -665,11 +673,22 @@ function closePassage() {
   const ov = $('passageOverlay');
   if (ov.hidden) return;
   ov.hidden = true;
+  for(const el of passageBackground.splice(0))el.inert=false
   $('passageBtn').setAttribute('aria-expanded', 'false');
+  $('passageBtn').focus({preventScroll:true})
   ov.querySelectorAll('video').forEach(v => v.pause());
   if (!activeSheet && $('searchPanel').hidden) document.body.style.overflow = '';
   requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
 }
+$('passageOverlay').addEventListener('keydown',e=>{
+  if(e.key!=='Tab')return
+  const stops=[...e.currentTarget.querySelectorAll('button:not(:disabled),a[href]')].filter(el=>el.getClientRects().length)
+  const first=stops[0],last=stops.at(-1)
+  if(e.target===(e.shiftKey?first:last)){
+    e.preventDefault()
+    ;(e.shiftKey?last:first).focus()
+  }
+})
 $('passageBtn').onclick = openPassage;
 $('pClose').onclick = closePassage;
 $('pBackdrop').onclick = closePassage;

@@ -32,7 +32,7 @@ for(const [f,[title,desc]] of Object.entries(pages)){
  let html=read(f).replace(/<!doctype html>/i,'<!doctype html><html lang="en"><head>').replace(/<title>.*?<\/title>/,'<title>'+title+'</title>')
  const tags=[
  '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
- '<meta name="theme-color" content="#201e19"><link rel="icon" href="/favicon.svg">',
+ '<meta name="theme-color" content="#201e19"><link rel="icon" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/favicon.svg">',
  '<meta name="description" content="'+desc+'">',
  publicFiles.includes(f)?'<link rel="canonical" href="'+url(f)+'">':'<meta name="robots" content="noindex">',
  ...Object.entries({type:'website',site_name:'CNTKNW',title,description:desc,url:url(f),image:site+'splash-share.jpg','image:alt':'The fresco at the entrance to CNTKNW'}).map(([k,v])=>'<meta property="og:'+k+'" content="'+v+'">'),
@@ -56,3 +56,5 @@ mkdirSync(dist+'public-art',{recursive:true})
 copyFileSync(root+'public-art/list.json',dist+'public-art/list.json')
 for(const x of JSON.parse(read('public-art/list.json')))copyFileSync(root+x.src,dist+x.src)
 
+
+for(const icon of ['favicon.ico','favicon-32.png','apple-touch-icon.png']) copyFileSync(root+'identity/'+icon,dist+icon)

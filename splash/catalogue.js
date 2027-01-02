@@ -49,17 +49,24 @@ document.querySelectorAll('main button').forEach(attach)
 // Defer requests until masonry has placed each card near the viewport.
 const artObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
  for(const entry of entries){
-  if(!entry.isIntersecting)continue
-  const card=entry.target,img=card.querySelector('img')
-  if(img?.dataset.artSrc)img.src=img.dataset.artSrc
-  artObserver.unobserve(card)
+  const img=entry.target.querySelector('img')
+  if(!img?.dataset.artSrc)continue
+  if(entry.isIntersecting){img.loading='eager';if(!img.hasAttribute('src'))img.src=img.dataset.artSrc}
+  else if(gridSizes[img.dataset.artSrc]){img.style.opacity='0';img.removeAttribute('src')}
  }
 },{rootMargin:'650px 0px'}):null
 function appendImage(file,name,i){
  const img=new Image(),b=document.createElement('button')
  urls[i]=typeof file==="string"?file:URL.createObjectURL(file);img.loading='lazy';img.decoding='async';img.alt=name;b.title=name;b.append(img)
  document.querySelector('main').append(b);attach(b,i)
- if(artObserver&&museumById.has(i)){img.dataset.artSrc=urls[i];artObserver.observe(b.parentElement)}
+ if(artObserver&&museumById.has(i)){
+  img.dataset.artSrc=urls[i]
+  const size=gridSizes[urls[i]]
+  if(size)img.style.aspectRatio=size.join('/')
+  img.style.opacity='0'
+  img.onload=img.onerror=()=>img.style.removeProperty('opacity')
+  artObserver.observe(b.parentElement)
+ }
  else img.src=urls[i]
 }
 for(const [k,entry] of uploads.entries()){
@@ -79,8 +86,20 @@ function ensureCards(order){
 function visibleOrder(){return searchOrder??galleryOrder}
 function moreCards(){
  if(boardView||wallLimit>=visibleOrder().length)return
+ const next=visibleOrder().slice(wallLimit,wallLimit+72)
  wallLimit+=72
- render()
+ // Only extend the current grid. Rebuilding the whole wall loses keyboard
+ // focus and repeatedly reflows every previous batch.
+ if(curatingArt||searchOrder)return render()
+ ensureCards(next)
+ for(const i of next){
+  const mark=marks[i],card=mark.parentElement
+  card.hidden=false
+  updateMark(i,mark)
+  wall.append(card)
+ }
+ if(location.pathname.endsWith('/art-grid.html'))arrange(next)
+ else positionGrid(next)
 }
 window.addEventListener('scroll',()=>{
  if(!boardView&&wall.getBoundingClientRect().bottom<innerHeight+1000)moreCards()
@@ -359,14 +378,17 @@ function paintBoards(){
 function clearHints(){shelf.querySelectorAll('.above,.below,.dropping,.beforeArt,.afterArt').forEach(n=>n.classList.remove('above','below','dropping','beforeArt','afterArt'))}
 function clearDrop(){dragRow=dragArt=null;clearHints()}
 const studyArt=node($('view').querySelector('footer'),'button','Study','studyArt')
-function positionGrid(){
+let gridLayout
+function positionGrid(batch){
  if(location.pathname.endsWith('art-grid.html')||boardView)return
  wall.style.cssText='position:relative;columns:auto!important;padding:0;margin:0 max(3vw,min(48px,5vw)) 3vw'
  const width=wall.clientWidth
  if(!width)return
  const cols=width<550?2:width<880?3:4,gap=cols===2?10:18
- const w=(width-(cols-1)*gap)/cols,levels=Array(cols).fill(0)
- for(const card of wall.children){
+ const append=Array.isArray(batch)&&gridLayout?.width===width
+ const w=(width-(cols-1)*gap)/cols,levels=append?gridLayout.levels:Array(cols).fill(0)
+ gridLayout={width,levels}
+ for(const card of append?batch.map(id=>marks[id].parentElement):wall.children){
   if(card.hidden)continue
   const img=card.querySelector('img')
   const [x,y]=gridSizes[img.dataset.artSrc||img.getAttribute('src')]||[img.naturalWidth||1,img.naturalHeight||1]
@@ -376,7 +398,7 @@ function positionGrid(){
  }
  wall.style.height=Math.max(...levels)+'px'
 }
-new ResizeObserver(positionGrid).observe(wall)
+new ResizeObserver(()=>{if(wall.clientWidth!==gridLayout?.width)positionGrid()}).observe(wall)
 wall.addEventListener('load',e=>{if(e.target.src.startsWith('blob:'))positionGrid()},true)
 const viewerDialog=$('view')
 if(parent.openPassage){
@@ -441,6 +463,13 @@ document.addEventListener('click',e=>{
  all.ids=[...publicArt.ids,...initial.filter(n=>likes.ids.includes(n)),...personal.ids]
  render()
 },true)
+function updateMark(i,m,label=artLabel(i)){
+ m.style.cssText=''
+ m.setAttribute('aria-label',(selected(i)?'Remove from ':'Add to ')+(target()?.name||'new gallery collection')+' · '+label)
+ m.textContent=selected(i)?'✓':'+'
+ m.setAttribute('aria-pressed',selected(i))
+ m.title=(selected(i)?'Remove from ':'Add to ')+(target()?.name||'new gallery collection')
+ }
 function render(){
  localStorage.setItem(key,JSON.stringify(state))
  select.replaceChildren(...[all,likes,publicArt,personal,...state.list.filter(b=>b!==all&&!b.curated)].filter(b=>b===current()||!b.curated||b.ids.length).map(b=>new Option(b.name+' · '+b.ids.length,state.list.indexOf(b),false,b===current())))
@@ -463,11 +492,7 @@ function render(){
  m.style.cssText='opacity:1;visibility:visible;background:'+(yes?'#f4daaa;color:#201c16':'#191711dd;color:white')
  continue
  }
- m.style.cssText=''
- m.setAttribute('aria-label',(selected(i)?'Remove from ':'Add to ')+(target()?.name||'new gallery collection')+' · '+label)
- m.textContent=selected(i)?'✓':'+'
- m.setAttribute('aria-pressed',selected(i))
- m.title=(selected(i)?'Remove from ':'Add to ')+(target()?.name||'new gallery collection')
+ updateMark(i,m,label)
  }
  if(!browsing&&!curatingArt)for(const i of current().ids)if(marks[i])wall.append(marks[i].parentElement)
  positionGrid()

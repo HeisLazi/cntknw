@@ -46,7 +46,16 @@ if(queryURL.searchParams.has('artSearch')){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){menu(false);if(!find.hidden)searchArt(false)}})
 const ids=new WeakMap()
-function arrange(){
+let gridColumns
+function arrange(batch){
+ const append=Array.isArray(batch)&&gridColumns?.width===wall.clientWidth
+ if(append){
+  for(const id of batch){
+   const card=marks[id].parentElement
+   ids.set(card,id)
+   card.classList.remove('filtered')
+  }
+ }else{
  $('allArt').setAttribute('aria-pressed',String(!boardView))
  $('showBoards').setAttribute('aria-pressed',String(boardView))
  $('activeBoard').hidden=boardView||!state.active
@@ -64,8 +73,11 @@ function arrange(){
   ids.set(card,+k);card.hidden=!wanted.has(+k)
  }
  if(query)for(const id of wanted)if(marks[id])wall.append(marks[id].parentElement)
- const column=[0,0],gap=8,w=(wall.clientWidth-gap)/2
- for(const card of wall.children){
+ }
+ const query=field.value.trim().toLowerCase()
+ const column=append?gridColumns.column:[0,0],gap=8,w=(wall.clientWidth-gap)/2
+ gridColumns={column,width:wall.clientWidth}
+ for(const card of append?batch.map(id=>marks[id].parentElement):wall.children){
    if(card.hidden)continue
    const id=ids.get(card),img=card.querySelector('img')
    const work=museumById.get(id)
@@ -82,7 +94,7 @@ function arrange(){
  noArt.textContent=query?'No matching artwork':current().name
 }
 wall.addEventListener('load',e=>{if(e.target.src.startsWith('blob:'))arrange()},true)
-new ResizeObserver(arrange).observe(document.documentElement)
+new ResizeObserver(()=>{if(gridColumns?.width!==wall.clientWidth)arrange()}).observe(document.documentElement)
 {
  const dialog=$('view'),pic=dialog.querySelector('img'),foot=dialog.querySelector('footer')
  const stage=node(dialog,'section','','artStage'),panel=node(dialog,'section','','artPanel')

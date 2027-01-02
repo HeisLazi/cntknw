@@ -73,7 +73,9 @@ body:not(.open) #rail{visibility:hidden}
 @media(max-width:760px),(hover:none) and (pointer:coarse){
  body.open #rail:not([hidden]){display:grid!important;z-index:12;max-height:94dvh;overflow:auto}
  body.open #shade{display:block!important;z-index:11}
- #rail #appearance{display:none}
+ #rail #appearance{display:flex;justify-content:center;gap:6px}
+ #rail.film #appearance button{width:auto;height:42px;padding:0 10px;background:none;color:#f4ead7;font:16px Georgia}
+ #rail #appearance button[aria-pressed=true]{text-decoration:underline;text-underline-offset:5px}
 }
 body.studySpace.studyDialog #passage,body.artViewing #passage{display:none!important}
 </style><button id="passage" title="Switch spaces (Q)" aria-label="Switch spaces" aria-controls="rail"><svg viewBox="0 0 16 20"><path d="M2 4v12M7 5l5 5-5 5"/></svg></button>
@@ -102,6 +104,7 @@ function go(i,url){
  if(i===2&&!url)studyLocation()
  document.title=names[i]+' · CNTKNW'
 }
+let navOrigin
 let picked=-1,delta=0,lastWheel=0
 function highlight(i){
  picked=(i+names.length)%names.length
@@ -144,6 +147,8 @@ tips.onclick=()=>{
 function show(right=false){
  if(current===2&&document.body.classList.contains('studyDialog'))return
  if(opened)return
+ navOrigin=document.activeElement
+ while(navOrigin?.contentDocument?.activeElement||navOrigin?.shadowRoot?.activeElement)navOrigin=navOrigin.contentDocument?.activeElement||navOrigin.shadowRoot.activeElement
  rail.hidden=mode==='E';rail.inert=rail.hidden;rail.classList.toggle('right',right);opened=true;document.body.classList.add('open')
  if(mode!=='E'){rail.append(appearance,utilities);[...rail.querySelectorAll(':scope > button:not(#tips)')].forEach((b,i)=>b.classList.toggle('active',i===current));return}
  surface.hidden=false;cx=Math.min(innerWidth-177,Math.max(177,x));cy=Math.min(innerHeight-177,Math.max(177,y));ring.style.left=cx+'px';ring.style.top=cy+'px'
@@ -209,7 +214,7 @@ function bind(w){
    return
   }
  }
- if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();closeNav();$('passage').focus({preventScroll:true});return}
+ if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();closeNav();(navOrigin?.isConnected&&navOrigin!==navOrigin.ownerDocument.body?navOrigin:$('passage')).focus({preventScroll:true});return}
  if(e.target.isContentEditable||e.target.closest?.('input,textarea,select,[role=textbox]')||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
  if(e.code==='KeyQ'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)radial(false)}
  },true)
