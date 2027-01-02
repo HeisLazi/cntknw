@@ -1,6 +1,6 @@
 # CNTKNW next-session handoff
 
-Updated 30 December 2026 · [Public runbook](PUBLIC_HANDOFF.md) · [Build and tests](../splash/README.md) · [Review evidence](REVIEW_TRACKER.md)
+Updated 30 December 2026 · [Public runbook](PUBLIC_HANDOFF.md) · [Build and tests](../splash/README.md) · [Review evidence](REVIEW_TRACKER.md) · [Open site critique](SITE_CRITIQUE_2027-01-02.md)
 
 **Start on `release/public-splash` for the website. Every push there targets production.** Use a topic branch from that branch to preview work, and check the PR base before merging. GitHub defaults to `main`, which contains a separate React workspace. The old manual preview-to-production workflow is retired.
 

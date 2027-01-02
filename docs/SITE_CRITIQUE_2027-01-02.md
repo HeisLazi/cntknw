@@ -1,0 +1,231 @@
+# CNTKNW site critique, 2 January 2027
+
+[Release handoff](PUBLIC_HANDOFF.md) · [Next session](AGY_HANDOFF.md) · [Earlier 42-issue tracker](REVIEW_TRACKER.md)
+
+**Status:** Open. 55 findings, none fixed yet.
+**Source:** A visual and interaction review of the live site at cntknw.com. It was the production deploy of `release/public-splash` at `e98c430` ("Load paint alongside globe code and hide uninitialized controls").
+**Method:** Cloud browser, guest mode, no account created and nothing saved. Viewports were 1440 × 900, 1024 × 800 and 500 × 844. 500 px was the browser's minimum width, so **true 390 and 360 px phones were not rendered**. Causes are inferred from behaviour, not from reading the code.
+
+## How to use this list
+
+- Work in the [handoff](AGY_HANDOFF.md) order: topic branch from `release/public-splash`, PR targeting that branch. Merging publishes the site.
+- The owner controls public-facing wording. Copy changes below (C09, C10, C11 and any label or heading) are proposals: confirm with the owner before shipping new words.
+- Some findings overlap earlier tracker rows. Read the linked row first so you don't undo an approved decision.
+- Priorities: **P1** serious (fix first), **P2** moderate, **P3** nitpick.
+- When a finding is fixed, change its **Status** line to `Fixed in <sha>` and add what you verified, at which viewport. Follow the tracker rule: mark a fix verified only after testing the built UI and checking screenshots.
+- "Phone" below means 500 × 844. Recheck phone fixes at 390 × 844 and 360 × 640.
+
+---
+
+## P1 · Serious
+
+### C01 · Uncredited and low-resolution hero art
+- **Where:** Passage slides, Study tile in Spaces, Gallery viewer. All sizes.
+- **Problem:** The three-figures-in-puffer-jackets image (Study hero) shows "Artist unknown" in the viewer. The Library and Study passage images look soft and blocky at full screen. Many Lazi's List works are contemporary pieces shown with a description instead of title and artist.
+- **Fix:** Credit every artist (title, artist, year, source), or replace with licensed or public-domain art. Export passage images at least 2560 px wide and serve a ~1280 px version to phones via `srcset`.
+- **Related:** Tracker 06 (descriptions for uncredited works). This finding is about the hero images and licensing, not the labels.
+- **Status:** Open
+
+### C02 · No real 404 page and no favicon
+- **Where:** All routes.
+- **Problem:** Any unknown path, including `/favicon.ico`, returns the homepage with a 200. Crawlers see endless duplicate homepages, and browser tabs have no icon.
+- **Fix:** Add a 404 page and narrow the catch-all rewrite in `vercel.json` (`"source": "/(.*)"` → `/index.html`) to the routes the app really uses, and add `favicon.ico`, a 32 px PNG and `apple-touch-icon` with matching `<link rel="icon">` tags.
+- **Status:** Open
+
+### C03 · Library shows raw catalogue metadata and duplicates
+- **Where:** Library › Archive › All books. All sizes.
+- **Problem:** Examples: "John F. (John Fitzgerald) Kennedy", "L. M. (Lucy Maud) Montgomery", "Baroness Emmuska Orczy Orczy" (surname twice), "The strange case of Dr. Jekyll and Mr. Hyde" (lowercase, and a second Jekyll and Hyde beside the first), "The 1990 United States Census [incomplete]" plus "The 1990 United States Census" plus "United States Census Figures Back to 1630". Census datasets sit oddly in a literature shelf.
+- **Fix:** At import, strip parenthetical full names, dedupe repeated surnames, title-case titles, merge duplicate editions, and filter out datasets by subject or type.
+- **Status:** Open
+
+### C04 · "Inagural" typo on three covers
+- **Where:** Library covers for John F. Kennedy's Inaugural Address and both Abraham Lincoln inaugural addresses.
+- **Problem:** The cover images read "Inagural Address".
+- **Fix:** Correct the cover text, or if the images come from the source unchanged, use a generated CNTKNW cover for these three.
+- **Status:** Open
+
+### C05 · Passage titles missing on slides 2 and 3 at desktop
+- **Where:** Home passage (`/#passage`), 1440 × 900.
+- **Problem:** "Gallery" shows large on slide 1. After Next, the Library and Study slides showed no large title for over 30 seconds; only the small hover label appeared. At 500 px the titles do show. Screenshot evidence was taken on the Library slide.
+- **Fix:** Check the desktop title animation for slides after the first (likely a class that only runs on first load or depends on pointer position).
+- **Status:** Open
+
+### C06 · Header jumps sideways when the scrollbar appears or disappears
+- **Where:** Gallery (All works vs Collections, empty search results) and Library. Desktop.
+- **Problem:** The header and nav shift about 14 px whenever the page gains or loses a scrollbar.
+- **Fix:** `scrollbar-gutter: stable` on the scrolling container (or `html`).
+- **Status:** Open
+
+### C07 · First Enter lands on a sign-in form
+- **Where:** Home › Enter, first visit, desktop.
+- **Problem:** The first click on Enter opens `Account.html?welcome`, so a new visitor's first real screen is a login form with guest mode as a small link above it.
+- **Fix:** Send first-time visitors straight into the passage as guests. Offer "Sign in to sync" after they save something.
+- **Related:** Tracker 02 chose the current layout. This is a product decision for the owner, not a bug.
+- **Status:** Open (needs owner decision)
+
+### C08 · Very heavy pages
+- **Where:** Gallery grid, Gallery › Collections, homepage.
+- **Problem:** All 1,456 Gallery items (and every Public art thumbnail in its Collections row) are in the DOM at once. The accessibility tree alone was about 600,000 characters. The homepage loads the whole passage in an iframe behind the splash.
+- **Fix:** Paginate or virtualise the grid (for example 60 at a time, more on scroll), lazy-load thumbnails, and only load the passage after Enter.
+- **Status:** Open
+
+---
+
+## P2 · Moderate
+
+### C09 · Three names for one place
+- **Where:** Sitewide.
+- **Problem:** "Study" on the splash, passage and tab title; "Study boards" in the Spaces menu and phone tab bar; "Forma" as the board heading.
+- **Fix:** Pick one name and use it everywhere (owner to choose).
+- **Related:** Tracker 32.
+- **Status:** Open (wording, owner to confirm)
+
+### C10 · "Archive" means two things
+- **Where:** Library tab "Archive" and Study's saved-notes drawer "Archive".
+- **Fix:** Rename one (for example Library › "All books" or "Shelves").
+- **Status:** Open (wording, owner to confirm)
+
+### C11 · Unexplained jargon in the UI
+- **Where:** Study ("Forma", "Nodus"), Gallery ("Deep search"), passage ("Look closer", "Find a voice", "Make a mark"), book panels ("Gutenberg · 41 / Online edition", "455 KB").
+- **Problem:** The empty Study state says "A Nodus is a board for notes, quotes and art" but not why you'd make one. File sizes and catalogue IDs mean nothing to readers.
+- **Fix:** Plain labels for actions ("New board"), keep the poetic lines as subtitles, drop file sizes and catalogue IDs.
+- **Status:** Open (wording, owner to confirm)
+
+### C12 · Three toggles for the Study archive; edge tab floats over dialogs
+- **Where:** Study, desktop.
+- **Problem:** The left-edge "Switch spaces" tab, the × in the panel and the "Archive 0" footer button all relate to the drawer. The edge tab overlaps the open drawer and stays bright on top of the dark overlay while the New Nodus dialog is open.
+- **Fix:** Keep one archive toggle, and put the edge tab below modal overlays in z-index.
+- **Status:** Open
+
+### C13 · Spaces menu opens far from its button
+- **Where:** Study and Gallery, desktop.
+- **Problem:** The Spaces button is top right; the menu appears halfway down the right edge.
+- **Fix:** Anchor the menu under its trigger.
+- **Status:** Open
+
+### C14 · Closed menus and background content stay reachable
+- **Where:** Spaces menu, artwork viewer, book panel, passage.
+- **Problem:** After closing Spaces, its Gallery/Library/Study boards/Ink/Ivory/Help buttons remain in the accessibility tree. The grid behind the artwork viewer and book panel stays reachable. The passage always exposes a hidden "Return to the passage" panel with an empty heading and paragraph.
+- **Fix:** `inert` or `hidden` on closed menus and on content behind open dialogs.
+- **Status:** Open
+
+### C15 · New Nodus dialog focuses Close instead of the field
+- **Where:** Study › Create your first Nodus.
+- **Fix:** Autofocus the title input. Add ~16 px between the input underline and the Create button, which currently touch.
+- **Status:** Open
+
+### C16 · ↗ used on internal actions, missing on some external links
+- **Where:** "View all ↗", "Study ↗", Connected books "↗", "Deep search ↗" (internal); "Listen now" (external, ↗ in the Archive panel but not on the Reading desk).
+- **Fix:** Reserve ↗ for links that leave the site, and use it on all of those.
+- **Status:** Open
+
+### C17 · Read buttons disagree
+- **Where:** Library › Archive book panel vs Reading desk.
+- **Problem:** The Archive panel offers "Read or download ↗" (goes to Project Gutenberg); the desk offers "Read now" (built-in reader). Both also show a separate "Project Gutenberg ↗" link to the same URL.
+- **Fix:** "Read" always opens the built-in reader; download and source credit become secondary links.
+- **Status:** Open
+
+### C18 · Four button styles in one action row
+- **Where:** Book panels (Archive and Reading desk).
+- **Problem:** Filled pill, outline pill, underlined text and plain text ("Change cover", "Manage shelves") sit together and wrap onto two lines.
+- **Fix:** One primary, one secondary, and a "More" menu for the rest.
+- **Status:** Open
+
+### C19 · Crowded collection controls on phone
+- **Where:** Gallery, 500 px.
+- **Problem:** A "Collection" pill in the header (not a real button), a "Collections" button and the "All works · 1456" select all relate to collections. Header and filters use about 160 px before the art. Quick search is missing; only Deep search shows.
+- **Fix:** One collection control, a compact header, and quick search on phone.
+- **Status:** Open
+
+### C20 · No bottom tab bar on Study (phone)
+- **Where:** Study, 500 px.
+- **Problem:** Gallery and Library show the Gallery / Library / Study boards bar; Study does not.
+- **Fix:** Show the same bar on Study.
+- **Status:** Open
+
+### C21 · Inconsistent cover framing
+- **Where:** Library grid, all sizes.
+- **Problem:** Some covers fill the frame; Alice, Frankenstein, The War of the Worlds and Jekyll and Hyde are letterboxed with dark bars. Generated covers put white titles over busy art (Thus Spake Zarathustra, The Republic).
+- **Fix:** A consistent 2:3 frame with `object-fit: cover`, and a dark gradient behind generated-cover text.
+- **Related:** Handoff says to preserve the nine curated jackets and three edition designs. Check those before changing framing.
+- **Status:** Open
+
+### C22 · Missing dates on some books
+- **Where:** Library grid.
+- **Problem:** Meditations, The Republic and Give Me Liberty or Give Me Death have no year.
+- **Fix:** Approximate dates ("c. 180 CE", "c. 375 BCE", "1775").
+- **Related:** Tracker 26 (publication era).
+- **Status:** Open
+
+### C23 · "↑ Search & filters" button covers text
+- **Where:** Library, desktop, scrolled.
+- **Problem:** It sits over the Anne of Avonlea author line.
+- **Fix:** Bottom padding on the grid equal to the button's height, or move it clear of content.
+- **Status:** Open
+
+### C24 · Gallery search empty state is a dead end
+- **Where:** Gallery quick search with no match.
+- **Problem:** "No matching artwork." offers no next step, and the count still says "All works · 1456".
+- **Fix:** Offer Deep search and Clear search, and show 0 results (Library already does this, tracker 11).
+- **Status:** Open
+
+### C25 · Reading desk background doesn't match the book
+- **Where:** Library › Reading desk, Dorian Gray selected.
+- **Problem:** An unrelated modern painting sits behind the title.
+- **Fix:** Use the book's own cover, blurred, or a neutral texture.
+- **Status:** Open
+
+### C26 · Two h1 headings on the homepage
+- **Where:** Home.
+- **Problem:** "cntknw" on the splash and "Gallery" inside the passage iframe.
+- **Fix:** One h1 per page.
+- **Status:** Open
+
+### C27 · Meta and title inconsistencies
+- **Where:** `<head>` of home and the space pages.
+- **Problem:** The meta description starts lowercase and differs from the on-page line ("Explore art, read books and keep a journal."). Tab titles switch between "CNTKNW" (home, Account) and "cntknw" (Gallery, Library, Study). The passage keeps one URL (`#passage`) and title for all three slides. An `html lang` attribute could not be confirmed.
+- **Fix:** Capitalise and align the description, pick one brand casing for titles, and set `lang="en"`.
+- **Status:** Open (wording, owner to confirm)
+
+---
+
+## P3 · Nitpicks
+
+Each line is one finding. Status for all: Open.
+
+- **C28** Study empty state: "art." wraps alone onto its own line. Narrow the box or use `text-wrap: balance`.
+- **C29** Study: the Board view header starts at a different x position from the Read view (about 389 vs 534 px at 1440), so the title jumps between tabs.
+- **C30** Study: zoom (−/100%/+) and Map controls show before any board exists. Hide them until there is something to zoom.
+- **C31** Study archive drawer: "Favourites" and "Newest" look like plain text while "All types" is a pill. Style all three as controls.
+- **C32** Study: the "0" count next to "Archive" is a tiny superscript. Make it legible.
+- **C33** Desktop: the Spaces button's text sits on a busy art thumbnail with weak contrast.
+- **C34** Passage: the counter reads "03 —— 03" on the last slide. Show "3 / 3" or only highlight the current dash.
+- **C35** Passage, phone: the progress dashes between "01" and "03" don't render.
+- **C36** Passage: "PAUSE" and "SCROLL OR DRAG" use small uppercase sans-serif beside italic serif nav. "Scroll or drag" should read "Swipe" on touch.
+- **C37** Passage: the dark hover pill ("MAKE A MARK") is easy to miss on the light Study image.
+- **C38** Gallery search: the clear × is the browser's default blue. Style it to match.
+- **C39** Phone: the "Quick search /" placeholder shows a keyboard shortcut that doesn't exist on phones.
+- **C40** Gallery, desktop: with search open, "Deep search ↗" almost touches the Spaces button.
+- **C41** Gallery › Collections: rows use the default grey scrollbar with arrow buttons. Style it thin and dark, or hide it and add arrows.
+- **C42** Gallery › Collections: the drag handle is announced as "⠿". Add an aria-label such as "Reorder Lazi's List".
+- **C43** Gallery: "Lazi's List" appears for every guest. Decide whether it is public (then consider a name like "Curator's picks") or personal.
+- **C44** Art metadata repeats dates: "Norway, Hardanger, 19th century · 19th century", "Thailand, Sukhothai Period, 14th century · 1300s". "Sketchbook- The Granite Shore…" has a stray hyphen. Strip the century from the culture field when the date field has it.
+- **C45** Art metadata: "Fragments · Iran or Iraq · 1420–1955" (535-year range) looks like a source error. Check the record.
+- **C46** Library: accessible names on generated-cover books repeat title and author twice ("Persuasion Jane Austen Persuasion Jane Austen · 1817"). Hide the cover text from assistive tech.
+- **C47** Audiobook lengths use two formats: "1:21:50" in one panel, "09:30:14" in another.
+- **C48** Reader at 500 px: "Dictionary" is larger than "Contents" and "Highlights", and "Study this book" wraps onto a second row.
+- **C49** Reader: the drop cap leaves a visible gap ("T he artist…"). Tighten its margin.
+- **C50** Stray characters in the markup: a lone "→" after the sign-in form, a lone "·" at the end of the Library frame, a lone "⌄" after the Reading desk tabs, and an empty paragraph under "Sign in to sync".
+- **C51** Sign-in, desktop: the right column starts high and leaves a large empty area below. Centre it vertically.
+- **C52** Splash: "Enter", the purpose line and the Gallery/Library/Study links sit on bright fresco steps with weak contrast, and the links are about 20 px tall. Add a soft dark gradient and make targets at least 44 px.
+- **C53** 1024 px: the left-edge Switch spaces tab is only about 6 px from the first Gallery column.
+- **C54** Library: the Dorian Gray card is tinted in the accent colour with no explanation (seems to mark the current book). Add a "Reading" label or drop the tint.
+- **C55** Book panels: "Change cover" is offered to guests. If changes only save locally, say so.
+
+---
+
+## Not checked
+
+- True 390 × 844 and 360 × 640 rendering (browser minimum was 500 px).
+- Console errors and load timings (not exposed by the review browser).
+- Ivory theme, signed-in flows, sync, and anything that creates an account or saves data.
