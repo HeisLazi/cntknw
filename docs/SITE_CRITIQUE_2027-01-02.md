@@ -95,7 +95,7 @@
 - **Where:** Study, desktop.
 - **Problem:** The left-edge "Switch spaces" tab, the × in the panel and the "Archive 0" footer button all relate to the drawer. The edge tab overlaps the open drawer and stays bright on top of the dark overlay while the New Nodus dialog is open.
 - **Fix:** Keep one archive toggle, and put the edge tab below modal overlays in z-index.
-- **Status:** Open
+- **Status:** f220cf2 · Desktop New Nodus scrim hides Spaces until dismissal. Spaces and Archive serve different purposes.
 
 ### C13 · Spaces menu opens far from its button
 - **Where:** Study and Gallery, desktop.
@@ -135,7 +135,7 @@
 - **Where:** Gallery, 500 px.
 - **Problem:** A "Collection" pill in the header (not a real button), a "Collections" button and the "All works · 1456" select all relate to collections. Header and filters use about 160 px before the art. Quick search is missing; only Deep search shows.
 - **Fix:** One collection control, a compact header, and quick search on phone.
-- **Status:** Open
+- **Status:** f220cf2 · 390 and 500px narrow Gallery shows search and one collection selector. Creation actions appear in Collections.
 
 ### C20 · No bottom tab bar on Study (phone)
 - **Where:** Study, 500 px.
@@ -161,13 +161,13 @@
 - **Where:** Library, desktop, scrolled.
 - **Problem:** It sits over the Anne of Avonlea author line.
 - **Fix:** Bottom padding on the grid equal to the button's height, or move it clear of content.
-- **Status:** Open
+- **Status:** f220cf2 · Desktop Page Down shows the return arrow beside the last jacket in the gutter.
 
 ### C24 · Gallery search empty state is a dead end
 - **Where:** Gallery quick search with no match.
 - **Problem:** "No matching artwork." offers no next step, and the count still says "All works · 1456".
 - **Fix:** Offer Deep search and Clear search, and show 0 results (Library already does this, tracker 11).
-- **Status:** Open
+- **Status:** f220cf2 · Desktop and 390px show zero works, Clear search and Deep search. Clearing restores artwork.
 
 ### C25 · Reading desk background doesn't match the book
 - **Where:** Library › Reading desk, Dorian Gray selected.
@@ -199,28 +199,35 @@ Each line is one finding. Open unless individually noted.
 - **C31** Study archive drawer: "Favourites" and "Newest" look like plain text while "All types" is a pill. Style all three as controls.
 - **C32** Study: the "0" count next to "Archive" is a tiny superscript. Make it legible.
 - **C33** Desktop: the Spaces button's text sits on a busy art thumbnail with weak contrast.
+  - f220cf2 · Desktop Gallery and Study show white lettering on dimmed artwork.
 - **C34** Passage: the counter reads "03 —— 03" on the last slide. Show "3 / 3" or only highlight the current dash.
 - **C35** Passage, phone: the progress dashes between "01" and "03" don't render.
+  - f220cf2 · 360x640 shows all three lines between counters.
 - **C36** Passage: "PAUSE" and "SCROLL OR DRAG" use small uppercase sans-serif beside italic serif nav. "Scroll or drag" should read "Swipe" on touch.
 - **C37** Passage: the dark hover pill ("MAKE A MARK") is easy to miss on the light Study image.
 - **C38** Gallery search: the clear × is the browser's default blue. Style it to match.
 - **C39** Phone: the "Quick search /" placeholder shows a keyboard shortcut that doesn't exist on phones.
 - **C40** Gallery, desktop: with search open, "Deep search ↗" almost touches the Spaces button.
+  - f220cf2 · Desktop search gap increased from 12 to 22px.
 - **C41** Gallery › Collections: rows use the default grey scrollbar with arrow buttons. Style it thin and dark, or hide it and add arrows.
 - **C42** Gallery › Collections: the drag handle is announced as "⠿". Add an aria-label such as "Reorder Lazi's List".
+  - f220cf2 · Desktop Collections retains its grips with Reorder plus collection name in the accessibility snapshot.
 - **C43** Gallery: "Lazi's List" appears for every guest. Decide whether it is public (then consider a name like "Curator's picks") or personal.
 - **C44** Art metadata repeats dates: "Norway, Hardanger, 19th century · 19th century", "Thailand, Sukhothai Period, 14th century · 1300s". "Sketchbook- The Granite Shore…" has a stray hyphen. Strip the century from the culture field when the date field has it.
   - c5f5f00 · Cleaned 68 catalogue labels and linked Study and cover records. Checked Peasant Blouse in desktop search and viewer.
 - **C45** Art metadata: "Fragments · Iran or Iraq · 1420–1955" (535-year range) looks like a source error. Check the record.
   - c5f5f00 · Source confirmed by https://openaccess-api.clevelandart.org/api/artworks/143792. Kept the documented date range and identified Iran or Iraq as the region.
 - **C46** Library: accessible names on generated-cover books repeat title and author twice ("Persuasion Jane Austen Persuasion Jane Austen · 1817"). Hide the cover text from assistive tech.
+  - f220cf2 · Desktop Persuasion jacket visually intact, decorative cover marked aria-hidden, button retains title, author and year. No screen reader session.
 - **C47** Audiobook lengths use two formats: "1:21:50" in one panel, "09:30:14" in another.
 - **C48** Reader at 500 px: "Dictionary" is larger than "Contents" and "Highlights", and "Study this book" wraps onto a second row.
 - **C49** Reader: the drop cap leaves a visible gap ("T he artist…"). Tighten its margin.
 - **C50** Stray characters in the markup: a lone "→" after the sign-in form, a lone "·" at the end of the Library frame, a lone "⌄" after the Reading desk tabs, and an empty paragraph under "Sign in to sync".
 - **C51** Sign-in, desktop: the right column starts high and leaves a large empty area below. Centre it vertically.
 - **C52** Splash: "Enter", the purpose line and the Gallery/Library/Study links sit on bright fresco steps with weak contrast, and the links are about 20 px tall. Add a soft dark gradient and make targets at least 44 px.
+  - f220cf2 · Desktop gradient strengthened. Library link measured 44px high.
 - **C53** 1024 px: the left-edge Switch spaces tab is only about 6 px from the first Gallery column.
+  - f220cf2 · 1024px screenshot shows the first column at 48px with a 22px gap.
 - **C54** Library: the Dorian Gray card is tinted in the accent colour with no explanation (seems to mark the current book). Add a "Reading" label or drop the tint.
 - **C55** Book panels: "Change cover" is offered to guests. If changes only save locally, say so.
 

@@ -37,17 +37,17 @@ Check source credits and resolution separately. Compare editions before deduplic
 
 Reproduce obstruction, overflow, contrast and screen reader failures. Keep the existing navigation model. Test search recovery with zero results.
 
-- [ ] C12 · P2 · Three toggles for the Study archive; edge tab floats over dialogs
-- [ ] C19 · P2 · Crowded collection controls on phone
-- [ ] C23 · P2 · "↑ Search & filters" button covers text
-- [ ] C24 · P2 · Gallery search empty state is a dead end
-- [ ] C33 · P3 · Desktop: the Spaces button's text sits on a busy art thumbnail with weak contrast.
-- [ ] C35 · P3 · Passage, phone: the progress dashes between "01" and "03" don't render.
-- [ ] C40 · P3 · Gallery, desktop: with search open, "Deep search ↗" almost touches the Spaces button.
-- [ ] C42 · P3 · Gallery › Collections: the drag handle is announced as "⠿". Add an aria-label such as "Reorder Lazi's List".
-- [ ] C46 · P3 · Library: accessible names on generated-cover books repeat title and author twice ("Persuasion Jane Austen Persuasion Jane Austen · 1817"). Hide the cover text from assistive tech.
-- [ ] C52 · P3 · Splash: "Enter", the purpose line and the Gallery/Library/Study links sit on bright fresco steps with weak contrast, and the links are about 20 px tall. Add a soft dark gradient and make targets at least 44 px.
-- [ ] C53 · P3 · 1024 px: the left-edge Switch spaces tab is only about 6 px from the first Gallery column.
+- [x] C12 · P2 · Three toggles for the Study archive; edge tab floats over dialogs
+- [x] C19 · P2 · Crowded collection controls on phone
+- [x] C23 · P2 · "↑ Search & filters" button covers text
+- [x] C24 · P2 · Gallery search empty state is a dead end
+- [x] C33 · P3 · Desktop: the Spaces button's text sits on a busy art thumbnail with weak contrast.
+- [x] C35 · P3 · Passage, phone: the progress dashes between "01" and "03" don't render.
+- [x] C40 · P3 · Gallery, desktop: with search open, "Deep search ↗" almost touches the Spaces button.
+- [x] C42 · P3 · Gallery › Collections: the drag handle is announced as "⠿". Add an aria-label such as "Reorder Lazi's List".
+- [x] C46 · P3 · Library: accessible names on generated-cover books repeat title and author twice ("Persuasion Jane Austen Persuasion Jane Austen · 1817"). Hide the cover text from assistive tech.
+- [x] C52 · P3 · Splash: "Enter", the purpose line and the Gallery/Library/Study links sit on bright fresco steps with weak contrast, and the links are about 20 px tall. Add a soft dark gradient and make targets at least 44 px.
+- [x] C53 · P3 · 1024 px: the left-edge Switch spaces tab is only about 6 px from the first Gallery column.
 
 ## 4. Markup and reader checks (5)
 
@@ -139,3 +139,32 @@ First verification: C06 stayed at 1189px with and without results. C15 title rec
 - C22 Verified dates for 6, 1497 and 2680 on desktop and Meditations at 390px. Composition or speech dates use separate labels. Timeline uses 175 as midpoint for 170–180 CE.
 - C44 Cleaned 68 catalogue labels and linked Study and cover records. Checked Peasant Blouse in desktop search and viewer.
 - C45 Source confirmed by https://openaccess-api.clevelandart.org/api/artworks/143792. Kept the documented date range and identified Iran or Iraq as the region.
+
+### Phase 3 reproduction on a975744
+
+- C12 New study board leaves the switcher above the scrim. It opens Spaces, so the duplicate archive claim is inaccurate.
+- C19 Navigate at 390 and 500 shows a redundant Collection pill and creation actions without quick search.
+- C23 Page Down puts the return button over a jacket. The exact text covered depends on scroll position.
+- C24 A nonsense query leaves the full collection count with no recovery action.
+- C33 Busy thumbnail behind white type. C40 measured 12px to Spaces at 1280, a spacing preference.
+- C35 At 360 the numbers show without lines. C53 at 1024 the gutter leaves about 4px beside the switcher.
+- C42 Collections exposes only a grip symbol. C46 Persuasion repeats details within the accessibility tree although its button name is already correct.
+- C52 Existing gradient and 43.6px link boxes on desktop. Partial reproduction only.
+
+### Phase 3 first visual pass
+
+Confirmed C23, C33, C35, C40, C42, C46, C52 and C53. Retesting C12 for the native dialog, C19 at 390px for clipped totals and C24 for the unfiltered count.
+
+### Phase 3 local verification · f220cf2
+
+- C12 Desktop New Nodus scrim hides Spaces until dismissal. Spaces and Archive serve different purposes.
+- C19 390 and 500px narrow Gallery shows search and one collection selector. Creation actions appear in Collections.
+- C23 Desktop Page Down shows the return arrow beside the last jacket in the gutter.
+- C24 Desktop and 390px show zero works, Clear search and Deep search. Clearing restores artwork.
+- C33 Desktop Gallery and Study show white lettering on dimmed artwork.
+- C35 360x640 shows all three lines between counters.
+- C40 Desktop search gap increased from 12 to 22px.
+- C42 Desktop Collections retains its grips with Reorder plus collection name in the accessibility snapshot.
+- C46 Desktop Persuasion jacket visually intact, decorative cover marked aria-hidden, button retains title, author and year. No screen reader session.
+- C52 Desktop gradient strengthened. Library link measured 44px high.
+- C53 1024px screenshot shows the first column at 48px with a 22px gap.
