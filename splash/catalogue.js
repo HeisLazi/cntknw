@@ -167,7 +167,12 @@ if(desktopMenu){
    if(!strip.hidden)finish(false)
   }
  },true)
- const empty=node(document.body,'p','No matching artwork.','quickEmpty')
+ const empty=node(document.body,'div','','quickEmpty')
+ node(empty,'p','0 works · No matching artwork.').setAttribute('role','status')
+ node(empty,'button','Clear search').onclick=()=>{
+  clearAtlas();quick.value='';atlasButton.textContent='Deep search ↗'
+  quickResults();quick.focus()
+ }
  empty.hidden=true
  let previous,frame
  function quickResults(){
@@ -192,9 +197,9 @@ if(desktopMenu){
   strip.hidden=empty.hidden=true
   head.classList.remove('searchingArt')
   lens.setAttribute('aria-expanded','false')
-  views.append(atlasButton)
+  const home=desktopMenu.matches?views:row;home.append(atlasButton)
   atlasButton.textContent=artFilter?'Deep search · '+artFilter.ids.size:'Deep search'
-  atlasButton.hidden=!artFilter
+  atlasButton.hidden=desktopMenu.matches&&!artFilter
   if(restore){
    state.active=previous.active;boardView=previous.board;browsing=previous.browsing
    render();scrollTo(0,previous.scroll);lens.focus()
@@ -230,15 +235,15 @@ if(desktopMenu){
  }
  function arrangeHeader(){
   const wide=desktopMenu.matches
-  views.hidden=lens.hidden=!wide
-  if(!wide){if(!strip.hidden)finish(true);row.append(atlasButton);atlasButton.hidden=false}
+  views.hidden=!wide;if(wide)strip.before(lens);else head.querySelector('.gTop').append(lens)
+  if(!strip.hidden)finish(true)
   if(wide){views.append(select,boardsTab,browse,atlasButton);atlasButton.hidden=!artFilter;actions.append(create,addArt)}
-  else{row.append(boardsTab,select,browse,create,addArt)}
+  else{row.append(boardsTab,select,browse,atlasButton);atlasButton.hidden=false;actions.append(create,addArt)}
  }
  updateMenu=()=>{
   atlasButton.classList.toggle("filtered",!!artFilter)
   atlasButton.hidden=strip.hidden&&desktopMenu.matches&&!artFilter;if(!strip.hidden)quickResults();collectionTab.hidden=!boardView||curatingArt
-  boardsTab.onclick=()=>switchView(desktopMenu.matches?true:!boardView)
+  boardsTab.onclick=()=>{if(!strip.hidden)finish(false);switchView(desktopMenu.matches?true:!boardView)}
  }
  desktopMenu.addEventListener('change',arrangeHeader)
  arrangeHeader()
@@ -271,7 +276,7 @@ function paintBoards(){
  const index=state.list.indexOf(b)
  const block=node(shelf,'section','','artShelf'),head=node(block,'div','','artHead')
  block.dataset.num=index
- const grip=node(head,'button','⠿','boardGrip');grip.draggable=true;grip.title='Drag to reorder collections'
+ const grip=node(head,'button','⠿','boardGrip');grip.setAttribute('aria-label','Reorder '+b.name);grip.draggable=true;grip.title='Drag to reorder collections'
  grip.ondragstart=e=>{dragRow=b;e.dataTransfer.setData('text/plain',b.name)}
  grip.ondragend=clearDrop
  const title=node(head,'button',b.name,'artTitle')
@@ -356,7 +361,7 @@ function clearDrop(){dragRow=dragArt=null;clearHints()}
 const studyArt=node($('view').querySelector('footer'),'button','Study ↗','studyArt')
 function positionGrid(){
  if(location.pathname.endsWith('art-grid.html')||boardView)return
- wall.style.cssText='position:relative;columns:auto!important;padding:0;margin:0 3vw 3vw'
+ wall.style.cssText='position:relative;columns:auto!important;padding:0;margin:0 max(3vw,min(48px,5vw)) 3vw'
  const width=wall.clientWidth
  if(!width)return
  const cols=width<550?2:width<880?3:4,gap=cols===2?10:18

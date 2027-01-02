@@ -176,3 +176,25 @@ html[data-ui=cream] dialog.deepDesk{background:#f5eedf;color:#30261e}
 }
 
 body #atlas .spinhelp:is([hidden],:not(:has(svg))){display:none!important}
+
+.quickEmpty{text-align:center;margin:9vh auto;font:italic 20px Georgia}
+.quickEmpty button{font:16px Georgia;color:inherit;background:none;border:1px solid #ae967888;padding:12px 18px;border-radius:26px}
+@media(min-width:761px){
+ .searchingArt .artQuick{margin-right:10px}
+ .searchingArt .galleryViews{position:static;transform:none;margin-right:auto}
+}
+@media(max-width:760px){
+ body>header .gTabs,body>header .gRow strong,.searchingArt .gRow{display:none}
+ .gTop .galleryLens{order:1;width:44px;height:44px;background:none;border:none;color:inherit}
+ .galleryLens svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.5}
+ .artQuick:not([hidden]),body.boardsOpen .collectionActions{display:flex;align-items:center;justify-content:center;gap:12px}
+ .collectionActions{padding:12px}
+ .artQuick input,.artQuick button,.collectionActions button{font:16px Georgia;background:none;color:inherit;border:none;min-height:44px}
+ .artQuick input{min-width:0;flex:1;border-bottom:1px solid}
+ .artQuick output{display:none}
+ .gRow select{min-width:0;flex:1}
+}
+
+.gRow .atlasEntry:not(.filtered),.searchingArt .galleryViews select{display:none}
+@media(min-width:960px){.searchingArt .artQuick output{display:block}}
+@media(max-width:760px){.gRow .atlasEntry.filtered{order:5}.gRow select{max-width:100%}}

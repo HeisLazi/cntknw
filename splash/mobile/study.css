@@ -166,7 +166,7 @@ aside .row img{pointer-events:none}
 
 .studio.desktop #pass{position:relative;width:78px;height:44px;flex:none}
 .studio.desktop #pass img{display:block;width:100%;height:100%}
-.studio.desktop #pass span{position:absolute;inset:0;display:grid;place-items:center;background:#10090066;color:white;font:italic 17px Georgia;text-shadow:0 1px 4px black}
+.studio.desktop #pass span{position:absolute;inset:0;display:grid;place-items:center;background:#100900a8;color:white;font:italic 17px Georgia;text-shadow:0 1px 4px black}
 
 .tones{display:flex;align-items:center;justify-content:center;gap:4px}
 .tones button{display:flex;align-items:center;gap:6px;padding:0 6px;min-height:44px;font:15px Georgia;color:inherit}

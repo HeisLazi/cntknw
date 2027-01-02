@@ -75,7 +75,7 @@ body:not(.open) #rail{visibility:hidden}
  body.open #shade{display:block!important;z-index:11}
  #rail #appearance{display:none}
 }
-body.artViewing #passage{display:none!important}
+body.studySpace.studyDialog #passage,body.artViewing #passage{display:none!important}
 </style><button id="passage" title="Switch spaces (Q)" aria-label="Switch spaces" aria-controls="rail"><svg viewBox="0 0 16 20"><path d="M2 4v12M7 5l5 5-5 5"/></svg></button>
 <div id=frames></div><div id=shade></div><div id=rail hidden></div><nav id=mobileTabs aria-label="Spaces"></nav>
 <div id=surface hidden><div id=orbit><svg viewBox="0 0 326 326"></svg><div id=hub>Cancel</div></div></div>
@@ -142,6 +142,7 @@ tips.onclick=()=>{
  doc?.getElementById('spaceTips')?.showModal()
 }
 function show(right=false){
+ if(current===2&&document.body.classList.contains('studyDialog'))return
  if(opened)return
  rail.hidden=mode==='E';rail.inert=rail.hidden;rail.classList.toggle('right',right);opened=true;document.body.classList.add('open')
  if(mode!=='E'){rail.append(appearance,utilities);[...rail.querySelectorAll(':scope > button:not(#tips)')].forEach((b,i)=>b.classList.toggle('active',i===current));return}
@@ -175,6 +176,12 @@ function radial(mouse){
  closeNav();mode='E';rail.hidden=true;held=true;mid=mouse;show()
 }
 function bind(w){
+ if(w===frames[2]?.contentWindow){
+  const doc=w.document
+  const sync=()=>document.body.classList.toggle('studyDialog',!!doc.querySelector('body[data-study-dialog],dialog[open]'))
+  new MutationObserver(sync).observe(doc,{subtree:true,attributes:true,attributeFilter:['data-study-dialog','open']})
+  sync()
+ }
  w.addEventListener('pointermove',move,true)
  w.addEventListener('wheel',e=>{
   if(!opened||mode!=='D'||e.ctrlKey||e.metaKey||!e.deltaY)return

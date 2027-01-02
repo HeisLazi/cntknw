@@ -531,7 +531,7 @@ function renderBatch(ids){
  return paintBatch(ids,!desk&&!showingShelves&&way===0)
 }
 function paintBatch(ids,batch=true){
- grid.innerHTML=ids.slice(0,batch?limit:undefined).map(i=>'<button class="vol '+(i===id?'chosen':'')+'" data-id="'+i+'"><div class=cover data-genre="'+books[i][3]+'"><img loading="lazy" alt="" referrerpolicy="no-referrer" data-jacket="'+books[i][0]+'"><span style="font-size:'+(i>=12?(books[i][1].length>26?11:14):[1,10].includes(i)?13:16)+'cqw">'+books[i][1]+'</span><i>'+books[i][2]+'</i></div><strong>'+books[i][1]+'</strong><em>'+books[i][2]+(!desk&&meta[i][4]?' · '+(pub[books[i][0]]?.label||meta[i][4]):'')+'</em></button>').join('')
+ grid.innerHTML=ids.slice(0,batch?limit:undefined).map(i=>'<button class="vol '+(i===id?'chosen':'')+'" data-id="'+i+'"><div class=cover aria-hidden="true" data-genre="'+books[i][3]+'"><img loading="lazy" alt="" referrerpolicy="no-referrer" data-jacket="'+books[i][0]+'"><span style="font-size:'+(i>=12?(books[i][1].length>26?11:14):[1,10].includes(i)?13:16)+'cqw">'+books[i][1]+'</span><i>'+books[i][2]+'</i></div><strong>'+books[i][1]+'</strong><em>'+books[i][2]+(!desk&&meta[i][4]?' · '+(pub[books[i][0]]?.label||meta[i][4]):'')+'</em></button>').join('')
  for(const el of grid.querySelectorAll('[data-id]'))el.dataset.fav=store.fav.includes(+el.dataset.id)
  if(batch&&ids.length>limit){
   const more=document.createElement('button')
@@ -3733,7 +3733,7 @@ grid.parentElement.addEventListener('click',e=>{
 },true)
 
 const backTop=document.createElement('button')
-backTop.id='backToSearch';backTop.textContent='↑ Search & filters'
+backTop.id='backToSearch';backTop.textContent='↑';backTop.title='Search & filters';backTop.setAttribute('aria-label',backTop.title)
 document.body.append(backTop)
 backTop.onclick=()=>{window.scrollTo(0,0);input.focus({preventScroll:true})}
 function checkScroll(){backTop.hidden=scrollY<innerHeight*.6||desk}
