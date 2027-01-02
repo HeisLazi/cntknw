@@ -179,13 +179,13 @@
 - **Where:** Home.
 - **Problem:** "cntknw" on the splash and "Gallery" inside the passage iframe.
 - **Fix:** One h1 per page.
-- **Status:** Open
+- **Status:** e8d928d · No duplicate within either document. Desktop splash and Passage each expose one active heading. Preserved both.
 
 ### C27 · Meta and title inconsistencies
 - **Where:** `<head>` of home and the space pages.
 - **Problem:** The meta description starts lowercase and differs from the on-page line ("Explore art, read books and keep a journal."). Tab titles switch between "CNTKNW" (home, Account) and "cntknw" (Gallery, Library, Study). The passage keeps one URL (`#passage`) and title for all three slides. An `html lang` attribute could not be confirmed.
 - **Fix:** Capitalise and align the description, pick one brand casing for titles, and set `lang="en"`.
-- **Status:** Open (wording, owner to confirm)
+- **Status:** e8d928d · Desktop description matches existing splash line. Verified English, uppercase Library branding and Gallery, Library and Study slide titles. Kept the shared Passage URL.
 
 ---
 
@@ -220,9 +220,12 @@ Each line is one finding. Open unless individually noted.
 - **C46** Library: accessible names on generated-cover books repeat title and author twice ("Persuasion Jane Austen Persuasion Jane Austen · 1817"). Hide the cover text from assistive tech.
   - f220cf2 · Desktop Persuasion jacket visually intact, decorative cover marked aria-hidden, button retains title, author and year. No screen reader session.
 - **C47** Audiobook lengths use two formats: "1:21:50" in one panel, "09:30:14" in another.
+  - e8d928d · Desktop panels show Sleepy Hollow 01:21:50 and Dorian Gray 09:30:14. Display padding only, original durations unchanged.
 - **C48** Reader at 500 px: "Dictionary" is larger than "Contents" and "Highlights", and "Study this book" wraps onto a second row.
 - **C49** Reader: the drop cap leaves a visible gap ("T he artist…"). Tighten its margin.
+  - e8d928d · Desktop Dorian Gray preface checked visually at 0.045em drop-cap spacing.
 - **C50** Stray characters in the markup: a lone "→" after the sign-in form, a lone "·" at the end of the Library frame, a lone "⌄" after the Reading desk tabs, and an empty paragraph under "Sign in to sync".
+  - e8d928d · Desktop and 390px account layouts retain visible arrows and creation instructions. Desktop desk and Library snapshots omit orphan punctuation. Player still shows Part 1 · 03:16.
 - **C51** Sign-in, desktop: the right column starts high and leaves a large empty area below. Centre it vertically.
 - **C52** Splash: "Enter", the purpose line and the Gallery/Library/Study links sit on bright fresco steps with weak contrast, and the links are about 20 px tall. Add a soft dark gradient and make targets at least 44 px.
   - f220cf2 · Desktop gradient strengthened. Library link measured 44px high.

@@ -53,11 +53,11 @@ Reproduce obstruction, overflow, contrast and screen reader failures. Keep the e
 
 Inspect semantic headings, metadata, stray glyphs and spacing. Check audio duration values separately from display formatting.
 
-- [ ] C26 · P2 · Two h1 headings on the homepage
-- [ ] C27 · P2 · Meta and title inconsistencies
-- [ ] C47 · P3 · Audiobook lengths use two formats: "1:21:50" in one panel, "09:30:14" in another.
-- [ ] C49 · P3 · Reader: the drop cap leaves a visible gap ("T he artist…"). Tighten its margin.
-- [ ] C50 · P3 · Stray characters in the markup: a lone "→" after the sign-in form, a lone "·" at the end of the Library frame, a lone "⌄" after the Reading desk tabs, and an empty paragraph under "Sign in to sync".
+- [x] C26 · P2 · Two h1 headings on the homepage
+- [x] C27 · P2 · Meta and title inconsistencies
+- [x] C47 · P3 · Audiobook lengths use two formats: "1:21:50" in one panel, "09:30:14" in another.
+- [x] C49 · P3 · Reader: the drop cap leaves a visible gap ("T he artist…"). Tighten its margin.
+- [x] C50 · P3 · Stray characters in the markup: a lone "→" after the sign-in form, a lone "·" at the end of the Library frame, a lone "⌄" after the Reading desk tabs, and an empty paragraph under "Sign in to sync".
 
 ## 5. Optional visual polish (15)
 
@@ -168,3 +168,21 @@ Confirmed C23, C33, C35, C40, C42, C46, C52 and C53. Retesting C12 for the nativ
 - C46 Desktop Persuasion jacket visually intact, decorative cover marked aria-hidden, button retains title, author and year. No screen reader session.
 - C52 Desktop gradient strengthened. Library link measured 44px high.
 - C53 1024px screenshot shows the first column at 48px with a 22px gap.
+
+### Phase 4 reproduction on 796d4e6
+
+- C26 One h1 per document. Only the active one appears in the accessibility snapshot.
+- C27 English already set. Home description differs from splash, Library tab reverts to lowercase and Passage title stays unchanged on slide 2.
+- C47 Sleepy Hollow 1:21:50 and Dorian Gray 09:30:14 use different hour padding.
+- C49 Dorian Gray preface shows a gap after the floated T.
+- C50 Accessibility snapshots expose generated punctuation from inactive controls plus the empty sign-in introduction.
+
+First pass verified C26, C27 and C47. C49 needs a little more breathing room. C50 removed the orphan glyphs but merged the active part number and duration in the accessibility snapshot. Retest both states.
+
+### Phase 4 local verification · e8d928d
+
+- C26 No duplicate within either document. Desktop splash and Passage each expose one active heading. Preserved both.
+- C27 Desktop description matches existing splash line. Verified English, uppercase Library branding and Gallery, Library and Study slide titles. Kept the shared Passage URL.
+- C47 Desktop panels show Sleepy Hollow 01:21:50 and Dorian Gray 09:30:14. Display padding only, original durations unchanged.
+- C49 Desktop Dorian Gray preface checked visually at 0.045em drop-cap spacing.
+- C50 Desktop and 390px account layouts retain visible arrows and creation instructions. Desktop desk and Library snapshots omit orphan punctuation. Player still shows Part 1 · 03:16.
