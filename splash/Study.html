@@ -117,8 +117,8 @@ let picked
 function checks(ids,selected){
 picked=new Set(selected)
 queueMicrotask(()=>{
-const root=D.querySelector('.pick');if(!ids.length){root.hidden=true;return}
-root.innerHTML='<div class=searchline><input id=findSource placeholder="Search titles, quotes, authors or notes…" aria-label="Search sources"><label class="sourceFilter">Sort by<select id=sortSources><option>Recent</option><option>Title</option><option>Oldest</option></select></label></div><div class=selectors><label class="sourceFilter">Item type<select id=typesSource><option value="">All types</option></select></label><label class="sourceFilter">Study board<select id=folderSource><option value="">All study boards</option></select></label><button type=button id=stars>★ Favourites</button><button type=button id=only></button></div><div id=matches></div><div id=pager><button type=button id=prior>←</button><small id=total></small><button type=button id=after>→</button></div>'
+const root=D.querySelector('.pick');if(!ids.length){root.innerHTML='<p class=emptySources>No other items in Materia yet.</p>';return}
+root.innerHTML='<div class=searchline><input id=findSource placeholder="Search titles, quotes, authors or notes…" aria-label="Search sources"><label class="sourceFilter">Sort by<select id=sortSources><option>Recent</option><option>Title</option><option>Oldest</option></select></label></div><div class=selectors><label class="sourceFilter">Item type<select id=typesSource><option value="">All types</option></select></label><label class="sourceFilter">Study board<select id=folderSource><option value="">All study boards</option></select></label><button type=button id=stars aria-pressed=false>★ Favourites</button><button type=button id=only aria-pressed=false></button></div><div id=matches></div><div id=pager><button type=button id=prior aria-label="Previous results">←</button><small id=total></small><button type=button id=after aria-label="Next results">→</button></div>'
 for(let t of new Set(ids.map(i=>items[i].t)))$('typesSource').add(new Option(t,t))
 s.folders.forEach((f,k)=>$('folderSource').add(new Option(f.n,k)))
 let page=0,only=false,stars=false
@@ -129,13 +129,13 @@ let words=$('findSource').value.toLowerCase().trim().split(/\s+/),t=$('typesSour
 let results=lookup.filter(([i,str])=>(!only||picked.has(i))&&(!stars||items[i].fav)&&(!scope||scope.has(i))&&(!t||items[i].t===t)&&words.every(w=>str.includes(w))).map(a=>a[0]).sort((i,j)=>order==='Title'?items[i].n.localeCompare(items[j].n):(items[j].time-items[i].time)*(order==='Recent'?1:-1))
 page=Math.min(page,Math.max(0,Math.ceil(results.length/20)-1))
 $('total').textContent=results.length?(page*20+1)+'–'+Math.min(results.length,page*20+20)+' of '+results.length:'No results'
-$('only').textContent='Linked ('+picked.size+')';$('prior').disabled=!page;$('after').disabled=results.length<=(page+1)*20
+$('only').textContent='Linked ('+picked.size+')';$('pager').hidden=results.length<=20&&results.length>0;$('prior').disabled=!page;$('after').disabled=results.length<=(page+1)*20
 $('matches').innerHTML=results.slice(page*20,page*20+20).map(i=>'<label><input type=checkbox value="'+i+'" '+(picked.has(i)?'checked':'')+'>'+thumb(items[i])+'<span>'+esc(items[i].n)+'<em>'+items[i].t+' · '+esc(items[i].src)+'</em></span></label>').join('')||'<p>Try another word or clear a filter.</p>'
 $('matches').scrollTop=0
 }
 $('matches').onchange=e=>{let i=+e.target.value;e.target.checked?picked.add(i):picked.delete(i);$('only').textContent='Linked ('+picked.size+')';if(only)draw(false)}
-$('stars').onclick=e=>{stars=!stars;e.target.classList.toggle('pressed',stars);draw()}
-$('only').onclick=e=>{only=!only;e.target.classList.toggle('pressed',only);draw()}
+$('stars').onclick=e=>{stars=!stars;e.target.setAttribute('aria-pressed',stars);e.target.classList.toggle('pressed',stars);draw()}
+$('only').onclick=e=>{only=!only;e.target.setAttribute('aria-pressed',only);e.target.classList.toggle('pressed',only);draw()}
 $('prior').onclick=()=>{page--;draw(false)};$('after').onclick=()=>{page++;draw(false)}
 $('findSource').oninput=()=>draw();$('typesSource').onchange=$('folderSource').onchange=$('sortSources').onchange=()=>draw()
 $('findSource').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()}
@@ -309,20 +309,68 @@ let o=items[i]||{n:'',t:kind,p:26,d:'',src:'',refs:kind==='Idea'&&chosen!=null?[
 const owner=localStorage.getItem('cnt.owner')||'guest'
 const draftKey=o.t==='Note'&&!o.anchor?'cnt.study.draft.v1:'+owner+':'+(items[i]?'item:'+i:'board:'+s.folder):null
 const original=items[i],initial={...o}
+o={...o}
 let recovered=null,failed=false,committed=false,record=()=>{}
 if(draftKey){
- o={...o}
  try{recovered=JSON.parse(localStorage.getItem(draftKey))}catch{}
  if(recovered&&recovered.base===(o.time||0)){
-  const {n,d,src,rich,refs}=recovered
-  o={...o,n,d,src,rich,refs}
+  const {n,d,src,rich,refs,workspace}=recovered
+  o={...o,n,d,src,rich,refs,workspace}
  }else recovered=null
 }
-pop('<small>'+(items[i]?'Edit':'New')+' · '+o.t+'</small><form><input id=name required maxlength=75 placeholder="Title" value="'+esc(o.n)+'"><textarea id=body required placeholder="'+(o.t==='Quote'?'Exact words…':'Your thoughts…')+'">'+esc(o.d)+'</textarea><input id=source placeholder="Source, chapter or page" '+(o.t==='Quote'?'required':'')+' value="'+esc(o.src)+'">'+(['Book','Artwork','Drawing'].includes(o.t)?'<label>Cover or artwork <input id=file type=file accept="image/jpeg,image/png,image/webp"></label>':'')+'<p>Linked sources</p><div class="pick short">'+checks(all().filter(j=>j!==i),o.refs)+'</div><button class=primary>Save '+o.t.toLowerCase()+'</button></form>')
+pop('<small>'+(items[i]?'Edit':'New')+' · '+o.t+'</small><form><input id=name required maxlength=75 placeholder="Title" value="'+esc(o.n)+'"><textarea id=body required placeholder="'+(o.t==='Quote'?'Exact words…':'Your thoughts…')+'">'+esc(o.d)+'</textarea><input id=source placeholder="Source, chapter or page" '+(o.t==='Quote'?'required':'')+' value="'+esc(o.src)+'">'+(['Book','Artwork'].includes(o.t)?'<label class=upload><input id=file type=file accept="image/jpeg,image/png,image/webp"><img hidden alt="Selected image"><span>Choose image</span><small>JPG, PNG or WebP · up to 900 KB</small></label>':'')+'<p>Linked sources</p><div class="pick short">'+checks(all().filter(j=>j!==i),o.refs)+'</div><button class=primary>Save '+o.t.toLowerCase()+'</button></form>')
 
 let text=$('body'),form=D.querySelector('form'),box=document.createElement('div'),button=form.querySelector('.primary')
 box.className='compose';form.append(box);box.append($('name'),$('source'))
-if($('file'))box.append($('file').parentElement)
+const standalone=!o.anchor&&['Note','Drawing'].includes(o.t)
+const controls=document.createElement('div')
+controls.className='editorBar'
+controls.append(D.querySelector('small'))
+const links=document.createElement('button')
+links.type='button'
+links.textContent='Sources';links.setAttribute('aria-label','Linked sources')
+links.setAttribute('aria-expanded','false')
+links.onclick=()=>links.setAttribute('aria-expanded',String(form.classList.toggle('linking')))
+form.id='itemEditor';button.setAttribute('form',form.id)
+controls.append(links,button)
+if(innerWidth<650){button.textContent='Save';controls.firstChild.textContent=o.t}
+D.prepend(controls)
+const meta=document.createElement('div')
+meta.className='itemMeta'
+meta.append($('name'),$('source'))
+box.prepend(meta)
+$('name').setAttribute('aria-label','Title')
+$('source').setAttribute('aria-label','Source, chapter or page')
+if($('file')){
+ const input=$('file'),label=input.parentElement,img=label.querySelector('img')
+ box.append(label)
+ let url
+ const preview=src=>{
+  img.hidden=!src
+  if(src)img.src=src
+  label.querySelector('span').textContent=src?'Change image':'Choose image'
+ }
+ preview(o.image)
+ input.onchange=()=>{
+  if(url)URL.revokeObjectURL(url)
+  const file=input.files[0]
+  if(file&&(file.size>900000||!['image/jpeg','image/png','image/webp'].includes(file.type))){
+   input.value=''
+   label.querySelector('small').textContent='Choose a JPG, PNG or WebP under 900 KB.'
+   preview(o.image)
+   return
+  }
+  url=file&&URL.createObjectURL(file)
+  preview(url||o.image)
+  label.querySelector('small').textContent=file?file.name:'JPG, PNG or WebP · up to 900 KB'
+ }
+ D.addEventListener('close',()=>{if(url)URL.revokeObjectURL(url)},{once:true})
+}
+let frame,work=o.workspace
+if(standalone){
+ D.classList.add('fullStudio')
+ controls.firstChild.textContent=o.t==='Drawing'?'Sketchboard':'Journal'
+}
 let area=null
 if(!o.anchor){
  text.hidden=true;text.required=false
@@ -330,16 +378,16 @@ if(!o.anchor){
  area=$('draft');if(o.rich)area.innerHTML=cleanNote(o.rich);else area.textContent=o.d
  const sync=()=>{text.value=area.innerText;$('countWords').textContent=(text.value.trim().match(/\S+/g)||[]).length+' words'}
  area.oninput=()=>{sync();record()};area.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};area.ondrop=e=>e.preventDefault()
- let dispose=formatBar($('styles'),()=>area,()=>{sync();record()});D.addEventListener('close',dispose,{once:true})
- sync();box.querySelector('.endDraft').append(button)
-}else box.append(text,button)
+ if(!standalone){const dispose=formatBar($('styles'),()=>area,()=>{sync();record()});D.addEventListener('close',dispose,{once:true})}
+ sync()
+}else box.append(text)
 if(draftKey){
  const title=$('name'),source=$('source'),status=$('countWords')
  status.setAttribute('role','status')
  if(recovered)status.textContent='Draft restored'
  record=()=>{
   if(committed||!form.isConnected)return
-  const data={base:initial.time||0,n:title.value,d:area.innerText,src:source.value,rich:cleanNote(area.innerHTML),refs:picks()}
+  const data={base:initial.time||0,n:title.value,d:standalone?text.value:area.innerText,src:source.value,rich:cleanNote(area.innerHTML),refs:picks(),workspace:work}
   const blank=!original&&![data.n,data.d,data.src].some(v=>v.trim())&&!data.refs.length
   try{
    if(blank)localStorage.removeItem(draftKey)
@@ -358,22 +406,78 @@ if(draftKey){
  $('close').addEventListener('click',guard,true)
  D.addEventListener('close',()=>D.removeEventListener('cancel',guard),{once:true})
 }
+if(standalone){
+ frame=document.createElement('iframe')
+ frame.title=controls.firstChild.textContent
+ const loading=document.createElement('span')
+ loading.className='loadingStudio';loading.setAttribute('role','status')
+ loading.textContent='Opening '+frame.title+'…'
+ box.append(loading)
+ button.disabled=true
+ const drawing=o.t==='Drawing'
+ let ready=false
+ frame.studyItem={
+  theme:document.documentElement.dataset.ui||'dark',drawing,
+  data:structuredClone(work||{entries:[{kind:'Note',text:o.d,rich:o.rich||'',k:0,p:0}]}),
+  close:()=>$('close').click(),
+  ready(){ready=true;button.disabled=false;loading.remove()},
+  update(state){
+   work={entries:state.entries,map:state.map,drawing:state.drawing}
+   if(!ready)return
+   if(drawing&&button.textContent==='Draw first')button.textContent='Save'
+   const entries=state.entries||[]
+   area.replaceChildren()
+   for(const entry of entries){
+    const el=document.createElement(({ 'Heading 1':'h1','Heading 2':'h2','Heading 3':'h3','Quote':'blockquote'})[entry.kind]||'div')
+    if(entry.rich)el.innerHTML=cleanNote(entry.rich)
+    else el.textContent=entry.text
+    area.append(el)
+   }
+   text.value=entries.map(e=>e.text).join('\n')
+   record()
+  }
+ }
+ const narrow=matchMedia('(max-width:760px)').matches
+ if(narrow)frame.onload=()=>{
+  const doc=frame.contentDocument
+  const css=doc.createElement('link')
+  css.rel='stylesheet';css.href='/mobile/mobile-reader.css'
+  css.onload=()=>frame.contentWindow.dispatchEvent(new Event('resize'))
+  doc.head.append(css)
+  const script=doc.createElement('script')
+  script.src='/mobile/mobile-reader.js';doc.body.append(script)
+ }
+ frame.src=narrow?'mobile/study-reader.html':'Reader.html'
+ box.append(frame)
+ D.addEventListener('close',()=>frame.remove(),{once:true})
+}
+form.addEventListener('invalid',()=>{if(form.classList.contains('linking')&&innerWidth<=850)links.click()},true)
+if(innerWidth>760)$('name').focus()
 if(o.anchor){$('body').readOnly=true;$('source').readOnly=true}
-D.querySelector('form').onsubmit=async e=>{e.preventDefault();if(area){area.oninput();if(!text.value.trim()){area.focus();return}}if(!$('name').value.trim()||!$('body').value.trim()||(o.t==='Quote'&&!$('source').value.trim()))return
+D.querySelector('form').onsubmit=async e=>{e.preventDefault();if(standalone){
+ if(o.t==='Note'&&!text.value.trim()){if(form.classList.contains('linking'))links.click();frame.contentDocument.querySelector('.writeArea')?.focus();return}
+ if(o.t==='Drawing'){
+ const canvas=frame.contentDocument.getElementById('drawing')
+ if(!work?.map?.items?.length&&!o.image){if(form.classList.contains('linking'))links.click();button.textContent='Draw first';frame.focus();return}
+ if(canvas?.width){const thumb=document.createElement('canvas');thumb.width=680;thumb.height=Math.max(1,Math.round(680*canvas.height/canvas.width));thumb.getContext('2d').drawImage(canvas,0,0,thumb.width,thumb.height);o.image=thumb.toDataURL('image/webp',.8)}
+ text.value=text.value.trim()||$('name').value
+ }
+ o.workspace=work
+}else if(area){area.oninput();if(!text.value.trim()){if($('file')&&($('file').files.length||o.image))text.value=$('name').value;else{area.focus();return}}}if(!$('name').value.trim()||!$('body').value.trim()||(o.t==='Quote'&&!$('source').value.trim()))return
 let file=$('file')?.files[0];if(file){if(file.size>900000||!['image/jpeg','image/png','image/webp'].includes(file.type))return alert('Choose a JPG, PNG or WebP under 900 KB.');o.image=await new Promise(r=>{let f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(file)})}
-if(area)o.rich=cleanNote(area.innerHTML);Object.assign(o,{n:$('name').value.trim(),d:$('body').value.trim(),src:$('source').value.trim()||'Journal',refs:picks(),time:Date.now()})
+if(area)o.rich=cleanNote(area.innerHTML);Object.assign(o,{n:$('name').value.trim(),d:$('body').value.trim(),src:$('source').value.trim()||(o.t==='Drawing'?'Sketchboard':o.t==='Note'?'Journal':o.t),refs:picks(),time:Date.now()})
 if(committed)return
 if(!items[i]){i=items.push(o)-1;folder()?.ids.push(i)}
 else items[i]=o
-if(draftKey){
+{
  if(!save()){
   if(original)items[i]=original
   else{items.pop();folder()?.ids.pop();i=-1}
-  $('countWords').textContent='Note not saved'
+  if($('countWords'))$('countWords').textContent='Not saved'
   return
  }
  committed=true
- try{localStorage.removeItem(draftKey)}catch{}
+ if(draftKey)try{localStorage.removeItem(draftKey)}catch{}
 }
 D.close();reset(i)}
 }

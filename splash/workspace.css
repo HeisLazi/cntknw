@@ -139,3 +139,92 @@ html[data-ui=dark] body.phoneStudy #detail :is(small,h2,p,label,#close){color:in
 html[data-ui=dark] body.phoneStudy #detail .primary{background:#efd9b8;color:#282019}
 
 html[data-ui=dark] body.phoneStudy #detail #findSource{background:#39332b;color:#fff2df}
+
+/* Study creation and the shared Materia picker */
+#detail{--rule:color-mix(in srgb,currentColor 19%,transparent);--wash:color-mix(in srgb,currentColor 5%,transparent)}
+body #detail:is(.writing,:has(.nodusForm)){border:none;box-sizing:border-box;border-radius:0;color:inherit}
+body #detail.writing[open]{display:flex;flex-direction:column;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;overflow:hidden}
+#detail.writing .editorBar{display:flex;align-items:center;gap:22px;padding:0 72px 0 3vw;min-height:68px;border-bottom:1px solid var(--rule)}
+#detail.writing .editorBar small{margin:0 auto 0 0;font:italic 21px Georgia;text-transform:none;letter-spacing:0}
+#detail.writing #close{top:13px;right:15px;width:40px;height:40px}
+#detail.writing .editorBar button{margin:0;font:italic 16px Georgia;white-space:nowrap}
+#detail.writing .editorBar .primary{padding:10px 20px;border-radius:30px}
+#detail.writing .editorBar [aria-expanded=true]{text-decoration:underline;text-underline-offset:5px}
+#detail.writing #itemEditor{display:flex;flex:1;min-height:0;gap:0;margin:0;position:relative}
+#detail.writing #itemEditor>p,#detail.writing #itemEditor:not(.linking)>.pick,#detail.fullStudio .compose>:is(#styles,#draft){display:none!important}
+#detail.writing #itemEditor>.pick{width:clamp(355px,33vw,490px);padding:24px;border-right:1px solid var(--rule);overflow:auto;flex-shrink:0}
+#detail.writing #itemEditor .compose{flex:1;min-height:0;overflow:auto;order:1;border:0;padding:0 max(5vw,calc((100% - 830px)/2)) 35px;gap:16px}
+#detail.writing #itemEditor.linking .compose{padding-inline:4vw}
+#detail.writing.fullStudio #itemEditor .compose{padding:0;gap:0}
+#detail.writing .itemMeta{display:flex;align-items:baseline;gap:20px;padding:24px 0 14px;border-bottom:1px solid var(--rule)}
+#detail.fullStudio .itemMeta{padding:12px 3vw}
+html body #detail.writing .itemMeta :is(#name,#source),html body #detail.writing #draft{background:transparent!important;border:0;margin:0;padding:0;min-width:0;color:inherit}
+#detail.writing .itemMeta #name{font:clamp(26px,3vw,40px)/1.2 Georgia;flex:2}
+#detail.fullStudio .itemMeta #name{font-size:26px}
+#detail.writing .itemMeta #source{flex:1;text-align:right;font:italic 16px Georgia}
+#detail.writing iframe{width:100%;flex:1;border:none;min-height:0}
+#detail.writing #draft{flex:1 0 160px;font:20px/1.65 Georgia;outline:none;max-height:none}
+#detail.writing #styles{border-bottom:1px solid var(--rule);padding-bottom:10px}
+#detail.writing .endDraft{margin:0;padding:0}
+#detail.writing .upload{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;min-height:145px;flex-shrink:0;background:var(--wash);padding:20px 10px;text-align:center}
+#detail.writing .upload input{position:absolute;width:1px;height:1px;opacity:0}
+#detail.writing .upload:focus-within{outline:2px solid currentColor}
+#detail.writing .upload span{font:italic 17px Georgia;border:1px solid var(--rule);border-radius:24px;padding:9px 19px}
+#detail.writing .upload img{max-height:29vh;max-width:100%;object-fit:contain}
+#detail.writing .upload small{margin:0;letter-spacing:.04em;text-transform:none;overflow-wrap:anywhere}
+#detail.writing .upload:hover span{background:var(--wash);border-color:currentColor}
+html body #detail .pick,html body #detail .pick :is(label,select,input#findSource),html body #detail .nodusForm #name{background:transparent!important;color:inherit}
+#detail .pick{padding:0;border:none;box-sizing:border-box;container-type:inline-size}
+#detail .pick .searchline,#detail .pick .selectors{display:grid;grid-template-columns:minmax(0,1fr) 100px;align-items:end;gap:16px;margin:0 0 16px}
+#detail .pick .selectors{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) auto auto;gap:10px}
+#detail .pick .sourceFilter{display:grid;gap:4px;font:italic 14px Georgia;padding:0;margin:0;border:0}
+#detail .pick .sourceFilter select,#detail .pick #findSource,#detail .nodusForm #name{height:40px;box-sizing:border-box;border:0;border-bottom:1px solid var(--rule);padding:0 15px 0 0;margin:0;max-width:100%;font:15px Georgia;text-overflow:ellipsis}
+#detail .pick #findSource{font-style:italic}
+#detail .pick .selectors button{height:40px;min-height:0;margin:0;border:1px solid var(--rule);border-radius:24px;padding:0 13px;font:italic 15px Georgia}
+#detail .pick .selectors button.pressed{background:#ecd2ab;color:#282019}
+#detail .pick #matches{border-top:1px solid var(--rule);max-height:42dvh}
+#detail .pick #matches label{border-color:var(--rule)}
+#detail .pick #matches label:hover{background:var(--wash)!important}
+#detail .nodusForm #name{font-size:25px;height:54px}
+#detail .nodusForm p{font:italic 16px/1.5 Georgia;opacity:.8}
+#detail:has(.nodusForm){padding:clamp(20px,4vw,48px);max-height:92dvh;border-radius:12px}
+@container (max-width:510px){#detail .pick .selectors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){
+ #detail.writing .editorBar{gap:10px;padding:0 48px 0 15px;min-height:58px}
+ #detail.writing #close{top:9px;right:4px}
+ #detail.writing .editorBar small{font-size:16px}
+ #detail.writing .editorBar button{font-size:14px}
+ #detail.writing .editorBar .primary{padding:9px 13px}
+ #detail.writing .itemMeta{display:grid;gap:6px;padding:12px 0}
+ #detail.writing .itemMeta #source{text-align:left}
+ #detail.writing #itemEditor.linking .compose{display:none}
+ #detail.writing #itemEditor>.pick{width:100%;padding:20px}
+ #detail.writing #itemEditor{flex-direction:column}
+ #detail.writing #itemEditor .compose{padding-inline:16px}
+ #detail.writing .editorBar small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ #detail .pick .searchline{grid-template-columns:minmax(0,1fr) 85px}
+ #detail .pick #findSource{font-size:16px}
+}
+
+#detail.fullStudio .endDraft{display:none}
+#detail.writing.fullStudio .itemMeta{padding:12px 3vw}
+#detail.writing #name:focus{outline:none}
+#detail.writing .itemMeta:focus-within{border-color:currentColor}
+#detail.writing .editorBar button[aria-expanded]{border:none;padding-inline:6px}
+@media(max-width:650px){#detail.writing.fullStudio .itemMeta{padding:8px 16px}#detail.writing .editorBar small{font-size:18px}}
+
+#detail #pager[hidden]{display:none}
+#detail .pick #matches label em{color:inherit;opacity:.72}
+#detail .nodusForm #name:focus{outline:none;border-bottom-color:currentColor}
+#detail .nodusForm .primary{border-radius:26px;padding:11px 20px;font:italic 17px Georgia}
+body #detail:has(.nodusForm){border-radius:14px}
+#detail .pick .selectors .sourceFilter select{height:40px;margin:0;box-sizing:border-box}
+#detail .pick .selectors button:focus-visible,#detail .editorBar button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#detail.writing #itemEditor>.pick #matches{max-height:none}
+#detail.writing .editorBar .primary:disabled{opacity:.5}
+
+#detail .loadingStudio{position:absolute;top:50%;align-self:center;font:italic 18px Georgia;opacity:.72}
+@media(max-width:850px){
+ #detail.writing #itemEditor.linking .compose{display:flex;position:absolute;inset:0;visibility:hidden;pointer-events:none}
+ body.mix #detail:has(.nodusForm){inset:0;margin:auto;width:calc(100% - 24px);max-height:calc(100dvh - 32px);height:fit-content;box-sizing:border-box}
+}
