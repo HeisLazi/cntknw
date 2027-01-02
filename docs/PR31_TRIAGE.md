@@ -63,21 +63,21 @@ Inspect semantic headings, metadata, stray glyphs and spacing. Check audio durat
 
 Compare before and after screenshots. Keep these separate from functional fixes. Check readability and hit areas before styling.
 
-- [ ] C13 · P2 · Spaces menu opens far from its button
-- [ ] C18 · P2 · Four button styles in one action row
-- [ ] C21 · P2 · Inconsistent cover framing
-- [ ] C25 · P2 · Reading desk background doesn't match the book
-- [ ] C28 · P3 · Study empty state: "art." wraps alone onto its own line. Narrow the box or use `text-wrap: balance`.
-- [ ] C29 · P3 · Study: the Board view header starts at a different x position from the Read view (about 389 vs 534 px at 1440), so the title jumps between tabs.
-- [ ] C30 · P3 · Study: zoom (−/100%/+) and Map controls show before any board exists. Hide them until there is something to zoom.
-- [ ] C31 · P3 · Study archive drawer: "Favourites" and "Newest" look like plain text while "All types" is a pill. Style all three as controls.
-- [ ] C32 · P3 · Study: the "0" count next to "Archive" is a tiny superscript. Make it legible.
-- [ ] C36 · P3 · Passage: "PAUSE" and "SCROLL OR DRAG" use small uppercase sans-serif beside italic serif nav. "Scroll or drag" should read "Swipe" on touch.
-- [ ] C37 · P3 · Passage: the dark hover pill ("MAKE A MARK") is easy to miss on the light Study image.
-- [ ] C38 · P3 · Gallery search: the clear × is the browser's default blue. Style it to match.
-- [ ] C41 · P3 · Gallery › Collections: rows use the default grey scrollbar with arrow buttons. Style it thin and dark, or hide it and add arrows.
-- [ ] C48 · P3 · Reader at 500 px: "Dictionary" is larger than "Contents" and "Highlights", and "Study this book" wraps onto a second row.
-- [ ] C51 · P3 · Sign-in, desktop: the right column starts high and leaves a large empty area below. Centre it vertically.
+- [x] C13 · P2 · Spaces menu opens far from its button
+- [x] C18 · P2 · Four button styles in one action row
+- [x] C21 · P2 · Inconsistent cover framing
+- [x] C25 · P2 · Reading desk background doesn't match the book
+- [x] C28 · P3 · Study empty state: "art." wraps alone onto its own line. Narrow the box or use `text-wrap: balance`.
+- [x] C29 · P3 · Study: the Board view header starts at a different x position from the Read view (about 389 vs 534 px at 1440), so the title jumps between tabs.
+- [x] C30 · P3 · Study: zoom (−/100%/+) and Map controls show before any board exists. Hide them until there is something to zoom.
+- [x] C31 · P3 · Study archive drawer: "Favourites" and "Newest" look like plain text while "All types" is a pill. Style all three as controls.
+- [x] C32 · P3 · Study: the "0" count next to "Archive" is a tiny superscript. Make it legible.
+- [x] C36 · P3 · Passage: "PAUSE" and "SCROLL OR DRAG" use small uppercase sans-serif beside italic serif nav. "Scroll or drag" should read "Swipe" on touch.
+- [x] C37 · P3 · Passage: the dark hover pill ("MAKE A MARK") is easy to miss on the light Study image.
+- [x] C38 · P3 · Gallery search: the clear × is the browser's default blue. Style it to match.
+- [x] C41 · P3 · Gallery › Collections: rows use the default grey scrollbar with arrow buttons. Style it thin and dark, or hide it and add arrows.
+- [x] C48 · P3 · Reader at 500 px: "Dictionary" is larger than "Contents" and "Highlights", and "Study this book" wraps onto a second row.
+- [x] C51 · P3 · Sign-in, desktop: the right column starts high and leaves a large empty area below. Centre it vertically.
 
 ## Owner decisions outside the bug queue (12)
 
@@ -186,3 +186,30 @@ First pass verified C26, C27 and C47. C49 needs a little more breathing room. C5
 - C47 Desktop panels show Sleepy Hollow 01:21:50 and Dorian Gray 09:30:14. Display padding only, original durations unchanged.
 - C49 Desktop Dorian Gray preface checked visually at 0.045em drop-cap spacing.
 - C50 Desktop and 390px account layouts retain visible arrows and creation instructions. Desktop desk and Library snapshots omit orphan punctuation. Player still shows Part 1 · 03:16.
+
+### Phase 5 baseline on d3d6cdf
+
+- C13 Spaces starts 165px down in a 720px window. C28–32 empty Study wraps “and art.”, heading moves from x358 to 454, Map/zoom appear, filter styling varies and count is tiny.
+- C18 Archive and desk mix buttons and links. C21 Dorian Gray and Alice have edge bands, Metamorphosis has busy lettering. C25 Dorian Gray uses the Zarathustra painting.
+- C36–37 uppercase footer, absent mobile gesture cue, visible but small Study pill. C38 blue clear icon at 1024. C41 artRun is already thin, colour needs checking.
+- C48 at 500 Study wraps and Dictionary is oversized. C51 not reproduced at 1440×900, main y117.5–782.5, centred exactly.
+
+First pass verified C13, C18, C25, C28–32, C36–38, C41 and C48 at 500px. C21 full-bleed crop clipped War of the Worlds and Jekyll and Hyde. Retest with complete art and softened edge fill. C51 already centred.
+
+### Phase 5 local verification · 33ef4b1
+
+- C13 Desktop Gallery and Study menus open at y70 below Spaces. Left edge shortcut unchanged.
+- C18 Dorian Gray in desk and archive shows Read, Listen and More. Expanded More shows download, save, cover and shelves.
+- C21 Preserved full jacket text with soft edge fill after cropping clipped War of the Worlds and Jekyll and Hyde. Checked Alice, Frankenstein, Dorian Gray, Republic and Zarathustra. Stronger gradient limited to default type.
+- C25 Neutral backdrop checked behind Dorian Gray on desktop desk and archive.
+- C28 Balanced empty copy on desktop. Exact single-word orphan did not reproduce.
+- C29 Forma now at x358 y118 on Board and Read at 1280.
+- C30 Empty board hides Map and zoom. Populated board retains both.
+- C31 Matched archive filter shapes and verified selected Favourites in Ink and Ivory.
+- C32 15px count checked in both themes.
+- C36 Italic footer on desktop and Swipe cue at 360. Responsive checks only.
+- C37 Study hint visible over light and dark areas at 360. Increased size and contrast.
+- C38 Clear icon uses text colour at 1024 with wave query.
+- C41 Thin scrolling already present. Darkened track and thumb verified by computed style. Browser overlay scrollbar not continuously visible.
+- C48 Single row at 500 and two grouped rows at 360 and 390. Checked Study entry at 360.
+- C51 Already centred with equal 117.5px margins at 1440×900. No change.

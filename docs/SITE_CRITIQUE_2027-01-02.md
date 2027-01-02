@@ -101,7 +101,7 @@
 - **Where:** Study and Gallery, desktop.
 - **Problem:** The Spaces button is top right; the menu appears halfway down the right edge.
 - **Fix:** Anchor the menu under its trigger.
-- **Status:** Open
+- **Status:** 33ef4b1 · Desktop Gallery and Study menus open at y70 below Spaces. Left edge shortcut unchanged.
 
 ### C14 · Closed menus and background content stay reachable
 - **Where:** Spaces menu, artwork viewer, book panel, passage.
@@ -129,7 +129,7 @@
 - **Where:** Book panels (Archive and Reading desk).
 - **Problem:** Filled pill, outline pill, underlined text and plain text ("Change cover", "Manage shelves") sit together and wrap onto two lines.
 - **Fix:** One primary, one secondary, and a "More" menu for the rest.
-- **Status:** Open
+- **Status:** 33ef4b1 · Dorian Gray in desk and archive shows Read, Listen and More. Expanded More shows download, save, cover and shelves.
 
 ### C19 · Crowded collection controls on phone
 - **Where:** Gallery, 500 px.
@@ -148,7 +148,7 @@
 - **Problem:** Some covers fill the frame; Alice, Frankenstein, The War of the Worlds and Jekyll and Hyde are letterboxed with dark bars. Generated covers put white titles over busy art (Thus Spake Zarathustra, The Republic).
 - **Fix:** A consistent 2:3 frame with `object-fit: cover`, and a dark gradient behind generated-cover text.
 - **Related:** Handoff says to preserve the nine curated jackets and three edition designs. Check those before changing framing.
-- **Status:** Open
+- **Status:** 33ef4b1 · Preserved full jacket text with soft edge fill after cropping clipped War of the Worlds and Jekyll and Hyde. Checked Alice, Frankenstein, Dorian Gray, Republic and Zarathustra. Stronger gradient limited to default type.
 
 ### C22 · Missing dates on some books
 - **Where:** Library grid.
@@ -173,7 +173,7 @@
 - **Where:** Library › Reading desk, Dorian Gray selected.
 - **Problem:** An unrelated modern painting sits behind the title.
 - **Fix:** Use the book's own cover, blurred, or a neutral texture.
-- **Status:** Open
+- **Status:** 33ef4b1 · Neutral backdrop checked behind Dorian Gray on desktop desk and archive.
 
 ### C26 · Two h1 headings on the homepage
 - **Where:** Home.
@@ -194,22 +194,31 @@
 Each line is one finding. Open unless individually noted.
 
 - **C28** Study empty state: "art." wraps alone onto its own line. Narrow the box or use `text-wrap: balance`.
+  - 33ef4b1 · Balanced empty copy on desktop. Exact single-word orphan did not reproduce.
 - **C29** Study: the Board view header starts at a different x position from the Read view (about 389 vs 534 px at 1440), so the title jumps between tabs.
+  - 33ef4b1 · Forma now at x358 y118 on Board and Read at 1280.
 - **C30** Study: zoom (−/100%/+) and Map controls show before any board exists. Hide them until there is something to zoom.
+  - 33ef4b1 · Empty board hides Map and zoom. Populated board retains both.
 - **C31** Study archive drawer: "Favourites" and "Newest" look like plain text while "All types" is a pill. Style all three as controls.
+  - 33ef4b1 · Matched archive filter shapes and verified selected Favourites in Ink and Ivory.
 - **C32** Study: the "0" count next to "Archive" is a tiny superscript. Make it legible.
+  - 33ef4b1 · 15px count checked in both themes.
 - **C33** Desktop: the Spaces button's text sits on a busy art thumbnail with weak contrast.
   - f220cf2 · Desktop Gallery and Study show white lettering on dimmed artwork.
 - **C34** Passage: the counter reads "03 —— 03" on the last slide. Show "3 / 3" or only highlight the current dash.
 - **C35** Passage, phone: the progress dashes between "01" and "03" don't render.
   - f220cf2 · 360x640 shows all three lines between counters.
 - **C36** Passage: "PAUSE" and "SCROLL OR DRAG" use small uppercase sans-serif beside italic serif nav. "Scroll or drag" should read "Swipe" on touch.
+  - 33ef4b1 · Italic footer on desktop and Swipe cue at 360. Responsive checks only.
 - **C37** Passage: the dark hover pill ("MAKE A MARK") is easy to miss on the light Study image.
+  - 33ef4b1 · Study hint visible over light and dark areas at 360. Increased size and contrast.
 - **C38** Gallery search: the clear × is the browser's default blue. Style it to match.
+  - 33ef4b1 · Clear icon uses text colour at 1024 with wave query.
 - **C39** Phone: the "Quick search /" placeholder shows a keyboard shortcut that doesn't exist on phones.
 - **C40** Gallery, desktop: with search open, "Deep search ↗" almost touches the Spaces button.
   - f220cf2 · Desktop search gap increased from 12 to 22px.
 - **C41** Gallery › Collections: rows use the default grey scrollbar with arrow buttons. Style it thin and dark, or hide it and add arrows.
+  - 33ef4b1 · Thin scrolling already present. Darkened track and thumb verified by computed style. Browser overlay scrollbar not continuously visible.
 - **C42** Gallery › Collections: the drag handle is announced as "⠿". Add an aria-label such as "Reorder Lazi's List".
   - f220cf2 · Desktop Collections retains its grips with Reorder plus collection name in the accessibility snapshot.
 - **C43** Gallery: "Lazi's List" appears for every guest. Decide whether it is public (then consider a name like "Curator's picks") or personal.
@@ -222,11 +231,13 @@ Each line is one finding. Open unless individually noted.
 - **C47** Audiobook lengths use two formats: "1:21:50" in one panel, "09:30:14" in another.
   - e8d928d · Desktop panels show Sleepy Hollow 01:21:50 and Dorian Gray 09:30:14. Display padding only, original durations unchanged.
 - **C48** Reader at 500 px: "Dictionary" is larger than "Contents" and "Highlights", and "Study this book" wraps onto a second row.
+  - 33ef4b1 · Single row at 500 and two grouped rows at 360 and 390. Checked Study entry at 360.
 - **C49** Reader: the drop cap leaves a visible gap ("T he artist…"). Tighten its margin.
   - e8d928d · Desktop Dorian Gray preface checked visually at 0.045em drop-cap spacing.
 - **C50** Stray characters in the markup: a lone "→" after the sign-in form, a lone "·" at the end of the Library frame, a lone "⌄" after the Reading desk tabs, and an empty paragraph under "Sign in to sync".
   - e8d928d · Desktop and 390px account layouts retain visible arrows and creation instructions. Desktop desk and Library snapshots omit orphan punctuation. Player still shows Part 1 · 03:16.
 - **C51** Sign-in, desktop: the right column starts high and leaves a large empty area below. Centre it vertically.
+  - 33ef4b1 · Already centred with equal 117.5px margins at 1440×900. No change.
 - **C52** Splash: "Enter", the purpose line and the Gallery/Library/Study links sit on bright fresco steps with weak contrast, and the links are about 20 px tall. Add a soft dark gradient and make targets at least 44 px.
   - f220cf2 · Desktop gradient strengthened. Library link measured 44px high.
 - **C53** 1024 px: the left-edge Switch spaces tab is only about 6 px from the first Gallery column.
