@@ -335,15 +335,24 @@ function begin(){if(started)return;started=true;entrance()}
 let warming=false;function prefetch(){if(warming)return;warming=true
 fetch('Reader.html',{priority:'high',credentials:'include'}).then(r=>r.arrayBuffer()).catch(()=>{});for(const url of ["assets/d8a11152d44d3b6c90f6.jpeg","assets/4185438655d208e3f0a3.jpeg","assets/5eab351fa042249f5b40.jpeg","assets/d861076de10ac890e534.jpeg","assets/bca2d704cecbddd8914a.jpeg","assets/3cca5474c59175fcfa9f.jpeg","assets/fe80031a0cf1ac568af4.jpeg","assets/ccfe9d8c64a0dda92589.jpeg","assets/e09afeac9a926b505982.jpeg","assets/6f6089f3bb7f8dc2770e.jpeg","assets/22890ec6828ef2e946fc.jpeg","assets/1f9ec39ee376c3394674.jpeg"]){const img=new Image();img.fetchPriority='low';img.src=url}}
 
+const splashTitle=document.title
+function passageTitle(){
+ const title=frame?.contentDocument?.querySelector('main h1')?.textContent.trim()
+ document.title=inside&&title?title+' · Passage · CNTKNW':splashTitle
+}
 function prepare(){
  frame?.remove()
  frame=document.createElement('iframe');frame.title='The Passage';frame.inert=true
- ready=new Promise(resolve=>frame.onload=()=>{frame.contentWindow.addEventListener('keydown',keys);resolve()})
+ ready=new Promise(resolve=>frame.onload=()=>{frame.contentWindow.addEventListener('keydown',keys)
+ const heading=frame.contentDocument.querySelector('main h1')
+ if(heading)new MutationObserver(passageTitle).observe(heading,{subtree:true,childList:true,characterData:true})
+ passageTitle()
+ resolve()})
  frame.srcdoc=page+`<style>header b{display:none}#destinations{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9;display:flex;gap:0;background:#18130ec9;border-radius:24px;padding:0 6px;font:italic 17px Georgia}#destinations a{padding:12px 14px}</style><nav id="destinations" aria-label="Skip to a space"><a target="_parent" href="Navigate.html#gallery">Gallery</a><a target="_parent" href="Navigate.html#library">Library</a><a target="_parent" href="Navigate.html#study">Study</a></nav>`
  document.body.prepend(frame)
 }
 function reset(){
- inside=false;replay.hidden=true;splash.hidden=false;go.disabled=false
+ inside=false;passageTitle();replay.hidden=true;splash.hidden=false;go.disabled=false
  splash.getAnimations({subtree:true}).forEach(a=>{if(!a.animationName)a.cancel()})
  prepare();play()
 }
@@ -545,7 +554,7 @@ go.style.cursor='progress'
  surface.remove()
  }
  }
- splash.hidden=true;movie.pause();frame.inert=false;inside=true;busy=false;nav.hidden=false;replay.hidden=false
+ splash.hidden=true;movie.pause();frame.inert=false;inside=true;passageTitle();busy=false;nav.hidden=false;replay.hidden=false
  doc.querySelectorAll('header,footer,#number,main h1,main h2').forEach(el=>el.getAnimations().filter(a=>!a.animationName&&!a.transitionProperty).forEach(a=>a.cancel()))
  w.focus();w.eval('render()')
 }
@@ -581,7 +590,7 @@ new MutationObserver(()=>{if(area.disabled)hide()}).observe(area,{attributes:tru
 })()</script><style>#choose{display:none!important}#art{background:#1b1612;color:ivory;padding:3vw;border:none;max-width:100%;width:100%;height:100%;max-height:100%;box-sizing:border-box}#art button{background:none;border:0;color:inherit;font:18px Georgia;cursor:pointer}#art section{columns:4 220px;column-gap:1rem;margin-top:2rem}#art img{width:100%;display:block;margin-bottom:1rem;cursor:zoom-in}#art img.full{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#100c0af5;cursor:zoom-out;z-index:8}</style>
 <dialog id=art><button onclick="this.parentNode.close()">←　The Passage</button><section></section></dialog>
 <script>function showArt(){let d=document.querySelector('#art');if(!d.querySelector('img'))for(let i of refs){let a=i.cloneNode();if(!a.src)a.src=i.dataset.file;a.alt='Gallery artwork';a.onclick=()=>a.classList.toggle('full');d.querySelector('section').append(a)}d.showModal()}
-if(location.hash==='#passage')prefetch();if(location.hash==='#passage')ready.then(()=>{splash.hidden=true;movie.pause();frame.inert=false;inside=true;busy=false})</script><style>
+if(location.hash==='#passage')prefetch();if(location.hash==='#passage')ready.then(()=>{splash.hidden=true;movie.pause();frame.inert=false;inside=true;passageTitle();busy=false})</script><style>
 #libraryFade{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#181510;color:#f3ebd9;font:italic clamp(54px,8vw,125px) Georgia;opacity:0;visibility:hidden;transition:opacity .38s ease,visibility 0s .38s}
 #libraryFade.active{opacity:1;visibility:visible;transition-delay:0s;cursor:progress}
 #libraryFade span{position:relative;opacity:0;filter:blur(8px);transition:opacity .32s,filter .4s}

@@ -29,7 +29,8 @@ svg{width:21px;height:21px;stroke:#ddcdb7;stroke-width:1.5;fill:none}
 #reveal[aria-pressed=false] path:last-child{display:none}
 .primary{display:flex;justify-content:space-between;align-items:center;background:#efdfc3;color:#251d15;border-radius:4px;width:100%;padding:13px 19px;margin:32px 0 16px}
 .primary:hover{background:#fff0d4}
-.primary:after{content:"→";font-size:22px;line-height:1}
+#intro:empty{display:none}
+section:not([hidden]) .primary:after,#submitAuth:after{content:"→" / "";font-size:22px;line-height:1}
 #toggle,#logout,#refresh,article button{color:#edbc97;font-style:italic}
 #toggle:hover,#logout:hover,#refresh:hover,article button:hover,#back:hover{text-decoration:underline}
 #toggle{display:block;margin:0 auto;padding:5px}

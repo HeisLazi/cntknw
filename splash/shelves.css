@@ -3,7 +3,7 @@ body.browse .toolbar{margin:14px 0 22px;gap:clamp(12px,2vw,32px);align-items:cen
 body .toolbar #refineBooks{margin-left:auto}
 body:not(.browse) .toolbar :is(#refineBooks,#importBook,button[popovertarget]){display:none}
 body .toolbar button{white-space:nowrap}
-body .toolbar button:has(+ #saved)::after,#refineBooks::after{content:' ⌄';font:13px Georgia;color:#cab697}
+body .toolbar button:has(+ #saved)::after,#refineBooks::after{content:' ⌄' / '';font:13px Georgia;color:#cab697}
 body .libFly{position:fixed;margin:0;inset:auto;width:min(268px,95vw);max-height:60vh;padding:10px;background:#27231e;color:#f2e6cd;border:1px solid #ffebbf38;border-radius:13px;box-shadow:0 14px 42px #0007;overflow:auto}
 body .libFly :is(button,select){display:block;background:#27231e;color:inherit;width:100%;padding:11px 12px;text-align:left;font:16px Georgia;border:0;border-radius:6px;cursor:pointer}
 body .libFly button:hover,body .libFly button[aria-pressed=true]{background:#ffffff12;color:#ffdf9f}
@@ -262,7 +262,7 @@ body:is(.peek,.onShelves,:has(dialog[open])) #backToSearch,#backToSearch[hidden]
  body.browse[data-way="1"] #ways:before{font-size:19px}
  body.browse[data-way="1"] #ways small{display:none}
 }
-#folio #deck #duration:before{content:attr(data-part) ' · ';white-space:nowrap}
+#folio #deck #duration[data-part]:not([data-part='']):before{content:attr(data-part) ' · ';white-space:nowrap}
 @media(max-width:760px){
  body #folio #transport #deck #duration{display:flex!important;flex-direction:column;align-items:center;font-size:11px;letter-spacing:0}
  body #folio #transport #deck #duration:before{content:attr(data-part)}

@@ -18,7 +18,7 @@ write('art-map.json',JSON.stringify(JSON.parse(readFileSync(root+'mobile/data.js
 write('catalogue.js',readFileSync(root+'art-search.js','utf8')+'\nconst gridSizes='+readFileSync(root+'mobile/art-sizes.json','utf8')+';\n'+read('catalogue.js'))
 const site='https://cntknw.com/'
 const pages={
- 'index.html':['CNTKNW — Art, Books and Study','explore art, read great works and connect on a deeper personal level to it all.'],
+ 'index.html':['CNTKNW — Art, Books and Study','Explore art, read books and keep a journal.'],
  'Gallery.html':['Art Gallery · CNTKNW','Collect artwork on boards, annotate details and connect them to your study.'],
  'Reader.html':['Public Library · CNTKNW','Browse public-domain books, listen to available audiobooks and save passages to your study.'],
  'Study.html':['Study · CNTKNW','Organize your notes, artwork, quotations and drawings into projects.'],

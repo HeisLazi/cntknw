@@ -100,7 +100,7 @@ function go(i,url){
  if(url&&frames[i].contentWindow.location.href===url)frames[i].contentWindow.location.reload();else if(url&&frames[i].getAttribute('src')!==url)frames[i].src=url;frames[i].contentWindow.focus()
  ;[...mobileTabs.children].forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-current',i===j?'page':'false')})
  if(i===2&&!url)studyLocation()
- document.title=names[i]+' · cntknw'
+ document.title=names[i]+' · CNTKNW'
 }
 let picked=-1,delta=0,lastWheel=0
 function highlight(i){
