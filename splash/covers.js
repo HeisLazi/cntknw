@@ -355,6 +355,12 @@ async function choose(id,title,edit,done,by,genre){
  document.body.append(d);d.showModal()
  d.addEventListener('keydown',e=>e.stopPropagation())
  q('.jHead button').onclick=()=>d.close()
+ if(!edit&&!load('cnt.auth',null)?.user){
+  const hint=document.createElement('p')
+  hint.className='guestCoverHint'
+  hint.textContent='As a guest, your cover changes stay on this device.'
+  q('.jSave').after(hint)
+ }
  d.onclose=()=>d.remove()
  let selected=choice(id,edit),pickedFile,objectURL
  const img=q('.jPreview img'),status=q('.jStatus'),save=q('.jSave')

@@ -150,7 +150,7 @@ if(desktopMenu){
  const strip=node(head,'div','','artQuick')
  strip.hidden=true
  const quick=node(strip,'input')
- quick.type='search';quick.placeholder='Quick search     /';quick.setAttribute('aria-label','Search art or artist')
+ quick.type='search';quick.placeholder='Quick search';quick.setAttribute('aria-label','Search art or artist')
  const count=node(strip,'output')
  const closeQuick=node(strip,'button','×')
  closeQuick.setAttribute('aria-label','Close quick search')
@@ -170,7 +170,7 @@ if(desktopMenu){
  const empty=node(document.body,'div','','quickEmpty')
  node(empty,'p','0 works · No matching artwork.').setAttribute('role','status')
  node(empty,'button','Clear search').onclick=()=>{
-  clearAtlas();quick.value='';atlasButton.textContent='Deep search ↗'
+  clearAtlas();quick.value='';atlasButton.textContent='Deep search'
   quickResults();quick.focus()
  }
  empty.hidden=true
@@ -229,12 +229,12 @@ if(desktopMenu){
   head.classList.add('searchingArt')
   strip.hidden=false;quick.value=artFilter?.q||''
   strip.insertBefore(atlasButton,closeQuick)
-  atlasButton.hidden=false;atlasButton.textContent='Deep search ↗'
+  atlasButton.hidden=false;atlasButton.textContent='Deep search'
   lens.setAttribute('aria-expanded','true')
   quickResults();scrollTo(0,0);quick.focus();quick.select()
  }
  function arrangeHeader(){
-  const wide=desktopMenu.matches
+  const wide=desktopMenu.matches;quick.placeholder=wide&&matchMedia('(pointer:fine)').matches?'Quick search     /':'Quick search'
   views.hidden=!wide;if(wide)strip.before(lens);else head.querySelector('.gTop').append(lens)
   if(!strip.hidden)finish(true)
   if(wide){views.append(select,boardsTab,browse,atlasButton);atlasButton.hidden=!artFilter;actions.append(create,addArt)}
@@ -301,7 +301,7 @@ function paintBoards(){
  node(modal,'button','Close').onclick=()=>modal.close();modal.showModal()
  }
  }
- node(head,'button','View all ↗','viewBoard').onclick=visit
+ node(head,'button','View all','viewBoard').onclick=visit
  const strip=node(block,'div','','artRun')
  if(!b.ids.length)node(strip,'span',b.curated?'—':'Drop artwork here')
  let cursor=0
@@ -358,7 +358,7 @@ function paintBoards(){
 }
 function clearHints(){shelf.querySelectorAll('.above,.below,.dropping,.beforeArt,.afterArt').forEach(n=>n.classList.remove('above','below','dropping','beforeArt','afterArt'))}
 function clearDrop(){dragRow=dragArt=null;clearHints()}
-const studyArt=node($('view').querySelector('footer'),'button','Study ↗','studyArt')
+const studyArt=node($('view').querySelector('footer'),'button','Study','studyArt')
 function positionGrid(){
  if(location.pathname.endsWith('art-grid.html')||boardView)return
  wall.style.cssText='position:relative;columns:auto!important;padding:0;margin:0 max(3vw,min(48px,5vw)) 3vw'

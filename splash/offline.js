@@ -4,7 +4,7 @@ navigator.serviceWorker.register('./sw.js').catch(()=>{})
 })()
 ;(()=>{
 const pages={
- Study:['Study','A Nodus is a study board for one idea. Forma shows all your boards together.','Create a Nodus, then drag quotes, notes or artwork details from your archive onto it.','Choose Connect and click two cards to link them. Repeat to remove the link.'],
+ Study:['Study','A Nodus is a study board for one idea. Forma shows all your boards together.','Create a Nodus, then drag quotes, notes or artwork details from Materia onto it.','Choose Connect and click two cards to link them. Repeat to remove the link.'],
  Reader:['Library','Select a passage to highlight it, annotate it or add it to a study board (Nodus).','Select one word and choose Define to save it with its sentence. Open Dictionary to find your saved words.','Choose Save offline in Dictionary while connected to keep the built-in books and dictionary on this device.'],
  Gallery:['Gallery','Use the plus on an artwork to save it to a collection. Open Collections to arrange your collection.','Open an artwork and choose Study to mark a detail, write a note or draw on the canvas.','Save details to a Nodus to connect them with your reading.']
 }

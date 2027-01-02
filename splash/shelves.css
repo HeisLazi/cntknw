@@ -302,3 +302,5 @@ body .info .controls .bookMore>div button{font:16px Georgia;min-height:42px;padd
  body #folio:not(.artMode) .rbar #studyOpen{grid-column:span 2}
  body #folio:not(.artMode) .rbar :is(#styleOpen,#mark){margin:0;justify-self:center;min-width:44px}
 }
+
+#grid .vol[data-fav=true] .cover:has(.readRibbon)::before{left:6%;right:auto}

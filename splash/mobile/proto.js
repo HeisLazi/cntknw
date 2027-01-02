@@ -112,6 +112,13 @@ function makeCover(b, eager = false) {
   const em = document.createElement('i');
   em.textContent = b.author;
   div.append(img, span, em);
+  const progress=state.progress[b.id]
+  if(progress>0&&Number.isFinite(progress)){
+    const ribbon=document.createElement('b')
+    ribbon.className='readRibbon'
+    ribbon.textContent=progressLabel(progress)
+    div.append(ribbon)
+  }
   return div;
 }
 
@@ -294,20 +301,11 @@ function renderCollections() {
         card.onclick=()=>markRead(b)
       }else card.onclick = () => openBookSheet(b);
 
-      // Subtle progress hairline for Continue Reading only
-      if (sh.dynamic && state.progress[b.id]) {
-        const bar = document.createElement('div');
-        bar.className = 'progRule';
-        bar.innerHTML = `<i style="width:${state.progress[b.id]}%"></i>`;
-        card.append(bar);
-      }
-
-      // Quiet metadata bar BELOW cover — zero overlap over title/author art!
       const meta = document.createElement('div');
       meta.className = 'shelfMeta';
       const prog = document.createElement('span');
       prog.className = 'shelfProg';
-      prog.textContent = sh.dynamic ? progressLabel(state.progress[b.id]) : (audioSet.has(b.id) ? 'Audio' : '');
+      prog.textContent = sh.dynamic ? '' : (audioSet.has(b.id) ? 'Audio' : '');
       const dots = document.createElement('button');
       dots.type = 'button';
       dots.className = 'shelfMoreDots';
@@ -366,6 +364,11 @@ function renderDesk(){
  const pane=$('deskPane'),recent=state.recentReads.map(i=>byId.get(i)).filter(Boolean),hero=recent[0]||byId.get(DATA.lazi[0])
  const pct=state.progress[hero.id]||0
  pane.innerHTML='<section class="readingHero"><div class="deskKicker">'+(recent.length?'Currently reading':'From Lazi’s List')+'</div><button class="frontBook" aria-label="Book details"></button><h2>'+esc(hero.title)+'</h2><div class="signature">'+esc(hero.author)+'</div><div class="deskButtons"><button id="deskRead">'+(recent.length?'Continue reading':'Read now')+'　→</button><button id="deskAudio" aria-label="Listen to book"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 17v-5a9 9 0 0 1 18 0v5M3 13h4v7H5a2 2 0 0 1-2-2zM21 13h-4v7h2a2 2 0 0 0 2-2z"/></svg></button></div></section>'
+ if(!hero.local){
+  $('deskRead').textContent='Open on Gutenberg ↗'
+  if(!hero.audioUrl)$('deskAudio').hidden=true
+  else $('deskAudio').setAttribute('aria-label','Listen on LibriVox ↗')
+ }
  const front=pane.querySelector('.frontBook')
  front.append(makeCover(hero,true));front.onclick=()=>openBookSheet(hero)
  $('deskRead').onclick=()=>markRead(hero)
@@ -399,7 +402,7 @@ function renderArchive() {
 }
 
 function markRead(b,listen=false,textOnly=false){
- if(!b.local){window.open('https://www.gutenberg.org/ebooks/'+b.id,'_blank','noopener');return}
+ if(!b.local){window.open(listen&&b.audioUrl?b.audioUrl:'https://www.gutenberg.org/ebooks/'+b.id,'_blank','noopener');return}
  closeSheets()
  if(b.imported?.visual&&!b.imported.pdf){
   pageReader(b.imported).then(dialog=>{
@@ -409,6 +412,7 @@ function markRead(b,listen=false,textOnly=false){
     if(dialog.progress)state.progress[b.id]=dialog.progress
     persist()
     if(state.section==='desk')renderDesk()
+    else if(state.section==='archive')renderArchive()
    },{once:true})
   }).catch(e=>toast(e.message))
   return
@@ -501,13 +505,19 @@ function openBookSheet(b) {
       <button type="button" id="bsListen">${hasAudio ? 'Listen' : 'Read aloud'}<span>${hasAudio ? 'LibriVox' : 'Device'}</span></button>
       <button type="button" id="bsCover">Change cover</button>
       <button type="button" id="bsShelves">Manage shelves<span>⋯</span></button>
-      <button type="button" id="bsDownload">Download from Project Gutenberg<span>→</span></button>
+      <button type="button" id="bsDownload">Download from Project Gutenberg<span>↗</span></button>
       <button type="button" id="bsClose">Close<span>×</span></button>
     </div>
-    ${related.length ? `<div class="bdConnected"><h3>Connected works</h3>${related.map(r => `<button type="button" class="connRow" data-rid="${r.id}"><div><strong>${esc(r.title)}</strong><small>${esc(r.author)}</small></div><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></button>`).join('')}</div>` : ''}
+    ${related.length ? `<div class="bdConnected"><h3>Connected works</h3>${related.map(r => `<button type="button" class="connRow" data-rid="${r.id}"><div><strong>${esc(r.title)}</strong><small>${esc(r.author)}</small></div><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></button>`).join('')}</div>` : ''}
   `;
   $('bdTop').prepend(makeCover(b, true));
   paintCoversIn(body);
+  if(!b.local){
+    $('bsRead').textContent='Open on Gutenberg ↗'
+    $('bsDownload').hidden=true
+    if(!b.audioUrl)$('bsListen').hidden=true
+    else $('bsListen').innerHTML='Listen on LibriVox<span>↗</span>'
+  }
   $('bsRead').onclick = () => markRead(b);
   $('bsFav').onclick = () => {
     state.fav = isFav ? state.fav.filter(x => x !== b.id) : [b.id, ...state.fav];
@@ -519,7 +529,7 @@ function openBookSheet(b) {
     renderArchive(); if(state.section==='desk')renderDesk();openBookSheet(b)
   },b.local?'':b.author,b.genre);
   $('bsShelves').onclick = () => openShelfSheet(b);
-  $('bsDownload').onclick = () => location.assign('https://www.gutenberg.org/ebooks/'+b.id);
+  $('bsDownload').onclick = () => location.assign('https://www.gutenberg.org/ebooks/'+(b.id===2680?55317:b.id));
   if(b.imported){
    if(b.imported.visual){
     $('bsListen').remove()

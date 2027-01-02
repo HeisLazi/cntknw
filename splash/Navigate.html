@@ -122,7 +122,7 @@ function closeNav(){
 function setMode(){
  closeNav()
  rail.hidden=true;rail.className=mode==='D'?'film':''
- rail.innerHTML=names.map((n,i)=>'<button aria-label="'+(i===2?'Study boards':n)+'">'+(mode==='D'?'<video muted loop playsinline preload=auto src="'+clips[i]+'"></video>':icons[i])+'<span>'+(i===2?'Study boards':n)+'</span></button>').join('')
+ rail.innerHTML=names.map((n,i)=>'<button aria-label="'+n+'">'+(mode==='D'?'<video muted loop playsinline preload=auto src="'+clips[i]+'"></video>':icons[i])+'<span>'+n+'</span></button>').join('')
  ;[...rail.querySelectorAll(':scope > button:not(#tips)')].forEach((b,i)=>{b.onclick=()=>go(i);let v=b.querySelector('video');if(v){b.onmouseenter=()=>{if(picked<0)v.play().catch(()=>{})};b.onmouseleave=()=>{if(picked!==i)v.pause()}}})
 }
 const appearance=document.createElement('div')
@@ -153,7 +153,7 @@ function show(right=false){
  return '<path d="M163 163 L'+pt(a-60,160)+' A160 160 0 0 1 '+pt(a+60,160)+' Z"/>'}).join('')
  select(-1)
 }
-function select(i){choice=i;ring.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('selected',i===k));ring.querySelectorAll(':scope>svg>path').forEach((b,k)=>b.classList.toggle('selected',i===k));$('hub').textContent=i<0?'Cancel':i===current?'Here':'Open ↗'}
+function select(i){choice=i;ring.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('selected',i===k));ring.querySelectorAll(':scope>svg>path').forEach((b,k)=>b.classList.toggle('selected',i===k));$('hub').textContent=i<0?'Cancel':i===current?'Here':'Open'}
 function move(e){
  x=e.clientX;y=e.clientY
 
@@ -232,7 +232,7 @@ window.openPassage=()=>{show(true);highlight(current)}
 $('passage').onclick=()=>{show();highlight(current)}
 $('shade').onclick=closeNav
 bind(window);setMode()
-mobileTabs.innerHTML=names.map((n,i)=>'<button type="button" aria-label="'+(i===2?'Study boards':n)+'">'+icons[i]+'<span>'+(i===2?'Study boards':n)+'</span></button>').join('')
+mobileTabs.innerHTML=names.map((n,i)=>'<button type="button" aria-label="'+n+'">'+icons[i]+'<span>'+n+'</span></button>').join('')
 ;[...mobileTabs.children].forEach((b,i)=>{b.onclick=()=>go(i)})
 window.addEventListener('hashchange',()=>{const i=({gallery:0,library:1,study:2})[location.hash.slice(1)];if(i!=null&&i!==current)go(i)})
 const startId=({gallery:0,library:1,study:2})[location.hash.slice(1)]??2

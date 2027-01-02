@@ -2,7 +2,7 @@ window.phoneGlobe=function(map,places,selector,refresh,min,max,dates,start,end,r
  const panel=map.parentElement,scroll=panel.closest('dialog,#searchPanel')
  const root=document.createElement('cnt-atlas')
  root.className='phoneAtlas'
- root.innerHTML='<div class="orb"><div id="globe"><output>Loading globe…</output></div><button type="button" class="expand">Expand ↗</button></div><div class="timeBand"></div>'
+ root.innerHTML='<div class="orb"><div id="globe"><output>Loading globe…</output></div><button type="button" class="expand">Expand</button></div><div class="timeBand"></div>'
  map.before(root)
  for(let el=map;el&&el.tagName!=='SMALL';el=el.nextElementSibling)el.style.setProperty('display','none','important')
  const q=s=>root.querySelector(s)

@@ -186,3 +186,11 @@ aside .row img{pointer-events:none}
 .desktop aside .tools :is(select,button){font:14px Georgia;color:inherit;min-width:0;max-width:100%;min-height:38px;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:22px;padding:4px 8px;background:transparent}
 .desktop aside .tools [aria-pressed=true]{background:var(--ink);color:var(--paper);text-decoration:none}
 .desktop aside select option{background:var(--paper);color:var(--ink)}
+
+.formaTitle{display:flex;align-items:center;gap:2px;min-width:0}
+.formaTitle h1{min-width:0}
+#formaHelp{display:grid;place-items:center;width:40px;height:40px;flex:none;pointer-events:auto;color:inherit}
+#formaHelp span{transform:translate(-3px,-4px);display:grid;place-items:center;border:1px solid currentColor;opacity:.72;border-radius:50%;width:19px;height:19px;font:italic 14px/1 Georgia}
+#formaHelp:is(:hover,:focus-visible) span{opacity:1;background:var(--ink);color:var(--paper)}
+.formaGuide p{line-height:1.52;margin:12px 0;text-wrap:pretty}
+@media(pointer:coarse){#formaHelp{width:44px;height:44px}}

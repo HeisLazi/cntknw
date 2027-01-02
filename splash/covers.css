@@ -149,3 +149,7 @@ body .vol .cover.editionJacket::after,.editionJacket.jPreview::after,.editionJac
 body .vol .cover.jacketReady:not(.artJacket) img[data-jacket]{background:transparent}
 body .vol .cover.jacketReady:not(.artJacket)::before{content:'';position:absolute;inset:-6%;background:var(--jacket-edge) center/cover;filter:blur(7px) brightness(.85)}
 #grid .vol .artJacket .jPrint.defaultType{background:linear-gradient(#100a06d9,transparent 54%,#100a06b8);text-shadow:0 1px 4px #100900}
+
+#coverPicker .guestCoverHint{font:italic 14px/1.35 Georgia;margin:5px 0 9px;text-wrap:balance;text-align:center}
+.readRibbon{position:absolute;z-index:4;right:6%;top:0;background:#934528;color:#fff5e3;padding:7px 4px 14px;min-width:30px;text-align:center;font:13px/1.15 Georgia;letter-spacing:0;text-shadow:none;pointer-events:none;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.lines .readRibbon,[data-picked] .readRibbon{display:none}

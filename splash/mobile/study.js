@@ -155,9 +155,10 @@ function connect(){
  if(paths.length)plane.insertAdjacentHTML('afterbegin','<svg id="threads" aria-hidden="true" width="2000" height="2000" viewBox="-900 -900 2000 2000" fill="none" stroke="'+(map?'#dcae76':'#893e26')+'" stroke-width="3">'+paths.join('')+'</svg>')
 }
 function labels(){
- get('#boards').textContent=overview?'All study boards':'Forma  /  '+(folder()?'Nodus '+String(s.folder+1).padStart(2,'0'):'Archive')
+ get('#boards').textContent=overview?'All study boards':'Forma  /  '+(folder()?'Nodus '+String(s.folder+1).padStart(2,'0'):'Materia')
  get('h1').textContent=linking?(from===null?'Choose a card':'Choose another card'):overview?'Forma':folder()?.n||'All work'
  get('h1').title=get('h1').textContent
+ get('#formaHelp').hidden=!overview||linking
  get('#linkCards').textContent=linking?'Cancel':'Connect'
  get('#linkCards').hidden=reading||ids.length<2
  get('#linkCards').setAttribute('aria-pressed',String(linking))
@@ -193,9 +194,9 @@ function layout(){
  const step=Math.min(330,(W-60)/columns)
  const bottom=desktop?Array.from({length:columns},(_,i)=>126+(table?[26,0,56,12,36][i]:0)):[100,145]
  if(!ids.length){
- plane.innerHTML='<div class="empty"><p>'+(overview?'A Nodus is a board for notes, quotes and art.':'Collect your notes, quotes and art here.')+'</p><button>'+(overview?'Create your first Nodus':'Add an item')+'</button></div>'
+ plane.innerHTML='<div class="empty"><p>'+(overview?'Bring notes, quotes and art together around one idea.':'Collect your notes, quotes and art here.')+'</p><button>'+(overview?'New board':'Add an item')+'</button></div>'
  get('.empty button').onclick=()=>overview?manage(true):add()
- if(all().length){const b=document.createElement('button');b.textContent='Browse archive';b.onclick=()=>archive(false);get('.empty').append(b)}
+ if(all().length){const b=document.createElement('button');b.textContent='Browse Materia';b.onclick=()=>archive(false);get('.empty').append(b)}
  }
  const order=[...ids]
  if(!reading&&table){const hero=order.findIndex(i=>overview?s.folders[i].ids.some(k=>visual(items[k])):visual(items[i]));if(hero>0)order.unshift(order.splice(hero,1)[0])}
@@ -337,9 +338,9 @@ function details(i){
 function archive(focus,docked=false){
  const panel=docked?side:dialog
  const before=docked?{q:side.querySelector('input')?.value,t:side.querySelector('select')?.value,star:side.querySelector('[aria-pressed=true]'),az:side.querySelector('.tools button:last-child')?.textContent==='A–Z',scroll:side.scrollTop}:{}
- const html='<input type="search" placeholder="Search notes, quotes and art" aria-label="Search archive"><div class="tools"><select aria-label="Type"><option value="">All types</option>'+['Note','Quote','Idea','Book','Artwork','Drawing','Annotation'].map(t=>'<option>'+t+'</option>').join('')+'</select><button aria-pressed="false">Favourites</button><button>Newest</button></div><div id="results"></div>'
- if(docked)side.innerHTML='<button class="close" aria-label="Hide archive">×</button><h2>Archive</h2>'+html
- else sheet('Archive',html)
+ const html='<input type="search" placeholder="Search notes, quotes and art" aria-label="Search Materia"><div class="tools"><select aria-label="Type"><option value="">All types</option>'+['Note','Quote','Idea','Book','Artwork','Drawing','Annotation'].map(t=>'<option>'+t+'</option>').join('')+'</select><button aria-pressed="false">Favourites</button><button>Newest</button></div><div id="results"></div>'
+ if(docked)side.innerHTML='<button class="close" aria-label="Hide Materia">×</button><h2>Materia</h2>'+html
+ else sheet('Materia',html)
  const search=panel.querySelector('input'),filter=panel.querySelector('select'),[star,sort]=panel.querySelectorAll('.tools button')
  let only=!!before.star,recent=!before.az
  if(docked){
@@ -379,7 +380,7 @@ function archive(focus,docked=false){
 function boards(){
  sheet('Forma','<p class="destination">'+esc(overview?'All study boards':folder()?.n||'All work')+'</p><div class="options"></div>')
  const bar=get('.options')
- action('New study board (Nodus)',()=>manage(true),bar,'')
+ action('New board',()=>manage(true),bar,'')
  if(!overview&&folder())action('Manage items',()=>manage(false),bar,'')
  if(desktop)action('Classic view',()=>{location.hash='classic'},bar,'')
  action('All boards',()=>{overview=true;history.replaceState(null,'','Study.html?overview');reset()},dialog,'row')
@@ -387,11 +388,14 @@ function boards(){
  s.folders.forEach((f,i)=>action(f.n,()=>goBoard(i),dialog,'row'))
 }
 function add(){
- sheet('Add','<p class="destination">'+esc(overview?'Archive':folder()?.n||'Archive')+'</p><div class="options"></div>')
+ sheet('Add','<p class="destination">'+esc(overview?'Materia':folder()?.n||'Materia')+'</p><div class="options"></div>')
  const bar=get('.options')
- if(!overview&&folder())action('From archive',()=>archive(false),bar,'')
- action('New study board (Nodus)',()=>manage(true),bar,'')
+ if(!overview&&folder())action('From Materia',()=>archive(false),bar,'')
+ action('New board',()=>manage(true),bar,'')
  for(const kind of ['Note','Quote','Idea','Artwork','Book','Drawing'])action(kind,()=>{if(overview)s.folder=-1;editor(-1,kind)},dialog,'row')
+}
+get('#formaHelp').onclick=()=>{
+ sheet('Forma','<div class="formaGuide"><p>Forma is your canvas. Connect boards here to see how your ideas fit together.</p><p><em>Nodus</em> is a board for one idea. You can bring together a passage from a book, a detail from a painting and your own notes.</p><p><em>Materia</em> is where you’ll find everything you’ve saved. You can use the same item on several boards.</p></div>')
 }
 get('#boards').onclick=boards
 const heading=get('h1')
@@ -427,7 +431,7 @@ get('#search').onclick=()=>{if(!desktop)return archive(true);if(!pinned)toggleSi
 get('#plus').onclick=add
 get('#pass').onclick=()=>{
  if(parent!==window&&parent.openPassage){parent.openPassage();return}
- sheet('Spaces','<div id="spaces"><a target="_top" href="/mobile/index.html?space=gallery">Gallery</a><a target="_top" href="/mobile/index.html?space=library">Library</a><button>Study boards</button></div><div class="spaceFooter"><div class="tones" role="group" aria-label="Appearance"><button type="button" data-tone="dark">Ink</button><button type="button" data-tone="cream">Ivory</button></div><div class="options"><a href="/Account.html" target="_top">Account</a><button id="studyHelp">Help</button></div></div>')
+ sheet('Spaces','<div id="spaces"><a target="_top" href="/mobile/index.html?space=gallery">Gallery</a><a target="_top" href="/mobile/index.html?space=library">Library</a><button>Study</button></div><div class="spaceFooter"><div class="tones" role="group" aria-label="Appearance"><button type="button" data-tone="dark">Ink</button><button type="button" data-tone="cream">Ivory</button></div><div class="options"><a href="/Account.html" target="_top">Account</a><button id="studyHelp">Help</button></div></div>')
  if(parent!==window&&parent.routeSpace)for(const [i,a] of [...get('#spaces').querySelectorAll('a')].entries())a.onclick=e=>{e.preventDefault();dialog.close();parent.routeSpace(i?'Reader.html':'Gallery.html')}
  const tones=get('.tones')
  const reflect=()=>tones.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===document.documentElement.dataset.ui)))
