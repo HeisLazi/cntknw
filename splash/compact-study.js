@@ -1,6 +1,14 @@
 ;(()=>{
  const by=id=>document.getElementById(id),studio=by('studio'),bar=by('mapbar')
  const compact=matchMedia('(max-width:760px),(max-width:960px) and (max-height:540px)')
+ function arrangeDesk(){
+  by('folio').classList.toggle('deskTools',!compact.matches)
+  by('newIdea').textContent=compact.matches?'＋ Note':'Note'
+  by('mapUndo').setAttribute('aria-label','Undo')
+  by('mapRedo').setAttribute('aria-label','Redo')
+ }
+ compact.addEventListener('change',arrangeDesk)
+ arrangeDesk()
  let active=null
  function collapse(){
   if(active)active.setAttribute('aria-expanded','false')

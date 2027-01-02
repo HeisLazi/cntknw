@@ -2790,6 +2790,13 @@ function panel(name){
  input.oninput=()=>{if(num)num.textContent=input.value;set(k,type==='checkbox'?input.checked:type==='color'?input.value:+input.value)}
  }
  }else{
+ if(viewer.classList.contains('deskTools')){
+  for(const id of ['editImage','materialsOpen','branch']){
+   const action=R(id)
+   if(action.hidden||action.disabled)continue
+   button(action.textContent,()=>{tray.hidden=true;action.click()},row())
+  }
+ }
  const ops=[
  ['Select all',selectAll],['Duplicate',duplicate],['Bring to front',()=>sort(true)],['Send to back',()=>sort(false)],['Align left',()=>align('left')],['Align top',()=>align('top')],['Space across',()=>align('x')],['Space down',()=>align('y')],['Remove selection',removeSelected],['Toggle grid',()=>{B.grid=!B.grid;commit()}]]
  for(let [title,fn] of ops)button(title,()=>{fn();tray.hidden=true},row()).disabled=!['Select all','Toggle grid'].includes(title)&&editable().length<(/^(Align|Space)/.test(title)?2:1)

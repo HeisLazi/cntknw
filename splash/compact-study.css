@@ -46,3 +46,32 @@
  body #folio #spread.study.left{flex-direction:row-reverse}
  body #folio #spread.study #studio{min-width:min(330px,58vw)}
 }
+
+/* Keep desktop board controls stable as the selection changes. */
+#folio.deskTools #sketch{container-type:inline-size}
+body #folio.deskTools #spread.study #studio #mapbar{
+ display:flex;align-items:center;justify-content:flex-start;gap:3px;padding:6px 0;flex-wrap:wrap
+}
+body #folio.deskTools #spread.study #studio #mapbar :is(#branch,#materialsOpen,#editImage){display:none}
+body #folio.deskTools #spread.study #studio #mapbar button{
+ font:15px/1.2 Georgia;color:inherit;background:none;min-width:0;min-height:34px;
+ padding:5px 9px;border:0;border-radius:6px;white-space:nowrap
+}
+body #folio.deskTools #spread.study #studio #mapbar button:is(:hover,:focus-visible):enabled{background:color-mix(in srgb,currentColor 9%,transparent)}
+body #folio.deskTools #spread.study #studio #mapbar button[aria-pressed=true]{color:var(--rust);text-decoration:underline;text-underline-offset:6px}
+body #folio.deskTools #spread.study #studio #mapbar #options{margin-left:auto}
+body #folio.deskTools #spread.study #studio #mapbar :is(#mapUndo,#mapRedo){order:5;font:21px/1 Georgia;min-width:30px;margin:0}
+body #folio.deskTools #spread.study #studio #mapbar #mapUndo{margin-left:6px;border-left:1px solid var(--line);border-radius:0;padding-left:13px}
+body #folio.deskTools #spread.study #studio #mapbar #mapHint{order:6;flex-basis:100%;font-size:13px}
+@container(max-width:620px){
+ body #folio.deskTools #spread.study #studio #mapbar button{font-size:14px;padding-inline:5px}
+}
+@container(max-width:470px){
+ body #folio.deskTools #spread.study #studio #mapbar{gap:1px}
+ body #folio.deskTools #spread.study #studio #mapbar button{font-size:13px;padding-inline:3px}
+ body #folio.deskTools #spread.study #studio #mapbar #mapUndo{margin-left:0;padding-left:4px}
+}
+
+@container(min-width:900px){
+ body #folio.deskTools #spread.study #studio #mapbar #mapHint{order:0;flex:1 1 0;text-align:center}
+}
