@@ -18,8 +18,8 @@ Reproduce broken routes, missing slide titles, layout shifts and keyboard access
 - [ ] C02 · P1 · No real 404 page and no favicon
 - [x] C05 · P1 · Passage titles missing on slides 2 and 3 at desktop
 - [x] C06 · P1 · Header jumps sideways when the scrollbar appears or disappears
-- [ ] C08 · P1 · Very heavy pages
-- [ ] C14 · P2 · Closed menus and background content stay reachable
+- [x] C08 · P1 · Very heavy pages
+- [x] C14 · P2 · Closed menus and background content stay reachable
 - [x] C15 · P2 · New Nodus dialog focuses Close instead of the field
 
 ## 2. Art credits and catalogue accuracy (6)
@@ -98,7 +98,7 @@ Keep the first-visit sign-in choice, public Lazi’s List and current mobile nav
 
 ## Added during Phase 1
 
-- [ ] C56 · P1 · Study remains Ivory after selecting Ink. Check first load, switching in both directions, and returning from another space on desktop and mobile.
+- [x] C56 · P1 · Study remains Ivory after selecting Ink. Check first load, switching in both directions, and returning from another space on desktop and mobile.
 
 ### Reproduction on 30b2530
 
@@ -228,3 +228,19 @@ First pass verified C13, C18, C25, C28–32, C36–38, C41 and C48 at 500px. C21
 - C43 · Keep the public Lazi’s List name.
 - C54 · Option C. Verified 2% on Dorian Gray after turning pages and reloading desktop and mobile layouts on the same local origin. Unread covers are unmarked.
 - C55 · Guest-only storage notice in the cover editor checked on desktop and 390px.
+
+### Remaining technical checks · baseline
+
+C02 live unknown path still resolves to 200. C14 Escape returns to the edge tab instead of the Study trigger. C56 Navigate at 390px hides the theme buttons. C08 after eleven jumps to the end, 864 works mounted. Longest observed tasks 189 ms at 390px and 209 ms at 1280px in local Edge. C01 source check remains open.
+
+- C01 · cd0c68a · Partial. Added a linked credit for Jacob Lawrence, Pool Parlor (1942), https://www.metmuseum.org/art/collection/search/488043. Checked it clears mobile navigation and disappears on Library. No verified higher-resolution masters or reuse permissions yet. Library and Study remain unattributed. Local references in board-art/sources.json end in 5493cbd83911ac8363098918996ad2fa.jpg and 3f3f1548596d8fa480acbbae820407cd.jpg. Screenshots credit and next.
+
+- C02 · cd0c68a · Local checks passed. Missing page 404. SVG, ICO, 32px PNG, Apple icon, mobile entry, Navigate, Study and Account with a simulated callback query returned 200. Checked the account screen with access denied. Hosted preview, real OAuth round trip and offline entry pending. Screenshots 404 and account.
+
+- C08 · cd0c68a · Fixed locally. Gallery appends batches and releases distant image sources while retaining card positions. At 864 works the longest observed task fell from 189 ms to below the 50 ms reporting threshold at 390px and from 209 to 51 ms at 1280px. Through 1,456 works, peaks were 95 and 92 ms. 89 main images retained src at the end. Cards still accumulate. Verified return to top, Collections, viewer and zero initial splash iframes. Screenshots end, top, shelf (390), collections (1280), view and home. Local timings vary with load.
+
+- C14 · cd0c68a · Fixed locally. Mobile Tab previously escaped Spaces. Background now inert, Tab wraps both ways, Escape restores the trigger including inside Study shadow DOM. Checked artwork dialog and book panel keyboard traversal and Escape. Screenshots menu, nav, view and book. No physical screen reader test.
+
+- C56 · cd0c68a · Fixed locally. Restored hidden theme controls in narrow Navigate. Verified Ivory to Ink and return from Library in both layouts. Screenshots nav, Ivory, Ink and back. Original device not tested.
+
+Local Edge screenshots are in the workspace work folder as five390NAME.jpg and five1280NAME.jpg (800px high, emulated touch at 390px). The names above replace NAME. These checks cover the local build only.

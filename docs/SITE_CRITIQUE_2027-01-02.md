@@ -24,13 +24,13 @@
 - **Problem:** The three-figures-in-puffer-jackets image (Study hero) shows "Artist unknown" in the viewer. The Library and Study passage images look soft and blocky at full screen. Many Lazi's List works are contemporary pieces shown with a description instead of title and artist.
 - **Fix:** Credit every artist (title, artist, year, source), or replace with licensed or public-domain art. Export passage images at least 2560 px wide and serve a ~1280 px version to phones via `srcset`.
 - **Related:** Tracker 06 (descriptions for uncredited works). This finding is about the hero images and licensing, not the labels.
-- **Status:** c5f5f00 · Open. Blender source jacket.jpg is 474×468. Verify creator and obtain better originals before replacing the selected artwork. No inferred credits.
+- **Status:** cd0c68a · Partial. Added a linked credit for Jacob Lawrence, Pool Parlor (1942), https://www.metmuseum.org/art/collection/search/488043. Checked it clears mobile navigation and disappears on Library. No verified higher-resolution masters or reuse permissions yet. Library and Study remain unattributed. Local references in board-art/sources.json end in 5493cbd83911ac8363098918996ad2fa.jpg and 3f3f1548596d8fa480acbbae820407cd.jpg. Screenshots credit and next.
 
 ### C02 · No real 404 page and no favicon
 - **Where:** All routes.
 - **Problem:** Any unknown path, including `/favicon.ico`, returns the homepage with a 200. Crawlers see endless duplicate homepages, and browser tabs have no icon.
 - **Fix:** Add a 404 page and narrow the catch-all rewrite in `vercel.json` (`"source": "/(.*)"` → `/index.html`) to the routes the app really uses, and add `favicon.ico`, a 32 px PNG and `apple-touch-icon` with matching `<link rel="icon">` tags.
-- **Status:** Partial verification in 666fbd6. Local HTTP 404 and desktop screenshot passed. SVG icon preserved. Verify Vercel routes and OAuth callbacks in preview.
+- **Status:** cd0c68a · Local checks passed. Missing page 404. SVG, ICO, 32px PNG, Apple icon, mobile entry, Navigate, Study and Account with a simulated callback query returned 200. Checked the account screen with access denied. Hosted preview, real OAuth round trip and offline entry pending. Screenshots 404 and account.
 
 ### C03 · Library shows raw catalogue metadata and duplicates
 - **Where:** Library › Archive › All books. All sizes.
@@ -67,7 +67,7 @@
 - **Where:** Gallery grid, Gallery › Collections, homepage.
 - **Problem:** All 1,456 Gallery items (and every Public art thumbnail in its Collections row) are in the DOM at once. The accessibility tree alone was about 600,000 characters. The homepage loads the whole passage in an iframe behind the splash.
 - **Fix:** Paginate or virtualise the grid (for example 60 at a time, more on scroll), lazy-load thumbnails, and only load the passage after Enter.
-- **Status:** Partial verification in 666fbd6. Desktop initial articles 1504 to 161. Collections images 2965 to 227. Confirmed 72 to 144 visible works, final-record search and deferred splash frame. Check long-session performance and mobile scrolling separately.
+- **Status:** cd0c68a · Fixed locally. Gallery appends batches and releases distant image sources while retaining card positions. At 864 works the longest observed task fell from 189 ms to below the 50 ms reporting threshold at 390px and from 209 to 51 ms at 1280px. Through 1,456 works, peaks were 95 and 92 ms. 89 main images retained src at the end. Cards still accumulate. Verified return to top, Collections, viewer and zero initial splash iframes. Screenshots end, top, shelf (390), collections (1280), view and home. Local timings vary with load.
 
 ---
 
@@ -107,7 +107,7 @@
 - **Where:** Spaces menu, artwork viewer, book panel, passage.
 - **Problem:** After closing Spaces, its Gallery/Library/Study boards/Ink/Ivory/Help buttons remain in the accessibility tree. The grid behind the artwork viewer and book panel stays reachable. The passage always exposes a hidden "Return to the passage" panel with an empty heading and paragraph.
 - **Fix:** `inert` or `hidden` on closed menus and on content behind open dialogs.
-- **Status:** Partial verification in 666fbd6. Escape dismissed Spaces from Ink and the closed Passage panel disappeared from the snapshot. Native artwork modal and inert book background already present. Full keyboard and screen reader sweep pending.
+- **Status:** cd0c68a · Fixed locally. Mobile Tab previously escaped Spaces. Background now inert, Tab wraps both ways, Escape restores the trigger including inside Study shadow DOM. Checked artwork dialog and book panel keyboard traversal and Escape. Screenshots menu, nav, view and book. No physical screen reader test.
 
 ### C15 · New Nodus dialog focuses Close instead of the field
 - **Where:** Study › Create your first Nodus.
@@ -261,4 +261,10 @@ Each line is one finding. Open unless individually noted.
 ## Owner report added during Phase 1
 
 ### C56 · Study stays Ivory when Ink is selected
-- **Status:** Partial verification in 666fbd6. Ink and Ivory switched on 360px board. Read and Nodus screenshots checked in Ink. Reproduced light dialog at 390px and desktop. Original all-Ivory board symptom not reproduced here. Retest affected browser.
+- **Status:** cd0c68a · Fixed locally. Restored hidden theme controls in narrow Navigate. Verified Ivory to Ink and return from Library in both layouts. Screenshots nav, Ivory, Ink and back. Original device not tested.
+
+### Remaining technical checks · baseline
+
+C02 live unknown path still resolves to 200. C14 Escape returns to the edge tab instead of the Study trigger. C56 Navigate at 390px hides the theme buttons. C08 after eleven jumps to the end, 864 works mounted. Longest observed tasks 189 ms at 390px and 209 ms at 1280px in local Edge. C01 source check remains open.
+
+Local Edge screenshots are in the workspace work folder as five390NAME.jpg and five1280NAME.jpg (800px high, emulated touch at 390px). The names above replace NAME. These checks cover the local build only.
